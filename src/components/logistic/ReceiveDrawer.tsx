@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLogistics } from './LogisticsModel.tsx';
 import { Drawer } from './LogisticsUI.tsx';
 
 export default function ReceiveDrawer() {
-    const { receiveOpen, setReceiveOpen, receiveSku, inventory, receiveStock } = useLogistics();
-    const [sku, setSku] = useState(receiveSku);
+    const { receiveOpen, receiveSku } = useLogistics();
+    if(!receiveOpen)return null;
+    // Mỗi lần mở (hoặc đổi SKU) là form mới với giá trị mặc định.
+    return <ReceiveForm key={receiveSku} initialSku={receiveSku}/>;
+}
+
+function ReceiveForm({ initialSku }: { initialSku: ReturnType<typeof useLogistics>['receiveSku'] }) {
+    const { setReceiveOpen, inventory, receiveStock } = useLogistics();
+    const [sku, setSku] = useState(initialSku);
     const [quantity, setQuantity] = useState('40');
     const [note, setNote] = useState('');
-    useEffect(()=>{if(receiveOpen){setSku(receiveSku);setQuantity('40');setNote('');}},[receiveOpen, receiveSku]);
-    if(!receiveOpen)return null;
     const amount=Number(quantity);
     const valid=Number.isSafeInteger(amount)&&amount>0;
     return <Drawer eyebrow="QUẢN LÝ TỒN KHO / NHẬP TRỰC TIẾP" title="Ghi nhận hàng mới vào kho" onClose={()=>setReceiveOpen(false)} footer={<><span className="lg-drawer-footnote">ⓘ Dữ liệu chỉ được cập nhật trong phiên demo</span><button type="button" className="lg-btn" onClick={()=>setReceiveOpen(false)}>Hủy</button><button type="submit" form="logistic-receive-form" disabled={!valid} className="lg-btn lg-btn--primary">+ Xác nhận nhập kho</button></>}>
