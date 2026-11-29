@@ -83,13 +83,18 @@ export default function AiGeneratedPage() {
     );
 }
 
-function GeneratedSurface({
+/**
+ * Một surface do AI dựng ở chế độ page. Dùng cho trang /ai và (compact) khối "Dành riêng cho bạn" ở trang chủ:
+ * compact bỏ link "Về trang chủ" và khoảng đệm trang, lỗi chỉ hiện một dòng.
+ */
+export function GeneratedSurface({
     prompt,
     locale,
     cacheKey,
     subject,
     comparison,
     defaultPath,
+    compact = false,
 }: {
     prompt: string;
     locale: 'vi' | 'en';
@@ -97,6 +102,7 @@ function GeneratedSurface({
     comparison: boolean;
     cacheKey: string;
     defaultPath: string;
+    compact?: boolean;
 }) {
     const [view, setView] = useState<View>(() => {
         const cached = readCache(cacheKey);
@@ -195,16 +201,18 @@ function GeneratedSurface({
     const surface = view.status === 'ready' ? getSurface(view.surfaceId) : undefined;
 
     return (
-        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 sm:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <Link
-                    to="/"
-                    className="inline-flex items-center gap-1 font-semibold !text-store-green visited:!text-store-green hover:!text-store-ink underline underline-offset-4"
-                >
-                    <ArrowLeft size={16} aria-hidden="true" />{' '}
-                    {locale === 'en' ? 'Back to home' : 'Về trang chủ'}
-                </Link>
-            </div>
+        <div className={compact ? 'space-y-6' : 'mx-auto max-w-[1280px] space-y-6 px-4 py-6 sm:px-6'}>
+            {!compact && (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-1 font-semibold !text-store-green visited:!text-store-green hover:!text-store-ink underline underline-offset-4"
+                    >
+                        <ArrowLeft size={16} aria-hidden="true" />{' '}
+                        {locale === 'en' ? 'Back to home' : 'Về trang chủ'}
+                    </Link>
+                </div>
+            )}
 
             {view.status === 'loading' && (
                 <div
@@ -252,13 +260,15 @@ function GeneratedSurface({
             {view.status === 'error' && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm">
                     <p className="font-bold">{view.error}</p>
-                    <p className="mt-1">
-                        Bạn vẫn có thể dùng{' '}
-                        <Link to={defaultPath} className="font-semibold underline">
-                            trang mặc định
-                        </Link>
-                        .
-                    </p>
+                    {!compact && (
+                        <p className="mt-1">
+                            Bạn vẫn có thể dùng{' '}
+                            <Link to={defaultPath} className="font-semibold underline">
+                                trang mặc định
+                            </Link>
+                            .
+                        </p>
+                    )}
                 </div>
             )}
 
