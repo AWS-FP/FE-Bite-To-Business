@@ -92,10 +92,6 @@ export default function BTBWhyChoose() {
                                     />
 
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-
-                                    <span className="absolute right-4 top-4 rounded-full bg-store-dark/85 px-3 py-1.5 text-xs text-white">
-                                        {t('landing.carousel.illustration')}
-                                    </span>
                                 </div>
 
                                 <div className="p-7 sm:p-9">
