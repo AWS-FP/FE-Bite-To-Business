@@ -1,213 +1,173 @@
-import Button from '@/components/common/Button';
 import ListSkeleton from '@/components/common/ListSkeleton';
-import { Package, RefreshCw, Truck } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CheckCircle2, ClipboardList, MapPin, Package, Phone, RefreshCw, StickyNote, Truck, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { routePaths } from '@/router/routes';
 import Pagination from '@/components/common/Pagination';
 import ConfirmModal from '@/components/common/ConfirmModal';
-import { SectionHeading } from '@/components/shipper/DeliveryUI';
+import { EmptyState, InfoLine, PanelHeading, SectionHeading, StatusBadge } from '@/components/shipper/DeliveryUI';
 import { useDelivery } from '@/components/shipper/DeliveryModel';
 import { groupPackages, useDeliveryBoard } from '@/hooks/shipper/useDeliveryBoard';
 import { isDeliveryOverdue } from '@/utils/shipper/deliveryDeadline';
 
+function formatDate(value: string, vi: boolean) {
+    const [y, m, d] = value.split('-').map(Number);
+    if (!y || !m || !d) return value;
+    return new Intl.DateTimeFormat(vi ? 'vi-VN' : 'en-GB', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })
+        .format(new Date(y, m - 1, d));
+}
+
 export default function CurrentTripPage() {
     const { language } = useDelivery();
+    const vi = language === 'vi';
     const {
         ready, mine, readyPage, minePage, loading, claiming, error, notice,
         pendingAction, setPendingAction, acting, confirmAction,
         refresh, receive, changeReadyPage, changeMinePage,
     } = useDeliveryBoard();
+    const myPackages = mine?.content ?? [];
+    const overdue = myPackages.filter((parcel) => isDeliveryOverdue(parcel)).length;
+    const readyPackages = ready?.content.reduce((sum, order) => sum + order.packages.length, 0) ?? 0;
+    const stopOffset = minePage * (mine?.size ?? 0);
+    const orderedPackages = groupPackages(myPackages).flat();
 
     return (
-        <div className="space-y-6 text-store-ink">
+        <div className="text-store-ink">
             <SectionHeading
                 number="01"
-                eyebrow={language === 'vi' ? 'QUẢN LÝ GIAO NHẬN' : 'DELIVERY MANAGEMENT'}
-                title={language === 'vi' ? 'Đơn hàng giao nhận' : 'Delivery orders'}
-                description={language === 'vi' ? 'Chọn từng package trong các đơn hàng đã thanh toán.' : 'Choose packages from paid orders.'}
+                eyebrow={vi ? 'QUẢN LÝ GIAO NHẬN' : 'DELIVERY MANAGEMENT'}
+                title={vi ? 'Đơn hàng giao nhận' : 'Delivery orders'}
+                description={vi ? 'Nhận package từ các đơn đã thanh toán và xác nhận khi giao xong.' : 'Claim packages from paid orders and confirm once delivered.'}
                 action={
-                <Button
-                    type="button"
-                    variant="outline"
-                    disabled={loading || !!claiming}
-                    onClick={refresh}
-                >
-                    <RefreshCw size={15} /> {language === 'vi' ? 'Làm mới' : 'Refresh'}
-                </Button>
+                    <button type="button" className="dl-btn" disabled={loading || !!claiming} onClick={refresh}>
+                        <RefreshCw size={15} /> {vi ? 'Làm mới' : 'Refresh'}
+                    </button>
                 }
             />
-            {error && (
-                <p
-                    role="alert"
-                    className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800"
-                >
-                    {error}
-                </p>
-            )}
-            {notice && (
-                <p
-                    role="status"
-                    className="rounded-xl border border-green-300 bg-green-50 p-4 text-sm text-store-green"
-                >
-                    {notice}
-                </p>
-            )}
+            {error && <p role="alert" className="dl-alert dl-alert--error"><AlertTriangle size={16} />{error}</p>}
+            {notice && <p role="status" className="dl-alert dl-alert--success"><CheckCircle2 size={16} />{notice}</p>}
 
-            <section className="rounded-2xl border border-store-ink/15 bg-white p-6">
-                <div className="mb-5 flex items-center gap-3">
-                    <span className="grid size-11 place-items-center rounded-xl bg-store-cream text-store-green">
-                        <Truck size={21} />
-                    </span>
-                    <div>
-                        <h2 className="m-0 font-subheading text-xl font-bold">Package của tôi</h2>
-                        <p className="mb-0 mt-1 text-sm text-store-muted">
-                            Các package bạn đã nhận giao.
-                        </p>
-                    </div>
+            <div className="dl-stats dl-stats--3 dl-stats--compact">
+                <div className="dl-stat">
+                    <div className="dl-stat-head"><b>{vi ? 'Package đang giao' : 'In delivery'}</b><span className="dl-stat-icon dl-stat-icon--yellow"><Truck size={15} /></span></div>
+                    <div className="dl-stat-value">{mine?.totalElements ?? '–'}</div>
+                    <p>{vi ? 'Bạn đã nhận, chưa xác nhận giao' : 'Claimed by you, not yet delivered'}</p>
                 </div>
-                {loading && !mine && <ListSkeleton lines={4} className="space-y-4" rowClassName="flex items-start justify-between gap-3 rounded-xl border border-store-ink/15 p-4" />}
-                {!loading && mine?.content.length === 0 && (
-                    <p className="mb-0 text-sm text-store-muted">Bạn chưa nhận package nào.</p>
-                )}
-                <div className="space-y-4">
-                    {groupPackages(mine?.content || []).map((group) => (
-                        <article
-                            key={group[0].orderId}
-                            className="overflow-hidden rounded-xl border border-store-ink/15"
-                        >
-                            <div className="divide-y divide-store-ink/10">
-                                {group.map((parcel) => (
-                                    <div
-                                        key={parcel.packageId}
-                                        className="flex items-start justify-between gap-3 p-4"
-                                    >
-                                        <div>
-                                            <h3 className="mb-1 mt-0 flex flex-wrap items-center gap-2 text-base font-bold">
-                                                {parcel.packageName}
-                                                {isDeliveryOverdue(parcel) && (
-                                                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">
-                                                        Trễ hạn hơn 24 giờ
-                                                    </span>
-                                                )}
-                                            </h3>
-                                            <p className="my-1 text-sm text-store-muted">
-                                                {parcel.address}
-                                            </p>
-                                            <p className="my-1 text-sm">
-                                                {parcel.recipientName || 'Chưa có tên'} ·{' '}
-                                                {parcel.recipientPhone || 'Chưa có số điện thoại'}
-                                            </p>
-                                            <p className="mb-0 mt-1 text-sm text-store-muted">
-                                                {parcel.deliveryDate}
+                <div className="dl-stat">
+                    <div className="dl-stat-head"><b>{vi ? 'Đơn sẵn sàng giao' : 'Ready orders'}</b><span className="dl-stat-icon dl-stat-icon--green"><ClipboardList size={15} /></span></div>
+                    <div className="dl-stat-value">{ready?.totalElements ?? '–'}<span>{ready ? `${readyPackages} package` : ''}</span></div>
+                    <p>{vi ? 'Đang chờ nhân viên nhận' : 'Waiting for a courier'}</p>
+                </div>
+                <div className={`dl-stat${overdue > 0 ? ' dl-stat--alert' : ''}`}>
+                    <div className="dl-stat-head"><b>{vi ? 'Trễ hạn' : 'Overdue'}</b><span className="dl-stat-icon dl-stat-icon--pink"><AlertTriangle size={15} /></span></div>
+                    <div className="dl-stat-value">{mine ? overdue : '–'}</div>
+                    <p>{vi ? 'Quá ngày giao hơn 24 giờ' : 'More than 24h past delivery date'}</p>
+                </div>
+            </div>
 
-                                            </p>
-                                            {parcel.note && (
-                                                <p className="mb-0 mt-1 text-sm text-store-muted">
-                                                    Ghi chú: {parcel.note}
-                                                </p>
-                                            )}
+            <div className="dl-board">
+                <section className="dl-panel">
+                    <PanelHeading
+                        icon={<Truck size={19} />}
+                        title={vi ? 'Package của tôi' : 'My packages'}
+                        description={vi ? 'Các package bạn đang giao, nhóm theo đơn.' : 'Packages you are delivering, grouped by order.'}
+                        tag={mine ? `${mine.totalElements}` : undefined}
+                    />
+                    <div className="dl-panel-body">
+                        {loading && !mine && <ListSkeleton lines={4} className="space-y-4" rowClassName="flex items-start justify-between gap-3 border border-store-line p-4" />}
+                        {!loading && myPackages.length === 0 && (
+                            <EmptyState icon={<Package size={19} />} title={vi ? 'Bạn chưa nhận package nào' : 'No packages yet'}
+                                description={vi ? 'Chọn “Nhận package” ở danh sách đơn sẵn sàng giao.' : 'Pick one from the ready orders list.'} />
+                        )}
+                        {orderedPackages.map((parcel, index) => {
+                            const stop = stopOffset + index + 1;
+                            const late = isDeliveryOverdue(parcel);
+                            return (
+                                <article key={parcel.packageId} className={`dl-card${late ? ' dl-card--overdue' : ''}`}>
+                                    <div className="dl-card-head">
+                                        <span className="dl-stop-number">{stop}</span>
+                                        <div className="dl-card-title">
+                                            <p className="dl-kicker">{vi ? 'Đơn' : 'Order'} {parcel.orderNumber}{parcel.customerName ? ` · ${parcel.customerName}` : ''}</p>
+                                            <h3>{parcel.packageName}<small>{parcel.packageNumber}</small></h3>
                                         </div>
-                                        <div className="flex shrink-0 flex-col items-stretch gap-2">
-                                            <Link className="dl-btn" to={routePaths.deliveryTripDetail(parcel.packageId)}>Xem chi tiết</Link>
-                                            <Button
-                                                type="button"
-                                                variant="secondary"
-                                                disabled={acting || loading}
-                                                onClick={() => setPendingAction({ parcel })}
-                                            >
-                                                Đã giao
-                                            </Button>
+                                        <div className="dl-badges">
+                                            {late ? <StatusBadge tone="danger">{vi ? 'Trễ hạn' : 'Overdue'}</StatusBadge>
+                                                : <StatusBadge tone="warning">{vi ? 'Đang giao' : 'In delivery'}</StatusBadge>}
                                         </div>
                                     </div>
-                                ))}
-                            </div>
-                        </article>
-                    ))}
-                </div>
-                {mine && (
-                    <Pagination
-                        page={minePage}
-                        totalPages={mine.totalPages}
-                        loading={loading}
-                        onPageChange={changeMinePage}
-                    />
-                )}
-            </section>
-            <section className="rounded-2xl border border-store-ink/15 bg-white p-6">
-                <div className="mb-5 flex items-center gap-3">
-                    <span className="grid size-11 place-items-center rounded-xl bg-store-cream text-store-green">
-                        <Package size={21} />
-                    </span>
-                    <div>
-                        <h2 className="m-0 font-subheading text-xl font-bold">Đơn sẵn sàng giao</h2>
-                        <p className="mb-0 mt-1 text-sm text-store-muted">
-                            Các package được nhóm theo đơn hàng.
-                        </p>
+                                    <div className="dl-card-body">
+                                        <InfoLine icon={<MapPin size={15} />}>{parcel.address}</InfoLine>
+                                        <div className="dl-info-grid">
+                                            <InfoLine icon={<User size={15} />}><strong>{parcel.recipientName || (vi ? 'Chưa có tên' : 'No name')}</strong></InfoLine>
+                                            <InfoLine icon={<Phone size={15} />}>
+                                                {parcel.recipientPhone ? <a href={`tel:${parcel.recipientPhone}`}>{parcel.recipientPhone}</a> : (vi ? 'Chưa có số điện thoại' : 'No phone')}
+                                            </InfoLine>
+                                            <InfoLine icon={<CalendarDays size={15} />}>{formatDate(parcel.deliveryDate, vi)}</InfoLine>
+                                        </div>
+                                        {parcel.note && <InfoLine icon={<StickyNote size={15} />} muted>{parcel.note}</InfoLine>}
+                                    </div>
+                                    <div className="dl-card-foot">
+                                        <Link className="dl-btn" to={routePaths.deliveryTripDetail(parcel.packageId)}><MapPin size={14} />{vi ? 'Xem bản đồ' : 'View map'}</Link>
+                                        <button type="button" className="dl-btn dl-btn--primary" disabled={acting || loading} onClick={() => setPendingAction({ parcel })}>
+                                            <CheckCircle2 size={14} />{vi ? 'Đã giao' : 'Delivered'}
+                                        </button>
+                                    </div>
+                                </article>
+                            );
+                        })}
+                        {mine && <Pagination page={minePage} totalPages={mine.totalPages} loading={loading} onPageChange={changeMinePage} />}
                     </div>
-                </div>
-                {loading && !ready && <ListSkeleton lines={4} className="space-y-4" rowClassName="flex items-start justify-between gap-3 rounded-xl border border-store-ink/15 p-4" />}
-                {!loading && ready?.content.length === 0 && (
-                    <p className="mb-0 text-sm text-store-muted">
-                        Hiện chưa có package sẵn sàng giao.
-                    </p>
-                )}
-                <div className="space-y-4">
-                    {ready?.content.map((order) => (
-                        <article
-                            key={order.orderId}
-                            className="overflow-hidden rounded-xl border border-store-ink/15"
-                        >
-                            <div className="flex items-center justify-between bg-store-cream px-4 py-3">
-                                <div>
-                                    <strong>Đơn của {order.customerName}</strong>
+                </section>
+
+                <section className="dl-panel">
+                    <PanelHeading
+                        icon={<Package size={19} />}
+                        tone="green"
+                        title={vi ? 'Đơn sẵn sàng giao' : 'Ready to deliver'}
+                        description={vi ? 'Package được nhóm theo đơn hàng của khách.' : 'Packages grouped by customer order.'}
+                        tag={ready ? `${ready.totalElements} ${vi ? 'đơn' : 'orders'}` : undefined}
+                    />
+                    <div className="dl-panel-body">
+                        {loading && !ready && <ListSkeleton lines={3} className="space-y-4" rowClassName="flex items-start justify-between gap-3 border border-store-line p-4" />}
+                        {!loading && ready?.content.length === 0 && (
+                            <EmptyState icon={<ClipboardList size={19} />} title={vi ? 'Chưa có package sẵn sàng' : 'Nothing ready yet'}
+                                description={vi ? 'Bấm “Làm mới” để kiểm tra lại sau.' : 'Refresh to check again later.'} />
+                        )}
+                        {ready?.content.map((order) => (
+                            <article key={order.orderId} className="dl-order">
+                                <div className="dl-order-head">
+                                    <div>
+                                        <span className="dl-kicker">{vi ? 'Đơn' : 'Order'} {order.orderNumber}</span>
+                                        <strong>{order.customerName}</strong>
+                                    </div>
+                                    <StatusBadge tone="neutral">{order.packages.length} package</StatusBadge>
                                 </div>
-                                <span className="text-xs font-bold">
-                                    {order.packages.length} package
-                                </span>
-                            </div>
-                            <div className="divide-y divide-store-ink/10">
                                 {order.packages.map((parcel) => (
-                                    <div
-                                        key={parcel.id}
-                                        className="flex items-center justify-between gap-4 p-4"
-                                    >
-                                        <div>
-                                            <h3 className="m-0 font-bold">{parcel.name}</h3>
-                                            <p className="mb-0 mt-1 text-sm text-store-muted">
-                                                {parcel.address} · {parcel.deliveryDate}
-                                            </p>
+                                    <div key={parcel.id} className="dl-order-row">
+                                        <div className="min-w-0">
+                                            <h4>{parcel.name}</h4>
+                                            <InfoLine icon={<MapPin size={13} />} muted>{parcel.address}</InfoLine>
+                                            <InfoLine icon={<CalendarDays size={13} />} muted>{formatDate(parcel.deliveryDate, vi)}</InfoLine>
                                         </div>
-                                        <Button
-                                            type="button"
-                                            variant="secondary"
-                                            disabled={!!claiming || loading}
-                                            onClick={() => void receive(parcel.id)}
-                                        >
-                                            {claiming === parcel.id
-                                                ? 'Đang nhận...'
-                                                : 'Nhận package'}
-                                        </Button>
+                                        <button type="button" className="dl-btn dl-btn--green" disabled={!!claiming || loading} onClick={() => void receive(parcel.id)}>
+                                            <Truck size={14} />{claiming === parcel.id ? (vi ? 'Đang nhận...' : 'Claiming...') : (vi ? 'Nhận package' : 'Claim')}
+                                        </button>
                                     </div>
                                 ))}
-                            </div>
-                        </article>
-                    ))}
-                </div>
-                {ready && (
-                    <Pagination
-                        page={readyPage}
-                        totalPages={ready.totalPages}
-                        loading={loading}
-                        onPageChange={changeReadyPage}
-                    />
-                )}
-            </section>
+                            </article>
+                        ))}
+                        {ready && <Pagination page={readyPage} totalPages={ready.totalPages} loading={loading} onPageChange={changeReadyPage} />}
+                    </div>
+                </section>
+            </div>
+
             <ConfirmModal
                 open={pendingAction !== null}
-                title="Xác nhận đã giao?"
-                message={`Xác nhận "${pendingAction?.parcel.packageName ?? ''}" đã được giao cho khách. Giao xong mọi package thì đơn hàng hoàn thành.`}
-                confirmLabel={acting ? 'Đang xử lý...' : 'Đã giao'}
-                cancelLabel="Quay lại"
+                title={vi ? 'Xác nhận đã giao?' : 'Confirm delivery?'}
+                message={vi
+                    ? `Xác nhận "${pendingAction?.parcel.packageName ?? ''}" đã được giao cho khách. Giao xong mọi package thì đơn hàng hoàn thành.`
+                    : `Confirm "${pendingAction?.parcel.packageName ?? ''}" was handed to the customer. The order completes when every package is delivered.`}
+                confirmLabel={acting ? (vi ? 'Đang xử lý...' : 'Processing...') : (vi ? 'Đã giao' : 'Delivered')}
+                cancelLabel={vi ? 'Quay lại' : 'Back'}
                 busy={acting}
                 onConfirm={() => void confirmAction()}
                 onCancel={() => !acting && setPendingAction(null)}
