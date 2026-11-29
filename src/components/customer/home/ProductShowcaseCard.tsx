@@ -132,8 +132,15 @@ export default function ProductShowcaseCard({
 
                 {comboSummary && (
                     <div className="mt-2 h-10 min-w-0 text-xs leading-5 text-store-muted">
-                        <p className="m-0 truncate" title={comboSummary.ingredients}>{comboSummary.ingredients}</p>
-                        <p className="m-0 truncate font-semibold text-store-green" title={comboSummary.savings}>{comboSummary.savings || '\u00a0'}</p>
+                        <p className="m-0 truncate" title={comboSummary.ingredients}>
+                            {comboSummary.ingredients}
+                        </p>
+                        <p
+                            className="m-0 truncate font-semibold text-store-green"
+                            title={comboSummary.savings}
+                        >
+                            {comboSummary.savings || '\u00a0'}
+                        </p>
                     </div>
                 )}
                 <div className="mt-auto pt-2.5">
@@ -144,9 +151,9 @@ export default function ProductShowcaseCard({
                             </span>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-end gap-1">
+                    <div className="flex h-6 min-w-0 flex-nowrap items-end gap-1">
                         <span
-                            className={`font-price text-[20px] font-black leading-6 tabular-nums ${validSale ? 'text-[#d73a30]' : 'text-store-green'}`}
+                            className={`shrink-0 font-price text-[20px] font-black leading-6 tabular-nums ${validSale ? 'text-[#d73a30]' : 'text-store-green'}`}
                         >
                             {product.priceLoading ? (
                                 <Skeleton className="h-6 w-24" />
@@ -156,7 +163,12 @@ export default function ProductShowcaseCard({
                                 formatCurrencyVnd(unitPrice)
                             )}
                         </span>
-                        <span className="pb-0.5 text-xs font-bold text-store-muted">/ {unit}</span>
+                        <span
+                            className="min-w-0 truncate pb-0.5 text-xs font-bold text-store-muted"
+                            title={unit}
+                        >
+                            / {unit}
+                        </span>
                     </div>
                 </div>
 
@@ -199,10 +211,7 @@ export default function ProductShowcaseCard({
                         <button
                             type="button"
                             onClick={handleAddToOrder}
-                            disabled={
-                                !purchaseAllowed || !inStock ||
-                                unitPrice == null
-                            }
+                            disabled={!purchaseAllowed || !inStock || unitPrice == null}
                             className="h-9 min-w-0 flex-1 cursor-pointer rounded-lg border-0 bg-store-green px-2 text-[11px] font-bold text-white transition hover:bg-store-dark disabled:cursor-not-allowed disabled:bg-[#91a59d]"
                         >
                             {!purchaseAllowed ? (
@@ -218,7 +227,10 @@ export default function ProductShowcaseCard({
                             )}
                         </button>
                     </div>
-                    <CartPurchaseFeedback feedback={feedback} unit={unit} />
+                    {/* Vùng cố định cho thông báo đã thêm giỏ/vượt tồn để thẻ không cao lên khi có thông báo. */}
+                    <div className="h-9 overflow-hidden text-[11px] [&_p]:line-clamp-2">
+                        <CartPurchaseFeedback feedback={feedback} unit={unit} />
+                    </div>
                 </div>
             </div>
         </article>
