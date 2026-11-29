@@ -18,6 +18,8 @@ export async function getCatalogProducts(options: {
     q?: string;
     categoryId?: string;
     brandId?: string;
+    /** relevance | name_asc | name_desc | newest | oldest (BE ProductController). */
+    sort?: 'relevance' | 'name_asc' | 'name_desc' | 'newest' | 'oldest';
     signal?: AbortSignal;
 }): Promise<CatalogProductPage> {
     const { signal, ...params } = options;
