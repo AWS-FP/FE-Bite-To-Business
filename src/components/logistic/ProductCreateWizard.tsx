@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useBlocker, useBeforeUnload } from 'react-router-dom';
 import ConfirmModal from '@/components/common/ConfirmModal';
 import type { WarehouseProductDetail } from '@/types/logistic/warehouseProduct';
-import { warehouseProductValues, writeSellingSpec } from '@/utils/logistic/warehouseProductForm';
+import { warehouseProductValues, writeSellingSpec, writeStorage } from '@/utils/logistic/warehouseProductForm';
 import { invalidateChangedProduct } from '@/hooks/customer/useCatalogQuery';
 import {
     ArrowLeft,
@@ -327,11 +327,20 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         dropSuggestion(targetKey);
     }
 
+    function storageText(lang: Lang) {
+        const suffix = lang === 'vi' ? 'Vi' : 'En';
+        const key = `storage${suffix}`;
+        const shelfKey = `shelfLife${suffix}`;
+        if (product && values[key] === initialValues[key] && values[shelfKey] === initialValues[shelfKey])
+            return lang === 'vi' ? product.storageVi : product.storageEn;
+        return writeStorage(values[key], values[shelfKey], lang);
+    }
+
     function validate(index: number): string {
         if ((FREE_TEXT_FIELDS[index] ?? []).some((key) => (!editing || values[key] !== initialValues[key]) && countWords(values[key]) > MAX_TEXT_WORDS))
             return tr('Mỗi ô mô tả, ghi chú hoặc bảo quản tối đa 150 chữ.');
         if (index === 0) {
-            if (['nameVi','nameEn','sku','category','origin','distributor','brand','descriptionVi','descriptionEn'].some(missing))
+            if (!hasValue('sku') || ['nameVi','nameEn','category','origin','distributor','brand','descriptionVi','descriptionEn'].some(missing))
                 return tr(
                     'Vui lòng nhập tên, SKU, danh mục, thương hiệu, xuất xứ, nhà phân phối và mô tả (tiếng Việt và tiếng Anh).',
                 );
@@ -349,6 +358,16 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 return tr('Ảnh phải là JPG, PNG hoặc WebP và không vượt quá 5 MB.');
         }
         if (index === 1) {
+            const shelfChanged = !editing || ['shelfLifeVi', 'shelfLifeEn'].some(key => values[key] !== initialValues[key]);
+            if (shelfChanged && (hasValue('shelfLifeVi') !== hasValue('shelfLifeEn') ||
+                ['shelfLifeVi', 'shelfLifeEn'].some(key => (values[key]?.trim().length ?? 0) > 200)))
+                return tr('Hạn sử dụng cần đủ hai ngôn ngữ, tối đa 200 ký tự mỗi ô.');
+            for (const lang of ['vi', 'en'] as const) {
+                const text = storageText(lang);
+                const old = lang === 'vi' ? product?.storageVi : product?.storageEn;
+                if ((!editing || text !== old) && countWords(text ?? '') > MAX_TEXT_WORDS)
+                    return tr('Mỗi ô mô tả, ghi chú hoặc bảo quản tối đa 150 chữ.');
+            }
             // Bước "Chi tiết sản phẩm": mọi thông tin đều bắt buộc.
             const required = [
                 'specVi',
@@ -481,7 +500,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         const payload = {
             nameVi: values.nameVi.trim(),
             nameEn: values.nameEn.trim(),
-            sku: product?.sku ?? values.sku.trim(),
+            sku: values.sku.trim(),
             categoryId: values.category || null,
             brandId: values.brand || null,
             distributorId: values.distributor || null,
@@ -499,8 +518,8 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             height: optionalNumber('height'),
             technicalVi: sellingSpec.vi,
             technicalEn: sellingSpec.en,
-            storageVi: values.storageVi || null,
-            storageEn: values.storageEn || null,
+            storageVi: storageText('vi'),
+            storageEn: storageText('en'),
             unit: values.unit,
             price: optionalNumber('price'),
             vat: optionalNumber('vat'),
@@ -531,6 +550,16 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 void queryClient.invalidateQueries({ queryKey: ['logistics', 'editable-products'] });
                 return;
             }
+            if (axios.isAxiosError(err) && err.response?.data?.code === 'WAREHOUSE_PRODUCT_SKU_EXISTS') {
+                setError(tr('SKU đã tồn tại hoặc dữ liệu bị trùng. Vui lòng kiểm tra lại.'));
+                setStep(0);
+                return;
+            }
+            if (axios.isAxiosError(err) && err.response?.data?.code === 'WAREHOUSE_PRODUCT_UNIT_IN_USE') {
+                setError(tr('Không thể đổi đơn vị bán khi sản phẩm đã có tồn kho hoặc giao dịch liên quan.'));
+                setStep(1);
+                return;
+            }
             setError(
                 axios.isAxiosError(err) && err.response?.status === 409
                     ? tr(editing ? 'Dữ liệu đã thay đổi hoặc đang được sử dụng. Vui lòng kiểm tra lại.' : 'SKU đã tồn tại hoặc dữ liệu bị trùng. Vui lòng kiểm tra lại.')
@@ -557,7 +586,6 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         const pair = bilingual[key];
         const props = {
             id: key,
-            readOnly: editing && key === 'sku',
             value: values[key] || '',
             onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                 const value = event.target.value;
@@ -731,7 +759,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             input: (
                 <Select
                     ariaLabel={tr('Đơn vị bán')}
-                    disabled={editing}
+                    disabled={editLocked || busy}
                     value={values.unit || ''}
                     onValueChange={(value) => setValues((current) => ({ ...current, unit: value }))}
                 >
@@ -1121,6 +1149,14 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                         </div>
                                     ))}
                                 </div>
+                                <div className="space-y-2">
+                                    <h3 className="font-semibold">{tr('Hạn sử dụng sản phẩm')}</h3>
+                                    <p className="text-sm text-store-muted">{tr('Nhập thời hạn theo nhãn sản phẩm, không phải ngày hết hạn của lô hàng. Để trống nếu chưa xác minh.')}</p>
+                                    <div className="grid gap-4 md:grid-cols-2">
+                                        {field('shelfLifeVi', `${tr('Hạn sử dụng sản phẩm')} · ${tr('Tiếng Việt')}`, { placeholder: 'VD: 12 tháng kể từ ngày sản xuất' })}
+                                        {field('shelfLifeEn', `${tr('Hạn sử dụng sản phẩm')} · ${tr('Tiếng Anh')}`, { placeholder: 'e.g. 12 months from manufacture' })}
+                                    </div>
+                                </div>
                                 <div className="space-y-3 border-t border-store-line pt-5">
                                     <h3 className="font-semibold">
                                         {tr('An toàn thực phẩm và VAT')}
@@ -1370,7 +1406,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                     </p>
                                     <p className="mt-1 text-store-muted">
                                         {tr('Bảo quản:') + ' '}
-                                        {values.storageVi || tr('Chưa nhập')}
+                                        {storageText(staffLang) || tr('Chưa nhập')}
                                     </p>
                                     <p className="mt-1 text-store-muted">
                                         {tr('Quy cách bán:') + ' '}
