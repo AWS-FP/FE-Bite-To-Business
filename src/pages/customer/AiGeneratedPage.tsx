@@ -33,7 +33,15 @@ function friendlyError(locale: 'vi' | 'en') {
         : 'Chưa tải được nội dung lúc này.';
 }
 
-type CachedPage = { at: number; locale: 'vi' | 'en'; messages: unknown[] };
+type Locale = 'vi' | 'en';
+/** Bản ngôn ngữ khác của trang (BE gửi qua a2ui_locales): câu chữ theo "componentId.field" và data model. */
+type PageLocale = { texts?: Record<string, string>; dataModel?: unknown };
+type CachedPage = {
+    at: number;
+    locale: Locale;
+    messages: unknown[];
+    locales?: Partial<Record<Locale, PageLocale>>;
+};
 function readCache(key: string): CachedPage | null {
     try {
         const raw = sessionStorage.getItem(CACHE_PREFIX + key);
@@ -45,15 +53,65 @@ function readCache(key: string): CachedPage | null {
     }
 }
 
-function writeCache(key: string, messages: unknown[], locale: 'vi' | 'en') {
+function writeCache(key: string, page: Omit<CachedPage, 'at'>) {
     try {
-        sessionStorage.setItem(
-            CACHE_PREFIX + key,
-            JSON.stringify({ at: Date.now(), messages, locale }),
-        );
+        sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ...page, at: Date.now() }));
     } catch {
         /* storage đầy hoặc bị chặn: vẫn hiển thị trang, chỉ không giữ lại khi Back */
     }
+}
+
+function surfaceIdOf(messages: unknown[]): string | undefined {
+    for (const message of messages) {
+        const id = (message as { createSurface?: { surfaceId?: string } })?.createSurface
+            ?.surfaceId;
+        if (id) return id;
+    }
+    return undefined;
+}
+
+/**
+ * Trang đã lưu ở ngôn ngữ cần hiển thị, không gọi BE: cùng bố cục, chỉ thay câu chữ và data model (tên sản phẩm…)
+ * theo bản dịch BE gửi kèm. Surface mới có id riêng theo ngôn ngữ nên đổi qua lại không phải dựng lại.
+ * Trả null nếu chưa có bản ngôn ngữ đó (FE sẽ nhờ BE dịch như trước).
+ */
+function messagesFor(cached: CachedPage, locale: Locale): unknown[] | null {
+    if (cached.locale === locale) return cached.messages;
+    const alt = cached.locales?.[locale];
+    const baseId = surfaceIdOf(cached.messages);
+    if (!alt?.texts || !baseId) return null;
+    const surfaceId = `${baseId}-${locale}`;
+    const messages = JSON.parse(JSON.stringify(cached.messages)) as Record<
+        string,
+        Record<string, unknown>
+    >[];
+    for (const message of messages) {
+        if (message.createSurface) message.createSurface.surfaceId = surfaceId;
+        if (message.updateDataModel) {
+            message.updateDataModel.surfaceId = surfaceId;
+            if (
+                alt.dataModel &&
+                (!message.updateDataModel.path || message.updateDataModel.path === '/')
+            )
+                message.updateDataModel.value = alt.dataModel;
+        }
+        if (message.updateComponents) {
+            message.updateComponents.surfaceId = surfaceId;
+            const components = message.updateComponents.components as
+                Record<string, unknown>[] | undefined;
+            for (const component of components ?? []) {
+                for (const [key, text] of Object.entries(alt.texts)) {
+                    const dot = key.lastIndexOf('.');
+                    if (
+                        key.slice(0, dot) === component.id &&
+                        typeof component[key.slice(dot + 1)] === 'string'
+                    )
+                        component[key.slice(dot + 1)] = text;
+                }
+            }
+        }
+    }
+    return messages;
 }
 
 /**
@@ -75,9 +133,9 @@ export default function AiGeneratedPage() {
 
     return (
         <StorefrontLayout rootClassName="min-h-screen bg-store-cream text-store-ink">
-            {/* A language change keeps the same selected products and composition. */}
+            {/* Đổi ngôn ngữ dựng lại từ bản đã lưu (cùng bố cục, cùng sản phẩm), không chờ BE. */}
             <GeneratedSurface
-                key={cacheKey}
+                key={`${cacheKey}:${locale}`}
                 cacheKey={cacheKey}
                 prompt={prompt}
                 locale={locale}
@@ -112,12 +170,14 @@ export function GeneratedSurface({
 }) {
     const [view, setView] = useState<View>(() => {
         const cached = readCache(cacheKey);
-        const surfaceId = cached ? applyA2ui(cached.messages) : undefined;
+        // Có bản đúng ngôn ngữ thì hiện ngay; chưa có thì tạm hiện bản cũ trong lúc BE dịch.
+        const messages = cached ? (messagesFor(cached, locale) ?? cached.messages) : undefined;
+        const surfaceId = messages ? applyA2ui(messages) : undefined;
         return surfaceId ? { status: 'ready', surfaceId } : { status: 'loading' };
     });
     useEffect(() => {
         const cached = readCache(cacheKey);
-        if (cached?.locale === locale) return;
+        if (cached && messagesFor(cached, locale)) return;
         const abort = new AbortController();
         const started = performance.now();
         let errorText = '';
@@ -129,13 +189,22 @@ export function GeneratedSurface({
                 const surfaceId = applyA2ui(event.value);
                 if (surfaceId) {
                     receivedSurface = true;
-                    writeCache(cacheKey, event.value, locale);
+                    writeCache(cacheKey, { messages: event.value, locale });
                     setView({ status: 'ready', surfaceId });
                     trackEvent('a2ui_render', {
                         surfaceId,
                         value: { ms: Math.round(performance.now() - started), mode: 'page' },
                     });
                 }
+            } else if (event.type === 'CUSTOM' && event.name === 'a2ui_locales') {
+                // Bản hai ngôn ngữ đến sau trang: lưu kèm để lần đổi ngôn ngữ sau hiện ngay.
+                const value = event.value as {
+                    surfaceId?: string;
+                    locales?: Partial<Record<Locale, PageLocale>>;
+                };
+                const saved = readCache(cacheKey);
+                if (saved && value?.locales && surfaceIdOf(saved.messages) === value.surfaceId)
+                    writeCache(cacheKey, { ...saved, locales: value.locales });
             } else if (event.type === 'TEXT_MESSAGE_CONTENT') {
                 answerText += event.delta;
             } else if (event.type === 'RUN_ERROR') {
