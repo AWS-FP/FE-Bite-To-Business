@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,9 +32,6 @@ export default function Pagination({ page, totalPages, onPageChange, loading = f
         }
     }
 
-    const buttonClass = 'grid size-9 place-items-center rounded-lg border border-solid border-store-ink text-sm font-semibold text-black transition-colors !outline-none !shadow-none focus-visible:!bg-surface-yellow disabled:cursor-not-allowed disabled:opacity-40';
-    const normalButtonClass = `${buttonClass} bg-white hover:bg-store-cream`;
-
     function goToPage() {
         if (loading) return;
         const value = pageInput.trim();
@@ -57,38 +55,38 @@ export default function Pagination({ page, totalPages, onPageChange, loading = f
     return (
         <div data-variant={variant} className={`flex flex-col items-center gap-2 py-4 font-body ${className}`}>
         <nav aria-label={ariaLabel || (english ? 'Pagination' : 'Phân trang')} className="flex flex-wrap items-center justify-center gap-1.5">
-            <button type="button" className={normalButtonClass} onClick={() => onPageChange(0)} disabled={loading || page <= 0} aria-label={english ? 'First page' : 'Trang đầu'}>
+            <Button type="button" variant="outline" size="icon" className="border-store-ink" onClick={() => onPageChange(0)} disabled={loading || page <= 0} aria-label={english ? 'First page' : 'Trang đầu'}>
                 <ChevronsLeft size={18} aria-hidden="true" />
-            </button>
-            <button type="button" className={normalButtonClass} onClick={() => onPageChange(page - 1)} disabled={loading || page <= 0} aria-label={english ? 'Previous page' : 'Trang trước'}>
+            </Button>
+            <Button type="button" variant="outline" size="icon" className="border-store-ink" onClick={() => onPageChange(page - 1)} disabled={loading || page <= 0} aria-label={english ? 'Previous page' : 'Trang trước'}>
                 <ChevronLeft size={18} aria-hidden="true" />
-            </button>
+            </Button>
             {pages[0] > 0 && (
-                <button type="button" className={normalButtonClass} onClick={togglePageInput} disabled={loading} aria-expanded={showPageInput} aria-controls={inputId} aria-label={english ? 'Go to a page' : 'Đi đến trang'}>…</button>
+                <Button type="button" variant="outline" size="icon" className="border-store-ink" onClick={togglePageInput} disabled={loading} aria-expanded={showPageInput} aria-controls={inputId} aria-label={english ? 'Go to a page' : 'Đi đến trang'}>…</Button>
             )}
             {pages.map((number) => (
                 <span key={number} className="flex items-center gap-2">
-                    <button
+                    <Button
                         type="button"
-                        className={number === page ? `${buttonClass} bg-store-yellow font-bold` : normalButtonClass}
+                        variant={number === page ? 'secondary' : 'outline'} size="icon" className="border-store-ink"
                         onClick={() => { if (number !== page) onPageChange(number); }}
                         disabled={loading}
                         aria-label={english ? `Page ${number + 1}` : `Trang ${number + 1}`}
                         aria-current={number === page ? 'page' : undefined}
                     >
                         {number + 1}
-                    </button>
+                    </Button>
                 </span>
             ))}
             {pages[pages.length - 1] < totalPages - 1 && (
-                <button type="button" className={normalButtonClass} onClick={togglePageInput} disabled={loading} aria-expanded={showPageInput} aria-controls={inputId} aria-label={english ? 'Go to a page' : 'Đi đến trang'}>…</button>
+                <Button type="button" variant="outline" size="icon" className="border-store-ink" onClick={togglePageInput} disabled={loading} aria-expanded={showPageInput} aria-controls={inputId} aria-label={english ? 'Go to a page' : 'Đi đến trang'}>…</Button>
             )}
-            <button type="button" className={normalButtonClass} onClick={() => onPageChange(page + 1)} disabled={loading || page + 1 >= totalPages} aria-label={english ? 'Next page' : 'Trang sau'}>
+            <Button type="button" variant="outline" size="icon" className="border-store-ink" onClick={() => onPageChange(page + 1)} disabled={loading || page + 1 >= totalPages} aria-label={english ? 'Next page' : 'Trang sau'}>
                 <ChevronRight size={18} aria-hidden="true" />
-            </button>
-            <button type="button" className={normalButtonClass} onClick={() => onPageChange(totalPages - 1)} disabled={loading || page + 1 >= totalPages} aria-label={english ? 'Last page' : 'Trang cuối'}>
+            </Button>
+            <Button type="button" variant="outline" size="icon" className="border-store-ink" onClick={() => onPageChange(totalPages - 1)} disabled={loading || page + 1 >= totalPages} aria-label={english ? 'Last page' : 'Trang cuối'}>
                 <ChevronsRight size={18} aria-hidden="true" />
-            </button>
+            </Button>
         </nav>
         {showPageInput && (
             <div id={inputId} className="w-64 rounded-xl border border-black/20 bg-white p-4 text-black" onKeyDown={(event) => { if (event.key === 'Escape') setShowPageInput(false); }}>
@@ -98,8 +96,8 @@ export default function Pagination({ page, totalPages, onPageChange, loading = f
                 <p className="mt-1 text-xs text-store-muted">{english ? `Enter a number from 1 to ${totalPages}` : `Nhập số từ 1 đến ${totalPages}`}</p>
                 <div className="mt-3 flex gap-2">
                     <input id={`${inputId}-page`} type="text" inputMode="numeric" value={pageInput} onChange={(event) => { setPageInput(event.target.value); setPageError(false); }} aria-invalid={pageError} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); goToPage(); } }} className="min-w-0 flex-1 rounded-lg border border-black px-3 py-2 text-sm" autoFocus />
-                    <button type="button" onClick={goToPage} disabled={loading} className="rounded-lg border border-black bg-store-yellow px-3 py-2 text-sm font-bold text-black disabled:opacity-40">{english ? 'Go' : 'Đến'}</button>
-                    <button type="button" onClick={() => setShowPageInput(false)} className="rounded-lg border border-black bg-white px-3 py-2 text-sm text-black">{english ? 'Cancel' : 'Hủy'}</button>
+                    <Button type="button" onClick={goToPage} disabled={loading} variant="secondary" size="sm">{english ? 'Go' : 'Đến'}</Button>
+                    <Button type="button" onClick={() => setShowPageInput(false)} variant="outline" size="sm">{english ? 'Cancel' : 'Hủy'}</Button>
                 </div>
                 {pageError && <p role="alert" className="mt-2 text-xs text-danger">{english ? `Please enter a page from 1 to ${totalPages}.` : `Vui lòng nhập số trang từ 1 đến ${totalPages}.`}</p>}
             </div>

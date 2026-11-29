@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import Skeleton from '@/components/common/Skeleton';
 import { useParams } from 'react-router-dom';
 import DeliveryMap from '@/components/shipper/DeliveryMap';
@@ -33,9 +34,9 @@ export default function DeliveryPackagePage() {
                     {delivered ? (
                         <p className="rounded-lg bg-surface-green p-3 text-sm font-semibold text-store-green">Đã giao xong package này.</p>
                     ) : (
-                        <button type="button" className="dl-btn dl-btn--primary" disabled={acting} onClick={() => setConfirming(true)}>
+                        <Button type="button" variant="secondary" disabled={acting} onClick={() => setConfirming(true)}>
                             Xác nhận đã giao
-                        </button>
+                        </Button>
                     )}
                 </section>
                 <DeliveryMap latitude={parcel.latitude} longitude={parcel.longitude} city={parcel.city} packageId={parcel.packageId} />

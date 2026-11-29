@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import SearchInput from '@/components/common/SearchInput';
 import ExecutiveTranslatedField from '@/components/e-commerce/ExecutiveTranslatedField';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
@@ -328,9 +329,9 @@ export default function EcommercePromotionsPage() {
                     'Manage campaigns, promotional imagery and publication dates.',
                 )}
                 action={
-                    <button
+                    <Button
                         type="button"
-                        className={executiveUi.button}
+                        variant="secondary"
                         onClick={() => {
                             reset();
                             setDraftOpen(true);
@@ -338,7 +339,7 @@ export default function EcommercePromotionsPage() {
                     >
                         <Plus size={16} />
                         {tr('Tạo chiến dịch', 'New campaign')}
-                    </button>
+                    </Button>
                 }
             />
             <ExecutiveFeedback message={message} error={failed} />
@@ -442,10 +443,10 @@ export default function EcommercePromotionsPage() {
                                         event.currentTarget.value = '';
                                     }}
                                 />
-                                <button
+                                <Button
                                     type="button"
                                     disabled={uploadImage.isPending || save.isPending}
-                                    className={executiveUi.secondary}
+                                    variant="outline"
                                     onClick={() => imageInput.current?.click()}
                                 >
                                     <UploadCloud size={15} />
@@ -455,7 +456,7 @@ export default function EcommercePromotionsPage() {
                                               'Chọn, cắt và tải ảnh ngay tại đây',
                                               'Choose, crop and upload here',
                                           )}
-                                </button>
+                                </Button>
                             </div>
                             {imageUrl && (
                                 <img
@@ -466,16 +467,16 @@ export default function EcommercePromotionsPage() {
                             )}
                         </div>
                         <div className="flex gap-3 md:col-span-2">
-                            <button
+                            <Button
                                 disabled={save.isPending || uploadImage.isPending}
-                                className={executiveUi.button}
+                                variant="secondary" type="submit"
                             >
                                 <Save size={16} />
                                 {tr('Lưu chiến dịch', 'Save campaign')}
-                            </button>
-                            <button type="button" className={executiveUi.secondary} onClick={reset}>
+                            </Button>
+                            <Button type="button" variant="outline" onClick={reset}>
                                 {tr('Hủy', 'Cancel')}
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 </ExecutivePanel>
@@ -574,37 +575,37 @@ export default function EcommercePromotionsPage() {
                                     </p>
                                     <div className="mt-4 flex flex-wrap gap-2">
                                         {p.status === 'ARCHIVED' ? (
-                                            <button
-                                                className={executiveUi.secondary}
+                                            <Button
+                                                variant="outline" type="submit"
                                                 disabled={action.isPending}
                                                 onClick={() =>
                                                     action.mutate({ id: p.id, type: 'restore' })
                                                 }
                                             >
                                                 {tr('Khôi phục về bản nháp', 'Restore to draft')}
-                                            </button>
+                                            </Button>
                                         ) : (
-                                            <button
-                                                className={executiveUi.secondary}
+                                            <Button
+                                                variant="outline"
                                                 type="button"
                                                 onClick={() => edit(p)}
                                             >
                                                 {tr('Sửa', 'Edit')}
-                                            </button>
+                                            </Button>
                                         )}
                                         {p.status !== 'ARCHIVED' && (
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => setManaging(p)}
                                             >
                                                 <PackageCheck size={15} />
                                                 {tr('Sản phẩm áp dụng', 'Assign products')}
-                                            </button>
+                                            </Button>
                                         )}
                                         {p.status !== 'ARCHIVED' && (
-                                            <button
-                                                className={executiveUi.secondary}
+                                            <Button
+                                                variant="outline" type="submit"
                                                 disabled={action.isPending}
                                                 onClick={() => {
                                                     if (
@@ -636,11 +637,11 @@ export default function EcommercePromotionsPage() {
                                                 {p.status === 'PUBLISHED'
                                                     ? tr('Tắt', 'Disable')
                                                     : tr('Xuất bản', 'Publish')}
-                                            </button>
+                                            </Button>
                                         )}
                                         {p.status !== 'ARCHIVED' && (
-                                            <button
-                                                className={executiveUi.secondary}
+                                            <Button
+                                                variant="outline" type="submit"
                                                 disabled={action.isPending}
                                                 onClick={() => {
                                                     void confirm(tr(
@@ -653,16 +654,16 @@ export default function EcommercePromotionsPage() {
                                                 }}
                                             >
                                                 {tr('Lưu trữ', 'Archive')}
-                                            </button>
+                                            </Button>
                                         )}
                                         {!p.publishedAt &&
                                             ['DRAFT', 'ARCHIVED'].includes(p.status) && (
-                                                <button
+                                                <Button
                                                     type="button"
                                                     disabled={
                                                         removeCampaign.isPending || action.isPending
                                                     }
-                                                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                                                    variant="dangerOutline" size="sm"
                                                     onClick={() => {
                                                         void confirm(tr(
                                                                     `Bạn có chắc muốn xóa chiến dịch "${p.nameVi}"? Hành động này không thể hoàn tác. Liên kết sản phẩm sẽ được gỡ, giá sale không đổi.`,
@@ -672,7 +673,7 @@ export default function EcommercePromotionsPage() {
                                                 >
                                                     <Trash2 size={15} />
                                                     {tr('Xóa', 'Delete')}
-                                                </button>
+                                                </Button>
                                             )}
                                     </div>
                                 </div>

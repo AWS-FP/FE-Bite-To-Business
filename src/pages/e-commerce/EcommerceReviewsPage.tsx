@@ -1,8 +1,8 @@
+import Button from '@/components/common/Button';
 import SearchInput from '@/components/common/SearchInput';
 import ExecutiveReviewImages from '@/components/e-commerce/ExecutiveReviewImages';
 import { ExecutiveArticleSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
 import {MessageCircle, Star, Trash2} from 'lucide-react';
-import { executiveUi } from '@/constants/e-commerce/executiveUi';
 import { useExecutiveReviews } from '@/hooks/e-commerce/useExecutiveReviews';
 import {
     ExecutiveBadge,
@@ -118,23 +118,23 @@ export default function EcommerceReviewsPage() {
                                 </div>
                                 <div className="flex w-full flex-col items-stretch gap-2 self-start sm:w-[180px] sm:justify-self-end">
                                     {!r.deletedAt ? (
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={busy}
-                                            className={`${executiveUi.secondary} h-10 w-full !min-h-0 !py-0`}
+                                            variant="outline" className="h-10 w-full !min-h-0 !py-0"
                                             onClick={() => hide(r.id)}
                                         >
                                             {tr('Ẩn đánh giá', 'Hide review')}
-                                        </button>
+                                        </Button>
                                     ) : r.deletedBy === ownUserId ? (
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={busy}
-                                            className={`${executiveUi.secondary} h-10 w-full !min-h-0 !py-0`}
+                                            variant="outline" className="h-10 w-full !min-h-0 !py-0"
                                             onClick={() => restore(r.id)}
                                         >
                                             {tr('Hiện lại', 'Restore')}
-                                        </button>
+                                        </Button>
                                     ) : (
                                         <span className="self-center text-xs text-[#738577]">
                                             {tr(
@@ -143,16 +143,16 @@ export default function EcommerceReviewsPage() {
                                             )}
                                         </span>
                                     )}
-                                    <button
+                                    <Button
                                         type="button"
                                         disabled={busy}
                                         onClick={() => remove(r.id)}
                                         aria-label={tr('Xóa vĩnh viễn đánh giá', 'Permanently delete review')}
-                                        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:border-rose-400 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                        variant="dangerOutline" className="h-10 w-full !min-h-0 !py-0"
                                     >
                                         <Trash2 size={15} aria-hidden="true" />
                                         {tr('Xóa đánh giá', 'Delete review')}
-                                    </button>
+                                    </Button>
                                 </div>
                             </article>
                         ))}

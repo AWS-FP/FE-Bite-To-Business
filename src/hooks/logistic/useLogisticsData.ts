@@ -25,7 +25,7 @@ export function useProductRequests(page: number, keyword: string, status: string
     });
 }
 
-export function useLogisticsList<T>(path: string, keyword = '', status = '') {
+export function useLogisticsList<T>(path: string, keyword = '', status = '', pageSize = 10) {
     const { tr } = useLogisticsText();
     const [items, setItems] = useState<T[]>([]);
     const [loading, setLoading] = useState(true);
@@ -46,7 +46,7 @@ export function useLogisticsList<T>(path: string, keyword = '', status = '') {
         setError('');
         try {
             const result = await http.get<ApiResponse<Page<T>>>(path, {
-                params: { size: 10, page, ...(keyword ? { keyword } : {}), ...(status ? { status } : {}) },
+                params: { size: pageSize, page, ...(keyword ? { keyword } : {}), ...(status ? { status } : {}) },
                 signal: controller.signal,
             });
             if (requestId !== state.id) return;
@@ -62,7 +62,7 @@ export function useLogisticsList<T>(path: string, keyword = '', status = '') {
                 setLoading(false);
             }
         }
-    }, [path, page, keyword, status]);
+    }, [path, page, keyword, status, pageSize]);
     useEffect(() => {
         const state = requests.current;
         let cancelled = false;

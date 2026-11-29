@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import SearchInput from '@/components/common/SearchInput';
 import Skeleton from '@/components/common/Skeleton';
@@ -54,8 +55,8 @@ export default function InventoryPage() {
     return (
         <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-6 text-black">
             <LogisticsPageHeader number="01" label={tr("Quản lý kho")} title={tr("Sổ cái tồn kho")}>
-                <button type="button" onClick={() => void data.refresh()} disabled={data.loading} className="flex shrink-0 items-center gap-2 rounded-[3px] border border-black bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-store-cream disabled:opacity-50">
-                    <RefreshCw size={16} aria-hidden="true" /> {tr("Làm mới") + ' '}</button>
+                <Button type="button" onClick={() => void data.refresh()} disabled={data.loading} variant="outline" size="lg" className="shrink-0">
+                    <RefreshCw size={16} aria-hidden="true" /> {tr("Làm mới") + ' '}</Button>
             </LogisticsPageHeader>
 
             <section className="overflow-hidden rounded-xl border-2 border-black bg-white">
@@ -66,7 +67,7 @@ export default function InventoryPage() {
                         <SearchInput value={search} onChange={setSearch} maxLength={200}
                             label={tr('Tìm theo tên sản phẩm hoặc mã SKU')}
                             placeholder={tr('Tìm sản phẩm hoặc mã SKU...')} className="sm:max-w-80" />
-                        <button type="submit" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-solid border-store-green bg-store-green px-4 text-sm font-semibold text-white hover:bg-store-dark"><Search size={16} aria-hidden="true" /> {tr('Tìm')}</button>
+                        <Button type="submit" variant="primary" size="lg" className="shrink-0"><Search size={16} aria-hidden="true" /> {tr('Tìm')}</Button>
                     </form>
                 </div>
                 {data.loading && <div aria-busy="true" className="min-w-0 overflow-x-auto"><table className="w-full min-w-[1050px] border-collapse text-center text-sm"><thead className="bg-store-cream"><tr>{Array.from({length:8},(_,i)=><th key={i} className="px-4 py-4"><Skeleton className="mx-auto h-3 w-20"/></th>)}</tr></thead><tbody>{Array.from({length:5},(_,i)=><tr key={i} className="border-t border-store-line/70">{Array.from({length:8},(_,j)=><td key={j} className="px-4 py-4"><Skeleton className={j===0?"h-12 w-48":"mx-auto h-5 w-20"}/></td>)}</tr>)}</tbody></table></div>}
@@ -89,7 +90,7 @@ export default function InventoryPage() {
                                         <td className="px-4 py-4 text-center font-price tabular-nums text-store-muted">{item.reserved.toLocaleString('vi-VN')}</td>
                                         <td className="px-4 py-4 text-center font-price font-bold tabular-nums text-store-green">{item.available.toLocaleString('vi-VN')}</td>
                                         <td className="px-6 py-4"><StatusBadge tone={item.productStatus === 'ARCHIVED' ? 'neutral' : item.productStatus === 'DRAFT' ? 'warning' : item.available > 0 ? 'success' : 'danger'} className="whitespace-nowrap">{item.productStatus === 'ARCHIVED' ? tr('Đã ẩn') : item.productStatus === 'DRAFT' ? tr('Chưa đăng bán') : item.available > 0 ? tr('Còn hàng') : tr('Không còn hàng bán')}</StatusBadge></td>
-                                        <td className="px-6 py-4"><div className="flex justify-center gap-2 whitespace-nowrap"><button type="button" onClick={() => openAdjustment(item)} className="rounded border border-black px-3 py-2 font-semibold hover:bg-store-cream">{tr("Điều chỉnh")}</button><button type="button" disabled={item.productStatus === 'ARCHIVED'} onClick={() => { setClearing(item); setMovementId(crypto.randomUUID()); }} className="rounded border border-red-700 px-3 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40">{tr("Xóa")}</button></div></td>
+                                        <td className="px-6 py-4"><div className="flex justify-center gap-2 whitespace-nowrap"><Button type="button" onClick={() => openAdjustment(item)} variant="outline">{tr("Điều chỉnh")}</Button><Button type="button" disabled={item.productStatus === 'ARCHIVED'} onClick={() => { setClearing(item); setMovementId(crypto.randomUUID()); }} variant="dangerOutline">{tr("Xóa")}</Button></div></td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -108,7 +109,7 @@ export default function InventoryPage() {
                     <label className="block text-sm font-semibold">{tr("Lý do") + ' '}<textarea required maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded border border-black px-3 py-2" />
                     </label>
                     {action.error && <p role="alert" className="text-sm text-red-700">{action.error}</p>}
-                    <div className="flex justify-end gap-3"><button type="button" disabled={action.busy} onClick={() => setSelected(null)} className="rounded border border-black px-4 py-2">{tr("Hủy")}</button><button type="submit" disabled={action.busy} className="rounded border border-black bg-store-yellow px-4 py-2 font-semibold disabled:opacity-50">{action.busy ? tr("Đang lưu...") : tr("Lưu điều chỉnh")}</button></div>
+                    <div className="flex justify-end gap-3"><Button type="button" disabled={action.busy} onClick={() => setSelected(null)} variant="outline">{tr("Hủy")}</Button><Button type="submit" disabled={action.busy} variant="secondary">{action.busy ? tr("Đang lưu...") : tr("Lưu điều chỉnh")}</Button></div>
                 </form>
             </div>}
             <ConfirmModal open={Boolean(clearing)} title={tr("Xóa sản phẩm")} message={<>{tr("Xác nhận xóa sản phẩm") + ' '}<strong>{clearing?.name}</strong>?</>} confirmLabel={tr("Xác nhận xóa")} cancelLabel={tr('Hủy')} danger busy={action.busy} error={action.error} onCancel={() => setClearing(null)} onConfirm={() => void clearAvailable()} />

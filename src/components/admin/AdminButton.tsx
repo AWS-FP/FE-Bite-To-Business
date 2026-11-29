@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 import AdminIcon from './AdminIcon';
 import type { AdminIconName } from './AdminIcon';
-import './AdminButton.css';
+import Button from '@/components/common/Button';
 
 interface AdminButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     tone?: 'primary' | 'danger' | 'subtleDanger' | 'plain';
@@ -19,19 +19,21 @@ export default function AdminButton({
     ...props
 }: AdminButtonProps) {
     return (
-        <button
+        <Button
             type="button"
             {...props}
             disabled={disabled || busy}
             aria-busy={busy || undefined}
+            variant={tone === 'primary' ? 'secondary' : tone === 'plain' ? 'outline' : 'dangerOutline'}
+            size="lg"
             data-tone={tone}
-            className={`admin-button inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border border-black px-[15px] py-2.5 font-body text-[13px] leading-5 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+            className={`admin-button ${className}`}
         >
             {busy && (
                 <AdminIcon name="refresh" className="animate-spin motion-reduce:animate-none" />
             )}
             {!busy && icon && <AdminIcon name={icon} />}
             {children}
-        </button>
+        </Button>
     );
 }

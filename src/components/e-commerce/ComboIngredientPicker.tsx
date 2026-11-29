@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import SearchInput from '@/components/common/SearchInput';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { useState } from 'react';
@@ -43,10 +44,10 @@ export default function ComboIngredientPicker({
                     <SearchInput label={tr('Tìm theo SKU hoặc tên', 'Search by SKU or name')}
                         placeholder={tr('Tên hoặc SKU', 'Name or SKU')} maxLength={100} value={draft} onChange={setDraft}
                         onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setQ(draft.trim()); setPage(0); } }} />
-                    <button type="button" className={executiveUi.secondary} onClick={search}>
+                    <Button type="button" variant="outline" onClick={search}>
                         <Search size={16} />
                         {tr('Tìm', 'Search')}
-                    </button>
+                    </Button>
                 </div>
                 <div className="mt-3 max-h-[420px] overflow-y-auto">
                     {query.isPending ? (
@@ -88,7 +89,7 @@ export default function ComboIngredientPicker({
                                             {p.quantityStep}
                                         </p>
                                     </div>
-                                    <button
+                                    <Button
                                         type="button"
                                         disabled={disabled || added || items.length >= 100}
                                         onClick={() =>
@@ -97,12 +98,12 @@ export default function ComboIngredientPicker({
                                                 { ...p, quantity: String(p.quantityStep) },
                                             ])
                                         }
-                                        className={executiveUi.secondary}
+                                        variant="outline"
                                         aria-label={`${tr('Thêm', 'Add')} ${name(p)}`}
                                     >
                                         <Plus size={15} />
                                         {added ? tr('Đã chọn', 'Added') : tr('Thêm', 'Add')}
-                                    </button>
+                                    </Button>
                                 </div>
                             );
                         })
@@ -161,15 +162,15 @@ export default function ComboIngredientPicker({
                                         </p>
                                     )}
                                 </div>
-                                <button
+                                <Button
                                     type="button"
                                     disabled={disabled}
                                     onClick={() => onChange(items.filter((p) => p.id !== item.id))}
-                                    className="rounded-lg p-1 text-red-700 hover:bg-red-50"
+                                    variant="dangerOutline" size="icon"
                                     aria-label={`${tr('Bỏ', 'Remove')} ${name(item)}`}
                                 >
                                     <X size={18} />
-                                </button>
+                                </Button>
                             </div>
                             <label className="mt-2 block text-xs font-semibold">
                                 {tr('Số lượng', 'Quantity')}

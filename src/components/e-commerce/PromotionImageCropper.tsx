@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import Skeleton from '@/components/common/Skeleton';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
@@ -214,8 +215,8 @@ export default function PromotionImageCropper({
                     {error && <p role="alert" className="mt-3 text-sm font-semibold text-rose-700">{error}</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-[#dbe6d9] bg-[#fffaf0] px-3 py-2 sm:px-5">
-                    <button type="button" disabled={busy} onClick={onCancel} className="rounded-xl border border-[#bed0bd] bg-white px-4 py-2 text-sm font-semibold text-[#315f42]">{tr('Hủy', 'Cancel')}</button>
-                    <button type="button" disabled={!natural || busy || Boolean(error)} onClick={() => void apply()} className="flex items-center justify-center gap-2 rounded-xl bg-[#174732] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"><Check size={17} />{busy ? tr('Đang xử lý...', 'Processing...') : tr('Áp dụng vùng cắt', 'Apply crop')}</button>
+                    <Button type="button" disabled={busy} onClick={onCancel} variant="outline">{tr('Hủy', 'Cancel')}</Button>
+                    <Button type="button" disabled={!natural || busy || Boolean(error)} onClick={() => void apply()} variant="primary"><Check size={17} />{busy ? tr('Đang xử lý...', 'Processing...') : tr('Áp dụng vùng cắt', 'Apply crop')}</Button>
                 </div>
             </section>
         </div>, document.body,

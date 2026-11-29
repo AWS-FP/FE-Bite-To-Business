@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { Package, RefreshCw, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -25,14 +26,14 @@ export default function CurrentTripPage() {
                 title={language === 'vi' ? 'Đơn hàng giao nhận' : 'Delivery orders'}
                 description={language === 'vi' ? 'Chọn từng package trong các đơn hàng đã thanh toán.' : 'Choose packages from paid orders.'}
                 action={
-                <button
+                <Button
                     type="button"
-                    className="dl-btn"
+                    variant="outline"
                     disabled={loading || !!claiming}
                     onClick={refresh}
                 >
                     <RefreshCw size={15} /> {language === 'vi' ? 'Làm mới' : 'Refresh'}
-                </button>
+                </Button>
                 }
             />
             {error && (
@@ -108,14 +109,14 @@ export default function CurrentTripPage() {
                                         </div>
                                         <div className="flex shrink-0 flex-col items-stretch gap-2">
                                             <Link className="dl-btn" to={routePaths.deliveryTripDetail(parcel.packageId)}>Xem chi tiết</Link>
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className="dl-btn dl-btn--primary"
+                                                variant="secondary"
                                                 disabled={acting || loading}
                                                 onClick={() => setPendingAction({ parcel })}
                                             >
                                                 Đã giao
-                                            </button>
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}
@@ -176,16 +177,16 @@ export default function CurrentTripPage() {
                                                 {parcel.address} · {parcel.deliveryDate}
                                             </p>
                                         </div>
-                                        <button
+                                        <Button
                                             type="button"
-                                            className="dl-btn dl-btn--primary"
+                                            variant="secondary"
                                             disabled={!!claiming || loading}
                                             onClick={() => void receive(parcel.id)}
                                         >
                                             {claiming === parcel.id
                                                 ? 'Đang nhận...'
                                                 : 'Nhận package'}
-                                        </button>
+                                        </Button>
                                     </div>
                                 ))}
                             </div>

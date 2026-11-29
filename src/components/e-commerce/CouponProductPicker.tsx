@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import Pagination from '@/components/common/Pagination';
 import SearchInput from '@/components/common/SearchInput';
 import Skeleton from '@/components/common/Skeleton';
@@ -63,9 +64,9 @@ export default function CouponProductPicker({ selectedIds, onChange, disabled = 
                     placeholder={tr('Ví dụ: Coca-Cola hoặc SKU...', 'e.g. Coca-Cola or SKU...')}
                     value={draft} onChange={setDraft} disabled={disabled}
                     onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } }} />
-                <button type="button" onClick={doSearch} disabled={disabled} className="rounded-xl bg-[#143e2a] px-4 text-sm font-bold text-white transition hover:bg-[#215b3b] disabled:opacity-50">
+                <Button type="button" onClick={doSearch} disabled={disabled} variant="primary">
                     {tr('Tìm', 'Search')}
-                </button>
+                </Button>
             </div>
             <div className="overflow-x-auto rounded-xl border border-[#dbe9de] bg-white">
                 <table className="w-full min-w-[500px] text-left text-sm">

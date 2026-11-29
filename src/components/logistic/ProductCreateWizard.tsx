@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import Select from '@/components/common/Select';
 import { LogisticsPageHeader } from '@/components/logistic/LogisticsPageShell';
 import { useLogisticsText } from '@/hooks/logistic/useLogisticsText';
@@ -122,7 +123,8 @@ type Props = {
 
 export default function ProductCreateWizard({ request, product, onEdit, onCreateMode, onClose, onCreated }: Props) {
     const editing = !!product;
-    const lockedCommercial = product?.status === 'PUBLISHED';
+    const [publicationChanged, setPublicationChanged] = useState(false);
+    const editLocked = editing && (product.status !== 'DRAFT' || publicationChanged);
     const queryClient = useQueryClient();
     const { tr, english } = useLogisticsText();
     const staffLang: Lang = english ? 'en' : 'vi';
@@ -137,16 +139,16 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         nameVi: request?.productName.replace(/^Yêu cầu quy cách mới:\s*/i, '').trim() || '',
     }));
     const { data: categories = [], isError: categoryError } = useQuery({
-        queryKey: ['ecom', 'categories'], queryFn: ({ signal }) => getHomeCategories(signal), staleTime: 60_000,
+        queryKey: ['ecom', 'categories'], queryFn: ({ signal }) => getHomeCategories(signal), staleTime: 60_000, enabled: !editLocked,
     });
     const { data: brands = [], isError: brandError } = useQuery({
-        queryKey: ['ecom', 'brands'], queryFn: ({ signal }) => getCatalogBrands(signal), staleTime: 60_000,
+        queryKey: ['ecom', 'brands'], queryFn: ({ signal }) => getCatalogBrands(signal), staleTime: 60_000, enabled: !editLocked,
     });
     const { data: distributors = [], isError: distributorError } = useQuery({
-        queryKey: ['logistics', 'product-distributors'], queryFn: ({ signal }) => getDistributors(signal), staleTime: 60_000,
+        queryKey: ['logistics', 'product-distributors'], queryFn: ({ signal }) => getDistributors(signal), staleTime: 60_000, enabled: !editLocked,
     });
     const { data: countries = [], isError: countriesError } = useQuery({
-        queryKey: ['logistics', 'countries'], queryFn: ({ signal }) => getCountries(signal), staleTime: 60 * 60_000,
+        queryKey: ['logistics', 'countries'], queryFn: ({ signal }) => getCountries(signal), staleTime: 60 * 60_000, enabled: !editLocked,
     });
     const catalogError = categoryError || brandError || distributorError;
     const [image, setImage] = useState<File | null>(null);
@@ -406,7 +408,6 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             }
         }
         if (index === 2) {
-            if (lockedCommercial) return '';
             if (missing('price') || (tiers.length > 0 && !hasValue('price'))) return tr('Vui lòng nhập giá niêm yết.');
             const price = Number(values.price),
                 min = Number(values.minOrder);
@@ -458,7 +459,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
     }
 
     async function createProduct() {
-        if (submitting.current || busy || created) return;
+        if (editLocked || submitting.current || busy || created) return;
         for (let i = 0; i < 3; i++) {
             const problem = validate(i);
             if (problem) {
@@ -525,6 +526,11 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             void queryClient.invalidateQueries({ queryKey: ['logistics', 'editable-products'] });
             if (product) void invalidateChangedProduct(product.id);
         } catch (err) {
+            if (editing && axios.isAxiosError(err) && err.response?.data?.code === 'WAREHOUSE_PRODUCT_NOT_DRAFT') {
+                setPublicationChanged(true);
+                void queryClient.invalidateQueries({ queryKey: ['logistics', 'editable-products'] });
+                return;
+            }
             setError(
                 axios.isAxiosError(err) && err.response?.status === 409
                     ? tr(editing ? 'Dữ liệu đã thay đổi hoặc đang được sử dụng. Vui lòng kiểm tra lại.' : 'SKU đã tồn tại hoặc dữ liệu bị trùng. Vui lòng kiểm tra lại.')
@@ -551,7 +557,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         const pair = bilingual[key];
         const props = {
             id: key,
-            readOnly: (editing && key === 'sku') || (lockedCommercial && ['price', 'vat'].includes(key)),
+            readOnly: editing && key === 'sku',
             value: values[key] || '',
             onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                 const value = event.target.value;
@@ -633,15 +639,15 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                     {suggestion.text}
                                 </p>
                                 <div className="mt-2 flex gap-3">
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => acceptSuggestion(key)}
-                                        className="rounded bg-store-green px-3 py-1 text-xs font-bold text-white"
+                                        variant="primary" size="sm"
                                     >
                                         {values[key]?.trim()
                                             ? tr('Thay bằng gợi ý')
                                             : tr('Dùng gợi ý')}
-                                    </button>
+                                    </Button>
                                     <button
                                         type="button"
                                         onClick={() => dropSuggestion(key)}
@@ -696,7 +702,6 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             min="0"
             step={key === 'volume' ? '0.01' : 'any'}
             aria-label={label}
-            readOnly={lockedCommercial && key === 'minOrder'}
             placeholder={placeholder}
             value={values[key] || ''}
             onChange={(e) => setValues((current) => ({ ...current, [key]: e.target.value }))}
@@ -785,16 +790,16 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             input: (
                 <div className="flex gap-2">
                     {numberCell('volume', tr('Thể tích (cm³)'), tr('Ví dụ: 500'))}
-                    <button
+                    <Button
                         type="button"
                         disabled={!suggestedVolume}
                         onClick={() =>
                             setValues((current) => ({ ...current, volume: suggestedVolume }))
                         }
-                        className="shrink-0 rounded border border-black/40 px-3 py-2 text-xs font-semibold disabled:opacity-40"
+                        variant="outline" size="sm" className="shrink-0"
                     >
                         {tr('Tính từ kích thước')}
-                    </button>
+                    </Button>
                 </div>
             ),
         },
@@ -815,17 +820,20 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 title={tr(editing ? 'Chỉnh sửa sản phẩm' : 'Tạo sản phẩm mới')}
             >
                 {onEdit && <div className="flex shrink-0 flex-wrap justify-end gap-2">
-                    {onCreateMode && <button type="button" disabled={busy} onClick={() => askExit(onCreateMode)} className="rounded border border-black bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">{tr('Tạo sản phẩm mới')}</button>}
-                    <button type="button" disabled={busy} onClick={() => askExit(onEdit)} className="rounded border border-black bg-store-yellow px-3 py-2 text-sm font-semibold disabled:opacity-50">{tr('Chỉnh sửa sản phẩm')}</button>
+                    {onCreateMode && <Button type="button" disabled={busy} onClick={() => askExit(onCreateMode)} variant="outline">{tr('Tạo sản phẩm mới')}</Button>}
+                    <Button type="button" disabled={busy} onClick={() => askExit(onEdit)} variant="secondary">{tr('Chỉnh sửa sản phẩm')}</Button>
                 </div>}
             </LogisticsPageHeader>
-            {lockedCommercial && !created && <p className="rounded border border-store-line bg-store-cream p-3 text-sm">{tr('Sản phẩm đã đăng bán: SKU, đơn vị, MOQ, VAT và giá chỉ được xem trong chế độ này.')}</p>}
             <ConfirmModal workspace open={!!exitAction || blocker.state === 'blocked'} busy={busy}
                 title={tr('Thay đổi chưa lưu')} message={tr('Bạn có muốn rời biểu mẫu mà không lưu thay đổi?')}
                 confirmLabel={tr('Xác nhận')} cancelLabel={tr('Hủy')}
                 onCancel={() => { setExitAction(null); if (blocker.state === 'blocked') blocker.reset(); }}
                 onConfirm={confirmExit} />
-            {created ? (
+            {editLocked ? (
+                <p role="alert" className="rounded-lg border border-solid border-store-line bg-store-cream p-4 text-sm">
+                    {tr('Chỉ sản phẩm nháp mới được chỉnh sửa. Vui lòng chọn sản phẩm nháp khác.')}
+                </p>
+            ) : created ? (
                 <div className="rounded-xl border border-green-300 bg-green-50 p-6" role="status">
                     <p className="font-bold text-green-800">
                         {tr(editing ? 'Đã cập nhật sản phẩm' : 'Đã tạo sản phẩm nháp') + ' '}
@@ -834,13 +842,13 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                     {!editing && <p className="mt-2 text-sm text-green-800">
                         {tr('Sản phẩm chưa được đăng bán. Bạn có thể nhập tồn kho cho sản phẩm này.')}
                     </p>}
-                    <button
+                    <Button
                         type="button"
                         onClick={() => (onCreated ? onCreated(created) : onClose())}
-                        className="mt-4 rounded bg-store-green px-4 py-2 font-bold text-white"
+                        variant="primary" className="mt-4"
                     >
                         {onCreated ? tr('Tiếp tục nhập hàng') : tr(editing ? 'Tạo sản phẩm mới' : 'Quay lại sổ cái tồn kho')}
-                    </button>
+                    </Button>
                 </div>
             ) : (
                 <>
@@ -1228,19 +1236,19 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                 </div>
                                 <div className="flex items-center justify-between border-t border-store-line pt-5">
                                     <h3 className="font-semibold">{tr('Bậc giá sỉ')}</h3>
-                                    <button
+                                    <Button
                                         type="button"
                                         disabled={
-                                            lockedCommercial || tiers.length >= 100 ||
+                                            tiers.length >= 100 ||
                                             tiers.some((tier) => tier.unlimited)
                                         }
                                         onClick={() =>
                                             setTiers((current) => [...current, { min: '', max: '', price: '', unlimited: false }])
                                         }
-                                        className="rounded border border-black px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                                        variant="outline"
                                     >
                                         {tr('+ Thêm bậc giá') + ' '}
-                                    </button>
+                                    </Button>
                                 </div>
                                 {tiers.map((tier, index) => (
                                     <div
@@ -1260,7 +1268,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                     type="number"
                                                     min={key === 'price' ? '0' : '0.001'}
                                                     step={key === 'price' ? '1' : '0.001'}
-                                                    disabled={lockedCommercial || (key === 'max' && tier.unlimited)}
+                                                    disabled={key === 'max' && tier.unlimited}
                                                     placeholder={
                                                         key === 'max' && tier.unlimited
                                                             ? tr('Không giới hạn')
@@ -1288,19 +1296,18 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                             </label>
                                         ))}
                                         <div className="mb-1.5">
-                                            {!lockedCommercial && <LogisticsRemoveButton
+                                            <LogisticsRemoveButton
                                                 label={`${tr('Xóa')} ${index + 1}`}
                                                 onClick={() =>
                                                     setTiers(tiers.filter((_, i) => i !== index))
                                                 }
-                                            />}
+                                            />
                                         </div>
                                         {index === tiers.length - 1 && (
                                             <label className="col-span-full flex items-center gap-2 text-sm font-medium">
                                                 <input
                                                     type="checkbox"
                                                     checked={tier.unlimited}
-                                                    disabled={lockedCommercial}
                                                     className="size-4 accent-store-green"
                                                     onChange={(e) =>
                                                         setTiers(
@@ -1408,33 +1415,33 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                             </p>
                         )}
                         <div className="mt-7 flex items-center justify-between border-t border-store-line pt-5">
-                            <button
+                            <Button
                                 type="button"
                                 disabled={busy}
                                 onClick={() => (step ? go(step - 1) : askExit(onClose))}
-                                className="inline-flex items-center gap-2 rounded border border-black px-4 py-3 text-sm font-semibold"
+                                variant="outline" size="lg"
                             >
                                 <ArrowLeft size={16} /> {step ? tr('Quay lại') : tr('Đóng')}
-                            </button>
+                            </Button>
                             {step < 3 ? (
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => go(step + 1)}
-                                    className="inline-flex items-center gap-2 rounded border border-black bg-store-yellow px-5 py-3 text-sm font-bold"
+                                    variant="secondary" size="lg"
                                 >
                                     {tr('Tiếp tục') + ' '}
                                     <ArrowRight size={16} />
-                                </button>
+                                </Button>
                             ) : (
-                                <button
+                                <Button
                                     type="button"
                                     disabled={busy}
                                     onClick={() => void createProduct()}
-                                    className="inline-flex items-center gap-2 rounded border border-black bg-store-yellow px-5 py-3 text-sm font-bold disabled:opacity-50"
+                                    variant="secondary" size="lg"
                                 >
                                     <PackagePlus size={16} />{' '}
                                     {busy ? tr(editing ? 'Đang lưu...' : 'Đang tạo...') : tr(editing ? 'Lưu thay đổi' : 'Tạo sản phẩm nháp')}
-                                </button>
+                                </Button>
                             )}
                         </div>
                     </section>

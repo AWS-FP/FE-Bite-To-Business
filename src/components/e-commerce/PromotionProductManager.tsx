@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import Select from '@/components/common/Select';
 import Pagination from '@/components/common/Pagination';
 import SearchInput from '@/components/common/SearchInput';
@@ -6,7 +7,6 @@ import ListSkeleton from '@/components/common/ListSkeleton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {Check, Filter, Package, Tag, X} from 'lucide-react';
-import { executiveUi } from '@/constants/e-commerce/executiveUi';
 import { useExecutiveText } from '@/hooks/e-commerce/useExecutiveText';
 import { useDebouncedSearch } from '@/hooks/e-commerce/useDebouncedSearch';
 import { executiveApi } from '@/services/e-commerce/executiveAdminService';
@@ -534,14 +534,14 @@ export default function PromotionProductManager({
                             {flash ? 'FLASH SALE' : 'STANDARD'}
                         </p>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         aria-label={tr('Đóng', 'Close')}
                         onClick={closeSafely}
-                        className="rounded-lg p-1.5 text-[#173f30] hover:bg-[#edf4e9] focus-visible:outline-2 focus-visible:outline-[#15543b]"
+                        variant="ghost" size="icon"
                     >
                         <X size={20} />
-                    </button>
+                    </Button>
                 </header>
                 {campaign.expired && (
                     <p role="status" className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-900 sm:px-5">
@@ -639,27 +639,27 @@ export default function PromotionProductManager({
                             </button>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <button
+                            <Button
                                 type="button"
                                 disabled={
                                     bulkSelect.isPending || assigned.isLoading || save.isPending ||
                                     !searchIsSettled || products.isFetching || !products.isSuccess
                                 }
                                 onClick={() => bulkSelect.mutate(filter)}
-                                className={executiveUi.secondary}
+                                variant="outline"
                             >
                                 {bulkSelect.isPending
                                     ? tr('Đang tìm...', 'Finding...')
                                     : tr('Chọn tất cả khớp bộ lọc', 'Select all matching')}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 disabled={!selected.length || save.isPending}
                                 onClick={clearSelected}
-                                className={executiveUi.secondary}
+                                variant="outline"
                             >
                                 {tr('Bỏ chọn tất cả', 'Clear selection')}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                     {feedback && (
@@ -778,17 +778,17 @@ export default function PromotionProductManager({
                                 {tr('Tất cả sản phẩm đã chọn', 'All selected products')}
                             </option>
                         </Select>
-                        <button
+                        <Button
                             type="button"
                             disabled={
                                 !selected.length || selectedDetails.isFetching || save.isPending ||
                                 !searchIsSettled || products.isFetching || !products.isSuccess
                             }
                             onClick={() => void applyBulk()}
-                            className={executiveUi.secondary}
+                            variant="outline"
                         >
                             {tr('Áp dụng vào bản nháp', 'Apply to draft')}
-                        </button>
+                        </Button>
                     </div>
                     <p className="mt-1 text-[11px] leading-relaxed text-amber-900">
                         {tr(
@@ -829,14 +829,14 @@ export default function PromotionProductManager({
                             <span className="text-xs text-[#597668]">
                                 {changes.length} {tr('giá đang thay đổi', 'price changes')}
                             </span>
-                            <button
+                            <Button
                                 type="button"
                                 onClick={closeSafely}
-                                className={executiveUi.secondary}
+                                variant="outline"
                             >
                                 {tr('Đóng', 'Close')}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 disabled={!canSave || save.isPending || bulkSelect.isPending}
                                 onClick={() => {
@@ -849,7 +849,7 @@ export default function PromotionProductManager({
                                         save.mutate();
                                     }
                                 }}
-                                className={executiveUi.button}
+                                variant="secondary"
                             >
                                 {save.isPending
                                     ? tr('Đang lưu...', 'Saving...')
@@ -857,7 +857,7 @@ export default function PromotionProductManager({
                                           'Lưu sản phẩm và giá sale',
                                           'Save products and sale prices',
                                       )}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </footer>
