@@ -9,7 +9,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { getUiProfile, type UiProfileStatus } from '@/a2ui/client/profileClient';
-import { aiPagePath } from '@/a2ui/runtime/useA2uiActions';
 import {
     personalizationEnabled,
     subscribePersonalization,
@@ -81,24 +80,6 @@ export default function PersonalizedHomeSection() {
                     {en ? 'See more' : 'Xem thêm'} <ArrowRight size={15} aria-hidden="true" />
                 </Link>
             </div>
-
-            {profile.suggestedPrompts.length > 0 && (
-                <ul
-                    className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0"
-                    aria-label={en ? 'Quick picks' : 'Gợi ý nhanh'}
-                >
-                    {profile.suggestedPrompts.map((prompt) => (
-                        <li key={prompt}>
-                            <Link
-                                to={aiPagePath(prompt)}
-                                className="inline-flex items-center rounded-full border border-store-ink/30 bg-white px-3.5 py-1.5 text-xs font-bold text-store-ink no-underline hover:border-store-green hover:text-store-green"
-                            >
-                                {prompt}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            )}
 
             <div className="mt-6">
                 <GeneratedSurface

@@ -8,6 +8,7 @@ import CategorySection from '../components/customer/home/CategorySection';
 import ProductsSection from '../components/customer/home/ProductsSection';
 import CombosSection from '../components/customer/home/CombosSection';
 import CommitmentSection from '../components/customer/home/CommitmentSection';
+import NewArrivalsSection from '../components/customer/home/NewArrivalsSection';
 import PersonalizedHomeSection from '../components/customer/home/PersonalizedHomeSection';
 import { useAuthStore } from '@/store/admin/authStore';
 
@@ -33,6 +34,8 @@ export default function HomePage() {
                 <ProductsSection />
                 <CombosSection />
                 {!isLoggedIn && <CommitmentSection />}
+                {/* Cuối trang, ngay trên footer: sản phẩm vừa thêm vào catalog. */}
+                <NewArrivalsSection />
             </StorefrontLayout>
         </HomeModelProvider>
     );
