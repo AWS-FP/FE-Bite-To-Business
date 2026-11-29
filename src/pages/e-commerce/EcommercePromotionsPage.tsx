@@ -209,8 +209,8 @@ export default function EcommercePromotionsPage() {
             setFailed(false);
             setMessage(
                 tr(
-                    'Đã xóa vĩnh viễn chiến dịch chưa xuất bản.',
-                    'Unpublished campaign permanently deleted.',
+                    'Đã xóa vĩnh viễn chiến dịch.',
+                    'Campaign permanently deleted.',
                 ),
             );
             if (list.data?.items.length === 1 && page > 0) setPage(page - 1);
@@ -223,8 +223,8 @@ export default function EcommercePromotionsPage() {
                 executiveErrorMessage(
                     error,
                     tr(
-                        'Không thể xóa chiến dịch. Chiến dịch đã xuất bản chỉ có thể lưu trữ.',
-                        'Could not delete campaign. Previously published campaigns can only be archived.',
+                        'Không thể xóa chiến dịch. Vui lòng kiểm tra trạng thái và thử lại.',
+                        'Could not delete campaign. Check its status and try again.',
                     ),
                 ),
             );
@@ -656,8 +656,9 @@ export default function EcommercePromotionsPage() {
                                                 {tr('Lưu trữ', 'Archive')}
                                             </Button>
                                         )}
-                                        {!p.publishedAt &&
-                                            ['DRAFT', 'ARCHIVED'].includes(p.status) && (
+                                        {(p.status === 'DRAFT' ||
+                                            promotionDisplayStatus(p) === 'EXPIRED' ||
+                                            (p.status === 'ARCHIVED' && !p.publishedAt)) && (
                                                 <Button
                                                     type="button"
                                                     disabled={
@@ -666,8 +667,8 @@ export default function EcommercePromotionsPage() {
                                                     variant="dangerOutline" size="sm"
                                                     onClick={() => {
                                                         void confirm(tr(
-                                                                    `Bạn có chắc muốn xóa chiến dịch "${p.nameVi}"? Hành động này không thể hoàn tác. Liên kết sản phẩm sẽ được gỡ, giá sale không đổi.`,
-                                                                    `Are you sure you want to delete "${p.nameEn}"? This cannot be undone. Product links will be removed; sale prices stay unchanged.`,
+                                                                    `Bạn có chắc muốn xóa chiến dịch "${p.nameVi}"? Hành động này không thể hoàn tác. Liên kết sản phẩm và lịch sử gửi email của chiến dịch (nếu có) sẽ bị xóa; giá sale không đổi.`,
+                                                                    `Are you sure you want to delete "${p.nameEn}"? This cannot be undone. Product links and any campaign email delivery history will be deleted; sale prices stay unchanged.`,
                                                                 ), () => removeCampaign.mutateAsync(p.id), { danger: true });
                                                     }}
                                                 >
