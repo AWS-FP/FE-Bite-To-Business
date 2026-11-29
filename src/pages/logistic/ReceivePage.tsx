@@ -1,3 +1,4 @@
+import SearchInput from '@/components/common/SearchInput';
 import Skeleton from '@/components/common/Skeleton';
 import { useLogisticsText } from '@/hooks/logistic/useLogisticsText';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -82,20 +83,12 @@ export default function ReceivePage() {
                     onSubmit={save}
                     className="space-y-4 rounded-xl border-2 border-black bg-white p-6"
                 >
-                    <label className="block font-bold">
-                        {tr("Tìm sản phẩm") + ' '}<input
-                            value={search}
-                            maxLength={200}
-                            onChange={(e) => {
-                                data.setPage(0);
-                                setSearch(e.target.value);
-                                setProductId('');
-                                changed();
-                            }}
-                            placeholder={tr("Nhập tên sản phẩm hoặc mã SKU")}
-                            className="mt-2 w-full rounded border p-3 font-normal"
-                        />
-                    </label>
+                    <div className="block font-bold">
+                        <span>{tr('Tìm sản phẩm')}</span>
+                        <SearchInput value={search} maxLength={200} className="mt-2"
+                            label={tr('Tìm sản phẩm')} placeholder={tr('Nhập tên sản phẩm hoặc mã SKU')}
+                            onChange={value => { data.setPage(0); setSearch(value); setProductId(''); changed(); }} />
+                    </div>
                     <ListStatus
                         loading={false}
                         error={data.loading ? '' : data.error}
@@ -110,7 +103,7 @@ export default function ReceivePage() {
                                 setProductId(e.target.value);
                                 changed();
                             }}
-                            className="mt-2 w-full rounded border p-3 font-normal"
+                            className="mt-2 h-11 w-full rounded-xl border border-solid border-store-line bg-white px-3 text-sm font-normal text-store-green !outline-none !shadow-none focus:border-store-sage disabled:opacity-50"
                         >
                             <option value="">{tr("Chọn sản phẩm")}</option>
                             {data.items.map((item) => (

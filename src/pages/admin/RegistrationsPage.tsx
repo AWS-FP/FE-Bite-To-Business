@@ -1,3 +1,5 @@
+import Select from '@/components/common/Select';
+import SearchInput from '@/components/common/SearchInput';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useSearchParams } from 'react-router-dom';
@@ -185,42 +187,14 @@ export default function RegistrationsPage() {
 
                     {/* Tìm kiếm và lọc loại Customer */}
                     <div className="flex flex-wrap gap-[9px]">
-                        <label className="focus-border-group flex h-11 w-[240px] items-center gap-2 rounded-[3px] border border-black bg-white px-[10px]">
-                            <AdminIcon name="search" />
-                            <span className="sr-only">{t('list.search')}</span>
-                            <input
-                                type="search"
-                                value={keyword}
-                                maxLength={254}
-                                onChange={(event) =>
-                                    handleFilterChange('keyword', event.target.value, true)
-                                }
-                                placeholder={t('list.search')}
-                                className="min-w-0 flex-1 border-0 bg-transparent p-0 font-body text-[13px] outline-none placeholder:text-store-muted"
-                            />
-                        </label>
-                        <label className="focus-border-group relative flex h-11 w-[212px] items-center gap-[6px] rounded-[3px] border border-black bg-white pl-[9px]">
-                            <AdminIcon name="filter" />
-                            <span className="sr-only">{t('list.filterType')}</span>
-                            <select
-                                value={customerType || ''}
-                                onChange={(event) =>
-                                    handleFilterChange('customerType', event.target.value)
-                                }
-                                className="h-full min-w-0 flex-1 appearance-none border-0 bg-transparent py-1 pr-7 pl-1 font-body text-[12px] outline-none"
-                            >
-                                <option value="">{t('list.filterType')}</option>
-                                <option value="HOUSEHOLD_INDIVIDUAL_BUSINESS">
-                                    {t('customerType.HOUSEHOLD_INDIVIDUAL_BUSINESS')}
-                                </option>
-                                <option value="BUSINESS_COOPERATIVE">
-                                    {t('customerType.BUSINESS_COOPERATIVE')}
-                                </option>
-                            </select>
-                            <span className="pointer-events-none absolute right-2.5">
-                                <AdminIcon name="dropdown" />
-                            </span>
-                        </label>
+                        <SearchInput value={keyword} maxLength={254} label={t('list.search')} placeholder={t('list.search')}
+                            onChange={value => handleFilterChange('keyword', value, true)} className="w-full sm:max-w-[240px]" />
+                        <Select value={customerType || ''} ariaLabel={t('list.filterType')}
+                            onValueChange={value => handleFilterChange('customerType', value)} className="w-full sm:w-[212px]">
+                            <option value="">{t('list.filterType')}</option>
+                            <option value="HOUSEHOLD_INDIVIDUAL_BUSINESS">{t('customerType.HOUSEHOLD_INDIVIDUAL_BUSINESS')}</option>
+                            <option value="BUSINESS_COOPERATIVE">{t('customerType.BUSINESS_COOPERATIVE')}</option>
+                        </Select>
                     </div>
                 </div>
 

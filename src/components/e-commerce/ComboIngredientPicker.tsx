@@ -1,3 +1,4 @@
+import SearchInput from '@/components/common/SearchInput';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -39,21 +40,9 @@ export default function ComboIngredientPicker({
                     {tr('Tìm sản phẩm thành phần', 'Find ingredients')}
                 </h3>
                 <div className="mt-3 flex gap-2">
-                    <input
-                        aria-label={tr('Tìm theo SKU hoặc tên', 'Search by SKU or name')}
-                        placeholder={tr('Tên hoặc SKU', 'Name or SKU')}
-                        maxLength={100}
-                        className={executiveUi.input}
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                setQ(draft.trim());
-                                setPage(0);
-                            }
-                        }}
-                    />
+                    <SearchInput label={tr('Tìm theo SKU hoặc tên', 'Search by SKU or name')}
+                        placeholder={tr('Tên hoặc SKU', 'Name or SKU')} maxLength={100} value={draft} onChange={setDraft}
+                        onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setQ(draft.trim()); setPage(0); } }} />
                     <button type="button" className={executiveUi.secondary} onClick={search}>
                         <Search size={16} />
                         {tr('Tìm', 'Search')}
@@ -126,6 +115,7 @@ export default function ComboIngredientPicker({
                 {query.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={query.isFetching}
                         totalPages={query.data.totalPages}
                         onChange={setPage}
                         tr={tr}

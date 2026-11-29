@@ -1,3 +1,4 @@
+import SearchInput from '@/components/common/SearchInput';
 import ExecutiveTranslatedField from '@/components/e-commerce/ExecutiveTranslatedField';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
 import { ExecutiveCampaignSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
@@ -9,7 +10,6 @@ import {
     Megaphone,
     Plus,
     Save,
-    Search,
     Trash2,
     UploadCloud,
     PackageCheck,
@@ -485,27 +485,9 @@ export default function EcommercePromotionsPage() {
                 caption={list.data ? `${list.data.total} ${tr('chiến dịch', 'campaigns')}` : ''}
             >
                 <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-                    <div className="relative min-w-0 flex-1">
-                        <Search
-                            size={17}
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5c7467]"
-                        />
-                        <input
-                            type="search"
-                            value={search}
-                            maxLength={100}
-                            onChange={(event) => {
-                                setSearch(event.target.value);
-                                setPage(0);
-                            }}
-                            placeholder={tr(
-                                'Tìm theo tên chiến dịch (VI/EN)...',
-                                'Search campaigns by name (VI/EN)...',
-                            )}
-                            aria-label={tr('Tìm kiếm chiến dịch', 'Search campaigns')}
-                            className={`${executiveUi.input} pl-10`}
-                        />
-                    </div>
+                    <SearchInput value={search} maxLength={100} onChange={value => { setSearch(value); setPage(0); }}
+                        label={tr('Tìm kiếm chiến dịch', 'Search campaigns')}
+                        placeholder={tr('Tìm theo tên chiến dịch (VI/EN)...', 'Search campaigns by name (VI/EN)...')} />
                     <div className="w-full sm:w-[240px] sm:shrink-0">
                         <ExecutiveSelect
                             ariaLabel={tr('Trạng thái', 'Status')}
@@ -701,6 +683,7 @@ export default function EcommercePromotionsPage() {
                 {list.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={list.isFetching}
                         totalPages={list.data.totalPages}
                         onChange={setPage}
                         tr={tr}

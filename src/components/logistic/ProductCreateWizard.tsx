@@ -1,3 +1,4 @@
+import Select from '@/components/common/Select';
 import { LogisticsPageHeader } from '@/components/logistic/LogisticsPageShell';
 import { useLogisticsText } from '@/hooks/logistic/useLogisticsText';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -723,12 +724,11 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         {
             label: tr('Đơn vị bán'),
             input: (
-                <select
-                    aria-label={tr('Đơn vị bán')}
+                <Select
+                    ariaLabel={tr('Đơn vị bán')}
                     disabled={editing}
                     value={values.unit || ''}
-                    onChange={(e) => setValues((current) => ({ ...current, unit: e.target.value }))}
-                    className={cellInputClass}
+                    onValueChange={(value) => setValues((current) => ({ ...current, unit: value }))}
                 >
                     <option value="">{tr('Chọn đơn vị')}</option>
                     {Object.entries(unitNames).map(([code, label]) => (
@@ -736,7 +736,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                             {label}
                         </option>
                     ))}
-                </select>
+                </Select>
             ),
         },
         {
@@ -894,27 +894,31 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                     {field('nameVi', tr('Tên sản phẩm · Tiếng Việt *'))}
                                     {field('nameEn', tr('Tên sản phẩm · Tiếng Anh *'))}
                                     {field('sku', tr('Mã SKU *'))}
-                                    <label className="block text-sm font-semibold">
+                                    <div className="block text-sm font-semibold">
                                         {requiredLabel(tr('Danh mục con *'))}{' '}
-                                        <select
+                                        <Select
                                             value={values.category || ''}
-                                            onChange={(e) =>
-                                                setValues({ ...values, category: e.target.value })
+                                            onValueChange={(value) =>
+                                                setValues({ ...values, category: value })
                                             }
-                                            className={inputClass}
+                                            className="mt-2"
+                                            searchable
+                                            ariaLabel={tr('Danh mục con *')}
                                         >
                                             <option value="">{tr('Chọn danh mục con')}</option>
                                             {categoryOptions(categories)}
-                                        </select>
-                                    </label>
-                                    <label className="block text-sm font-semibold">
+                                        </Select>
+                                    </div>
+                                    <div className="block text-sm font-semibold">
                                         {requiredLabel(tr('Thương hiệu *'))}{' '}
-                                        <select
+                                        <Select
                                             value={values.brand || ''}
-                                            onChange={(e) =>
-                                                setValues({ ...values, brand: e.target.value })
+                                            onValueChange={(value) =>
+                                                setValues({ ...values, brand: value })
                                             }
-                                            className={inputClass}
+                                            className="mt-2"
+                                            searchable
+                                            ariaLabel={tr('Thương hiệu *')}
                                         >
                                             <option value="">{tr('Chọn thương hiệu')}</option>
                                             {brands.map((brand) => (
@@ -922,16 +926,18 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                     {brand.name}
                                                 </option>
                                             ))}
-                                        </select>
-                                    </label>
-                                    <label className="block text-sm font-semibold">
+                                        </Select>
+                                    </div>
+                                    <div className="block text-sm font-semibold">
                                         {requiredLabel(tr('Xuất xứ *'))}{' '}
-                                        <select
+                                        <Select
                                             value={values.origin || ''}
-                                            onChange={(e) =>
-                                                setValues({ ...values, origin: e.target.value })
+                                            onValueChange={(value) =>
+                                                setValues({ ...values, origin: value })
                                             }
-                                            className={inputClass}
+                                            className="mt-2"
+                                            searchable
+                                            ariaLabel={tr('Xuất xứ *')}
                                         >
                                             <option value="">
                                                 {countries.length || countriesError
@@ -944,7 +950,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                     {english ? country.nameEn : country.nameVi}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                         {countriesError && (
                                             <span
                                                 role="alert"
@@ -955,18 +961,20 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                 )}
                                             </span>
                                         )}
-                                    </label>
-                                    <label className="block text-sm font-semibold">
+                                    </div>
+                                    <div className="block text-sm font-semibold">
                                         {requiredLabel(tr('Nhà phân phối *'))}{' '}
-                                        <select
+                                        <Select
                                             value={values.distributor || ''}
-                                            onChange={(e) =>
+                                            onValueChange={(value) =>
                                                 setValues({
                                                     ...values,
-                                                    distributor: e.target.value,
+                                                    distributor: value,
                                                 })
                                             }
-                                            className={inputClass}
+                                            className="mt-2"
+                                            searchable
+                                            ariaLabel={tr('Nhà phân phối *')}
                                         >
                                             <option value="">{tr('Chọn nhà phân phối')}</option>
                                             {distributors.map((distributor) => (
@@ -974,8 +982,8 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                     {distributor.name}
                                                 </option>
                                             ))}
-                                        </select>
-                                    </label>
+                                        </Select>
+                                    </div>
                                 </div>
                                 {catalogError && (
                                     <p role="alert" className="text-sm text-red-700">

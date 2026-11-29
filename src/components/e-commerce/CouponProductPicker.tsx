@@ -1,7 +1,9 @@
+import Pagination from '@/components/common/Pagination';
+import SearchInput from '@/components/common/SearchInput';
 import Skeleton from '@/components/common/Skeleton';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Search, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { useExecutiveText } from '@/hooks/e-commerce/useExecutiveText';
 import { executiveApi } from '@/services/e-commerce/executiveAdminService';
 
@@ -57,20 +59,10 @@ export default function CouponProductPicker({ selectedIds, onChange, disabled = 
                 </span>
             </div>
             <div className="flex gap-2">
-                <div className="relative min-w-0 flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#58806a]" size={17} />
-                    <input
-                        aria-label={tr('Tìm sản phẩm để áp dụng coupon', 'Search eligible products')}
-                        className="h-11 w-full rounded-xl border border-[#c9ddce] bg-white pl-10 pr-3 text-sm text-[#153e2d] outline-none transition focus:border-[#248453] focus:ring-2 focus:ring-[#b7dcc6]"
-                        placeholder={tr('Ví dụ: Coca-Cola hoặc SKU...', 'e.g. Coca-Cola or SKU...')}
-                        value={draft}
-                        onChange={(event) => setDraft(event.target.value)}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter') { event.preventDefault(); doSearch(); }
-                        }}
-                        disabled={disabled}
-                    />
-                </div>
+                <SearchInput label={tr('Tìm sản phẩm để áp dụng coupon', 'Search eligible products')}
+                    placeholder={tr('Ví dụ: Coca-Cola hoặc SKU...', 'e.g. Coca-Cola or SKU...')}
+                    value={draft} onChange={setDraft} disabled={disabled}
+                    onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } }} />
                 <button type="button" onClick={doSearch} disabled={disabled} className="rounded-xl bg-[#143e2a] px-4 text-sm font-bold text-white transition hover:bg-[#215b3b] disabled:opacity-50">
                     {tr('Tìm', 'Search')}
                 </button>
@@ -114,15 +106,7 @@ export default function CouponProductPicker({ selectedIds, onChange, disabled = 
                     </tbody>
                 </table>
             </div>
-            {products.data && products.data.totalPages > 1 && (
-                <div className="flex items-center justify-between gap-3 text-xs text-[#647866]">
-                    <span>{tr('Trang', 'Page')} {page + 1}/{products.data.totalPages}</span>
-                    <div className="flex gap-2">
-                        <button type="button" className="rounded-lg border border-[#cadbd0] bg-white px-3 py-2 disabled:opacity-40" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{tr('Trước', 'Previous')}</button>
-                        <button type="button" className="rounded-lg border border-[#cadbd0] bg-white px-3 py-2 disabled:opacity-40" disabled={page + 1 >= products.data.totalPages} onClick={() => setPage((p) => p + 1)}>{tr('Sau', 'Next')}</button>
-                    </div>
-                </div>
-            )}
+            {products.data && <Pagination page={page} totalPages={products.data.totalPages} onPageChange={setPage} loading={products.isFetching || disabled} />}
             {selectedIds.length > 0 && (
                 <div className="rounded-xl bg-white p-3">
                     <div className="mb-2 text-xs font-bold text-[#54705d]">{tr('Danh sách đã chọn', 'Selected products')}</div>

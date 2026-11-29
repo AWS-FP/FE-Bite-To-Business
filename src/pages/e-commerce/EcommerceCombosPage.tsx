@@ -817,6 +817,7 @@ export default function EcommerceCombosPage() {
                 {!pending && list.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={list.isFetching}
                         totalPages={list.data.totalPages}
                         onChange={setPage}
                         tr={tr}

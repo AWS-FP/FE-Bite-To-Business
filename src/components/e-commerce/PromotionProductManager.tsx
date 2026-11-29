@@ -1,8 +1,11 @@
+import Select from '@/components/common/Select';
+import Pagination from '@/components/common/Pagination';
+import SearchInput from '@/components/common/SearchInput';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, ChevronRight, Filter, Package, Search, Tag, X } from 'lucide-react';
+import {Check, Filter, Package, Tag, X} from 'lucide-react';
 import { executiveUi } from '@/constants/e-commerce/executiveUi';
 import { useExecutiveText } from '@/hooks/e-commerce/useExecutiveText';
 import { useDebouncedSearch } from '@/hooks/e-commerce/useDebouncedSearch';
@@ -550,24 +553,9 @@ export default function PromotionProductManager({
                 )}
                 <div className="shrink-0 border-b border-[#d9e4d8] px-4 py-2 sm:px-5">
                     <div className="flex flex-wrap items-center gap-2">
-                        <label className="relative flex min-w-[210px] flex-1 items-center gap-2 rounded-xl border border-[#b4ccbb] bg-white px-3">
-                            <Search size={17} className="shrink-0 text-[#486c58]" />
-                            <input
-                                type="search"
-                                value={search}
-                                maxLength={100}
-                                onChange={(event) => {
-                                    setSearch(event.target.value);
-                                    setPage(0);
-                                }}
-                                placeholder={tr(
-                                    'Tìm theo tên hoặc SKU...',
-                                    'Search by name or SKU...',
-                                )}
-                                className="h-9 w-full min-w-0 !border-0 bg-transparent text-sm !outline-none !shadow-none focus:!border-0 focus:!outline-none focus:!shadow-none"
-                                style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
-                            />
-                        </label>
+                        <SearchInput value={search} maxLength={100} onChange={value => { setSearch(value); setPage(0); }}
+                            label={tr('Tìm theo tên hoặc SKU', 'Search by name or SKU')}
+                            placeholder={tr('Tìm theo tên hoặc SKU...', 'Search by name or SKU...')} className="min-w-[180px]" />
                         <span className="rounded-lg bg-[#eaf3e8] px-3 py-2 text-sm font-bold text-[#174632]">
                             {tr('Đã chọn', 'Selected')}: {selected.length}
                             {flash ? ' / 8' : ''}
@@ -575,14 +563,14 @@ export default function PromotionProductManager({
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                         <Filter size={16} className="text-[#486c58]" />
-                        <select
-                            aria-label={tr('Lọc thương hiệu', 'Filter brand')}
+                        <Select
+                            ariaLabel={tr('Lọc thương hiệu', 'Filter brand')}
                             value={brandId}
-                            onChange={(e) => {
-                                setBrandId(e.target.value);
+                            onValueChange={(value) => {
+                                setBrandId(value);
                                 setPage(0);
                             }}
-                            className="min-w-[150px] flex-1 rounded-lg border border-[#b4ccbb] bg-white p-2 text-xs text-[#173f30]"
+                            className="min-w-[150px] flex-1" searchable
                         >
                             <option value="">{tr('Tất cả thương hiệu', 'All brands')}</option>
                             {brands.data?.map((brand) => (
@@ -590,15 +578,15 @@ export default function PromotionProductManager({
                                     {brand.name}
                                 </option>
                             ))}
-                        </select>
-                        <select
-                            aria-label={tr('Lọc danh mục', 'Filter category')}
+                        </Select>
+                        <Select
+                            ariaLabel={tr('Lọc danh mục', 'Filter category')}
                             value={categoryId}
-                            onChange={(e) => {
-                                setCategoryId(e.target.value);
+                            onValueChange={(value) => {
+                                setCategoryId(value);
                                 setPage(0);
                             }}
-                            className="min-w-[165px] flex-1 rounded-lg border border-[#b4ccbb] bg-white p-2 text-xs text-[#173f30]"
+                            className="min-w-[165px] flex-1" searchable
                         >
                             <option value="">{tr('Tất cả danh mục', 'All categories')}</option>
                             {flatCategories.map((cat) => (
@@ -607,7 +595,7 @@ export default function PromotionProductManager({
                                     {tr(cat.vi, cat.en)}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         <label className="flex h-9 items-center gap-2 whitespace-nowrap rounded-xl border border-[#d3dfd5] bg-white px-3 text-xs font-medium text-[#173f30]">
                             <input
                                 type="checkbox"
@@ -728,23 +716,9 @@ export default function PromotionProductManager({
                                     'This list includes selections from ALL pages and filters. Edit sale prices on the right.',
                                 )}
                             </p>
-                            <input
-                                type="search"
-                                value={selectedSearch}
-                                onChange={(e) => {
-                                    setSelectedSearch(e.target.value);
-                                    setSelectedPage(0);
-                                }}
-                                aria-label={tr(
-                                    'Tìm trong sản phẩm đã chọn',
-                                    'Search selected products',
-                                )}
-                                placeholder={tr(
-                                    'Tìm trong sản phẩm đã chọn...',
-                                    'Search within selected products...',
-                                )}
-                                className="mb-3 w-full rounded-lg border border-[#b4ccbb] bg-white px-3 py-2 text-sm"
-                            />
+                            <SearchInput value={selectedSearch} onChange={value => { setSelectedSearch(value); setSelectedPage(0); }}
+                                label={tr('Tìm sản phẩm đã chọn', 'Search selected products')}
+                                placeholder={tr('Tìm trong sản phẩm đã chọn...', 'Search within selected products...')} />
                             {selected.length > 0 &&
                                 details.length !== selected.length &&
                                 !selectedDetails.isFetching && (
@@ -773,15 +747,15 @@ export default function PromotionProductManager({
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#173f30]">
                         <Tag size={16} />
                         <strong>{tr('Giảm giá hàng loạt', 'Bulk discount')}</strong>
-                        <select
-                            aria-label={tr('Loại giảm', 'Discount type')}
+                        <Select
+                            ariaLabel={tr('Loại giảm', 'Discount type')}
                             value={bulkMode}
-                            onChange={(e) => setBulkMode(e.target.value as 'PERCENT' | 'AMOUNT')}
-                            className="rounded-lg border border-[#b4ccbb] bg-white p-2"
+                            onValueChange={(value) => setBulkMode(value as 'PERCENT' | 'AMOUNT')}
+                            className="w-full sm:w-44"
                         >
                             <option value="PERCENT">{tr('Phần trăm (%)', 'Percentage (%)')}</option>
                             <option value="AMOUNT">{tr('Số tiền (VND)', 'Amount (VND)')}</option>
-                        </select>
+                        </Select>
                         <input
                             type="number"
                             step={bulkMode === 'PERCENT' ? '0.01' : '1'}
@@ -791,11 +765,11 @@ export default function PromotionProductManager({
                             aria-label={tr('Mức giảm', 'Discount value')}
                             className="w-24 rounded-lg border border-[#b4ccbb] bg-white p-2"
                         />
-                        <select
+                        <Select
                             value={bulkScope}
-                            onChange={(e) => setBulkScope(e.target.value as 'MATCHING' | 'ALL')}
-                            aria-label={tr('Phạm vi áp dụng', 'Apply scope')}
-                            className="rounded-lg border border-[#b4ccbb] bg-white p-2"
+                            onValueChange={(value) => setBulkScope(value as 'MATCHING' | 'ALL')}
+                            ariaLabel={tr('Phạm vi áp dụng', 'Apply scope')}
+                            className="w-full sm:w-60"
                         >
                             <option value="MATCHING">
                                 {tr('Đã chọn + khớp bộ lọc', 'Selected + matching filters')}
@@ -803,7 +777,7 @@ export default function PromotionProductManager({
                             <option value="ALL">
                                 {tr('Tất cả sản phẩm đã chọn', 'All selected products')}
                             </option>
-                        </select>
+                        </Select>
                         <button
                             type="button"
                             disabled={
@@ -844,55 +818,11 @@ export default function PromotionProductManager({
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         {tab === 'browse' ? (
-                            <div className="flex items-center gap-2 text-xs text-[#597668]">
-                                <button
-                                    type="button"
-                                    onClick={() => setPage((v) => Math.max(0, v - 1))}
-                                    disabled={page === 0 || products.isFetching}
-                                    className={executiveUi.secondary}
-                                    aria-label={tr('Trang trước', 'Previous page')}
-                                >
-                                    <ChevronLeft size={16} />
-                                </button>
-                                {tr('Trang', 'Page')} {page + 1} /{' '}
-                                {Math.max(1, products.data?.totalPages ?? 1)}
-                                <button
-                                    type="button"
-                                    onClick={() => setPage((v) => v + 1)}
-                                    disabled={
-                                        products.isFetching ||
-                                        !products.data ||
-                                        page + 1 >= products.data.totalPages
-                                    }
-                                    className={executiveUi.secondary}
-                                    aria-label={tr('Trang tiếp', 'Next page')}
-                                >
-                                    <ChevronRight size={16} />
-                                </button>
-                            </div>
+                            <Pagination page={page} totalPages={products.data?.totalPages ?? 0} loading={products.isFetching} onPageChange={setPage} className="!py-1" />
                         ) : (
-                            <div className="flex items-center gap-2 text-xs text-[#597668]">
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedPage((v) => Math.max(0, v - 1))}
-                                    disabled={actualSelectedPage === 0}
-                                    className={executiveUi.secondary}
-                                    aria-label={tr('Trang trước', 'Previous page')}
-                                >
-                                    <ChevronLeft size={16} />
-                                </button>
-                                {tr('Đã chọn', 'Selected')} {filteredDetails.length} ·{' '}
-                                {tr('Trang', 'Page')} {actualSelectedPage + 1} /{' '}
-                                {selectedTotalPages}
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedPage((v) => v + 1)}
-                                    disabled={actualSelectedPage + 1 >= selectedTotalPages}
-                                    className={executiveUi.secondary}
-                                    aria-label={tr('Trang tiếp', 'Next page')}
-                                >
-                                    <ChevronRight size={16} />
-                                </button>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-store-muted">
+                                <span>{tr('Đã chọn', 'Selected')} {filteredDetails.length}</span>
+                                <Pagination page={actualSelectedPage} totalPages={selectedTotalPages} onPageChange={setSelectedPage} className="!py-1" />
                             </div>
                         )}
                         <div className="flex flex-wrap items-center gap-2">

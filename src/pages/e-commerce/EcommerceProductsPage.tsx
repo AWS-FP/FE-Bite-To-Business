@@ -1,3 +1,4 @@
+import SearchInput from '@/components/common/SearchInput';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
 import { ExecutiveTableSkeleton, ExecutivePricingSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
 import { useState } from 'react';
@@ -635,26 +636,9 @@ export default function EcommerceProductsPage() {
                         submitSearch();
                     }}
                 >
-                    <div className="relative flex min-w-0 items-center overflow-hidden rounded-xl border border-solid border-[#bdcfbf] bg-white shadow-sm transition-colors focus-within:border-[#348357] focus-within:ring-2 focus-within:ring-[#d4eddd]">
-                        <Search size={18} className="ml-3 shrink-0 text-[#517965]" aria-hidden="true" />
-                        <input
-                            type="search"
-                            className="h-11 min-w-0 w-full appearance-none !border-0 bg-transparent px-3 text-sm text-[#153d2a] !outline-none !shadow-none focus:!border-0 focus:!outline-none focus:!shadow-none placeholder:text-[#82978a] [&::-webkit-search-cancel-button]:hidden"
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            placeholder={tr(
-                                'Tìm SKU hoặc tên sản phẩm...',
-                                'Search SKU or product name...',
-                            )}
-                            aria-label={tr('Tìm sản phẩm', 'Search products')}
-                        />
-                        {draft && (
-                            <button type="button" aria-label={tr('Xóa tìm kiếm', 'Clear search')} onClick={() => setDraft('')}
-                                className="mr-2 grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#607d6d] hover:bg-[#e8f1e9] focus-visible:outline-2 focus-visible:outline-[#348357]">
-                                <X size={16} aria-hidden="true" />
-                            </button>
-                        )}
-                    </div>
+                    <SearchInput value={draft} onChange={setDraft}
+                        label={tr('Tìm sản phẩm', 'Search products')}
+                        placeholder={tr('Tìm SKU hoặc tên sản phẩm...', 'Search SKU or product name...')} />
                     <ExecutiveSelect
                         value={status}
                         ariaLabel={tr('Trạng thái', 'Status')}
@@ -811,6 +795,7 @@ export default function EcommerceProductsPage() {
                 {products.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={products.isFetching}
                         totalPages={products.data.totalPages}
                         onChange={setPage}
                         tr={tr}
