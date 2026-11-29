@@ -102,7 +102,7 @@ export default function PersonalizedHomeSection() {
 
             <div className="mt-6">
                 <GeneratedSurface
-                    key={cacheKey}
+                    key={`${cacheKey}:${locale}`}
                     cacheKey={cacheKey}
                     prompt={HOME_PROMPT}
                     locale={locale}
