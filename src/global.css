@@ -314,3 +314,150 @@ body::-webkit-scrollbar,
 :root body textarea[aria-invalid='true']:focus-visible {
     outline-color: var(--color-danger);
 }
+
+/*
+ * Hiệu ứng cho widget AI (ProductShowcase, BentoGrid, ProductMarquee) và khối "Dành riêng cho bạn".
+ * Chỉ dùng transform/opacity (không đổi kích thước) nên không đẩy bố cục; tắt hết khi người dùng giảm chuyển động.
+ */
+@keyframes btb-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(0, -14px, 0) rotate(8deg);
+    }
+}
+
+@keyframes btb-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes btb-marquee {
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes btb-lift-in {
+    from {
+        opacity: 0;
+        transform: perspective(1400px) rotateX(10deg) translate3d(0, 40px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: perspective(1400px) rotateX(0deg) translate3d(0, 0, 0);
+    }
+}
+
+.btb-float {
+    animation: btb-float var(--btb-float-duration, 9s) ease-in-out infinite;
+    animation-delay: var(--btb-delay, 0s);
+}
+
+.btb-rise {
+    animation: btb-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.btb-marquee-track {
+    animation: btb-marquee var(--btb-marquee-duration, 40s) linear infinite;
+}
+
+.btb-marquee:hover .btb-marquee-track,
+.btb-marquee:focus-within .btb-marquee-track {
+    animation-play-state: paused;
+}
+
+.btb-fan-card {
+    transform: translate3d(var(--x, 0), var(--y, 0), var(--z, 0)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg));
+    transition:
+        transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 420ms ease;
+}
+
+.btb-fan:hover .btb-fan-card {
+    transform: translate3d(calc(var(--x, 0) * 1.25), var(--y, 0), var(--z, 0)) rotateY(calc(var(--ry, 0deg) * 0.4))
+        rotateZ(calc(var(--rz, 0deg) * 0.4));
+}
+
+.btb-fan .btb-fan-card:hover,
+.btb-fan .btb-fan-card:focus-visible {
+    transform: translate3d(var(--x, 0), -12px, 80px) rotateY(0deg) rotateZ(0deg);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
+    z-index: 10;
+}
+
+.btb-tilt {
+    transition:
+        transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 320ms ease;
+}
+
+.btb-tilt:hover,
+.btb-tilt:focus-within {
+    transform: translate3d(0, -6px, 0) rotateX(3deg);
+    box-shadow: 0 24px 40px -24px rgb(18 55 42 / 0.55);
+}
+
+/* Khối AI nổi lên trên giao diện có sẵn: hai lớp giấy phía sau tạo độ dày, bóng đổ nhiều tầng. */
+.btb-stack {
+    position: relative;
+    isolation: isolate;
+    animation: btb-lift-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.btb-stack-layer {
+    position: absolute;
+    border: 2px solid var(--color-store-ink);
+    border-radius: 1.5rem;
+    pointer-events: none;
+}
+
+.btb-stack-layer--1 {
+    inset: 1.25rem 1.25rem -0.75rem;
+    background: var(--color-store-yellow);
+    z-index: -1;
+}
+
+.btb-stack-layer--2 {
+    inset: 2.5rem 2.75rem -1.5rem;
+    background: var(--color-store-coral);
+    z-index: -2;
+}
+
+.btb-floating-panel {
+    position: relative;
+    box-shadow:
+        0 30px 60px -30px rgb(11 36 27 / 0.7),
+        0 60px 120px -60px rgb(11 36 27 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btb-float,
+    .btb-rise,
+    .btb-marquee-track,
+    .btb-stack {
+        animation: none;
+    }
+
+    .btb-fan-card,
+    .btb-tilt {
+        transition: none;
+    }
+
+    .btb-marquee {
+        overflow-x: auto;
+    }
+
+    .btb-marquee [data-marquee-copy] {
+        display: none;
+    }
+}
