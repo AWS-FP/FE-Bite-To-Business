@@ -778,8 +778,6 @@
             "viewModel": "Xem mô hình BTB",
             "imageLabel": "Khung chờ hình minh họa cách sử dụng BTB",
             "imagePlaceholder": "Vị trí hình minh họa",
-            "noticeTitle": "Lưu ý giai đoạn phát triển UI:",
-            "notice": "Các bước giao vận, xét duyệt, cá nhân hóa theo lịch sử và dữ liệu tồn kho được mô tả theo định hướng sản phẩm; chưa được xác nhận là tính năng Backend đang hoạt động.",
             "benefits": [
                 {
                     "title": "Nhiều nhóm thực phẩm, một điểm tìm kiếm",
