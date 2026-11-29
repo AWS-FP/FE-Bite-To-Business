@@ -37,7 +37,8 @@ export default function AssistantBubble() {
     const location = useLocation();
     const { i18n } = useTranslation();
     const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi';
-    const { entries, busy, open, pendingPage, setOpen, send, reset } = useAssistantStore();
+    const { entries, busy, open, pendingPage, pendingRoute, setOpen, send, reset } =
+        useAssistantStore();
     const [text, setText] = useState('');
     const [size, setSize] = useState({ width: 440, height: 680 });
     const drag = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -53,6 +54,13 @@ export default function AssistantBubble() {
         useAssistantStore.setState({ pendingPage: null, open: false });
         navigate(aiPagePath(pendingPage.prompt, pendingPage.subject, pendingPage.view));
     }, [pendingPage, navigate]);
+
+    // Đặt nhanh xong: mở giỏ hàng (bước 1 của trang báo giá); khung chat vẫn mở để khách đọc tóm tắt.
+    useEffect(() => {
+        if (pendingRoute !== 'cart') return;
+        useAssistantStore.setState({ pendingRoute: null });
+        if (location.pathname !== ROUTES.QUOTES) navigate(ROUTES.QUOTES);
+    }, [pendingRoute, navigate, location.pathname]);
 
     function resize(width: number, height: number) {
         setSize({

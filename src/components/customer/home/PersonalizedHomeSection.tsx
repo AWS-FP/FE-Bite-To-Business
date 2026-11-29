@@ -17,7 +17,6 @@ import {
 import { GeneratedSurface } from '@/pages/customer/AiGeneratedPage';
 import { useAuthStore } from '@/store/admin/authStore';
 
-// Cùng câu với trang /ai mặc định để dùng chung cache: mở "Xem thêm" không phải chờ AI lần nữa.
 const HOME_PROMPT = 'Gợi ý trang mua sắm phù hợp với tôi';
 
 /**
@@ -63,7 +62,8 @@ export default function PersonalizedHomeSection() {
     if (!profile) return wasShown() ? <FloatingShell loading /> : null;
     // Chưa đủ dữ liệu thì không hiện gì: khách không cần biết hệ thống đang ghi nhận.
     if (!profile.personalized) return null;
-    const cacheKey = JSON.stringify([user?.id, personalize, HOME_PROMPT, '', false]);
+    // Khác cache của /ai: khối trang chủ chỉ dùng danh sách riêng của khách nên nội dung khác trang /ai.
+    const cacheKey = JSON.stringify([user?.id, personalize, HOME_PROMPT, 'home']);
 
     return (
         <FloatingShell>

@@ -1,3 +1,4 @@
+import AiPageSlot from '@/components/assistant/AiPageSlot';
 import ProductDetailSkeleton from '@/components/customer/product-detail/ProductDetailSkeleton';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -156,6 +157,11 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
                             <div className="min-w-0 xl:col-start-1 xl:row-start-2">
                                 <CustomerProductReviews productId={product.id} />
                             </div>
+                        </div>
+
+                        {/* Khối trợ lý gắn thêm (món dùng kèm / tương tự); không có thì không chiếm chỗ. */}
+                        <div className="mt-9 empty:hidden">
+                            <AiPageSlot slot="product" />
                         </div>
 
                         {product.categoryId && (
