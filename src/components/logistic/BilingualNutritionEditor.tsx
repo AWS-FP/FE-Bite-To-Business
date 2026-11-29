@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import type { ReactNode } from 'react';
 import LogisticsRemoveButton from './LogisticsRemoveButton';
 
@@ -95,14 +96,14 @@ export default function BilingualNutritionEditor({ rows, onChange, labels, heade
                     </div>
                 ))}
             </div>
-            <button
+            <Button
                 type="button"
                 disabled={rows.length >= maxRows}
                 onClick={() => onChange([...rows, { vi: '', en: '', amount: '' }])}
-                className="rounded border border-black px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                variant="outline"
             >
                 {labels.addRow}
-            </button>
+            </Button>
         </div>
     );
 }

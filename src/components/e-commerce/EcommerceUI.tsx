@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import { useEffect, type ReactNode } from 'react';
 
 const ui = {
@@ -172,14 +173,14 @@ export function Dialog({
                             </p>
                         )}
                     </div>
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
                         aria-label="Đóng"
-                        className="grid size-9 shrink-0 place-items-center border border-black bg-white hover:bg-surface-pink"
+                        variant="outline" size="icon"
                     >
                         <img src="/images/ui/e-commerce/x.svg" width="16" height="16" alt="" />
-                    </button>
+                    </Button>
                 </div>
                 {children}
             </div>

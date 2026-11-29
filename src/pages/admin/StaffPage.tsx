@@ -1,3 +1,5 @@
+import Select from '@/components/common/Select';
+import SearchInput from '@/components/common/SearchInput';
 import TableSkeleton from '@/components/common/TableSkeleton';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -120,47 +122,20 @@ export default function StaffPage() {
                 <div className="staff-filters">
                     <form onSubmit={handleSearch} className="staff-search">
                         <label htmlFor="staff-search">{t('staff.searchLabel')}</label>
-                        <div className="staff-control">
-                            <button
-                                type="submit"
-                                className="staff-search-submit"
-                                aria-label={t('staff.searchSubmit')}
-                            >
-                                <StaffIcon name="search" />
-                            </button>
-                            <input
-                                key={keyword}
-                                id="staff-search"
-                                name="keyword"
-                                type="search"
-                                defaultValue={keyword}
-                                maxLength={254}
-                                placeholder={t('staff.search')}
-                            />
+                        <div className="flex min-w-0 items-center gap-2">
+                            <SearchInput key={keyword} id="staff-search" name="keyword" defaultValue={keyword}
+                                maxLength={254} label={t('staff.searchLabel')} placeholder={t('staff.search')} />
+                            <AdminButton type="submit" aria-label={t('staff.searchSubmit')}><StaffIcon name="search" /></AdminButton>
                         </div>
                     </form>
                     <div className="staff-role-filter">
-                        <label htmlFor="staff-role-filter">{t('staff.fields.role')}</label>
-                        <div className="staff-control staff-select-control">
-                            <StaffIcon name="filter" />
-                            <select
-                                id="staff-role-filter"
-                                value={role || ''}
-                                onChange={(event) => changeFilter('role', event.target.value)}
-                            >
-                                <option value="">{t('staff.allRoles')}</option>
-                                <option value="ECOMMERCE_EXECUTIVE">
-                                    {t('staff.departments.ECOMMERCE_EXECUTIVE')}
-                                </option>
-                                <option value="LOGISTICS_STAFF">
-                                    {t('staff.departments.LOGISTICS_STAFF')}
-                                </option>
-                                <option value="DELIVERY_STAFF">
-                                    {t('staff.departments.DELIVERY_STAFF')}
-                                </option>
-                            </select>
-                            <StaffIcon name="down" />
-                        </div>
+                        <span className="block text-xs font-semibold">{t('staff.fields.role')}</span>
+                        <Select ariaLabel={t('staff.fields.role')} value={role || ''} onValueChange={value => changeFilter('role', value)}>
+                            <option value="">{t('staff.allRoles')}</option>
+                            <option value="ECOMMERCE_EXECUTIVE">{t('staff.departments.ECOMMERCE_EXECUTIVE')}</option>
+                            <option value="LOGISTICS_STAFF">{t('staff.departments.LOGISTICS_STAFF')}</option>
+                            <option value="DELIVERY_STAFF">{t('staff.departments.DELIVERY_STAFF')}</option>
+                        </Select>
                     </div>
                     <AdminButton
                         onClick={() => void staffQuery.refetch()}

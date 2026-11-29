@@ -1,7 +1,8 @@
+import Button from '@/components/common/Button';
+import SearchInput from '@/components/common/SearchInput';
 import ExecutiveReviewImages from '@/components/e-commerce/ExecutiveReviewImages';
 import { ExecutiveArticleSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
-import { MessageCircle, Search, Star, Trash2, X } from 'lucide-react';
-import { executiveUi } from '@/constants/e-commerce/executiveUi';
+import {MessageCircle, Star, Trash2} from 'lucide-react';
 import { useExecutiveReviews } from '@/hooks/e-commerce/useExecutiveReviews';
 import {
     ExecutiveBadge,
@@ -41,17 +42,10 @@ export default function EcommerceReviewsPage() {
                 caption={list.data ? `${list.data.total} ${tr('đánh giá', 'reviews')}` : ''}
             >
                 <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(150px,220px)_minmax(150px,220px)]">
-                    <div className={`${executiveUi.selectSearch} h-11 min-w-0 sm:col-span-2 xl:col-span-1`}>
-                        <Search size={18} className="shrink-0 text-store-sage" aria-hidden="true" />
-                        <input type="search" value={search} maxLength={120}
-                            onChange={(event) => setSearch(event.target.value)}
-                            aria-label={tr('Tìm đánh giá', 'Search reviews')}
-                            placeholder={tr('Tìm theo sản phẩm, SKU, nội dung hoặc ID...', 'Search product, SKU, comment or ID...')}
-                            className={`${executiveUi.selectSearchInput} store-search-input`} />
-                        {search && <button type="button" onClick={() => setSearch('')}
-                            aria-label={tr('Xóa tìm kiếm', 'Clear search')}
-                            className="grid size-7 shrink-0 place-items-center rounded-md border-0 bg-transparent text-store-muted hover:bg-surface-green focus-visible:bg-surface-green"><X size={15} /></button>}
-                    </div>
+                    <SearchInput value={search} onChange={setSearch} maxLength={120}
+                        label={tr('Tìm đánh giá', 'Search reviews')}
+                        placeholder={tr('Tìm theo sản phẩm, SKU, nội dung hoặc ID...', 'Search product, SKU, comment or ID...')}
+                        className="sm:col-span-2 xl:col-span-1" />
                     <ExecutiveSelect
                         value={status}
                         onValueChange={changeStatus}
@@ -124,23 +118,23 @@ export default function EcommerceReviewsPage() {
                                 </div>
                                 <div className="flex w-full flex-col items-stretch gap-2 self-start sm:w-[180px] sm:justify-self-end">
                                     {!r.deletedAt ? (
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={busy}
-                                            className={`${executiveUi.secondary} h-10 w-full !min-h-0 !py-0`}
+                                            variant="outline" className="h-10 w-full !min-h-0 !py-0"
                                             onClick={() => hide(r.id)}
                                         >
                                             {tr('Ẩn đánh giá', 'Hide review')}
-                                        </button>
+                                        </Button>
                                     ) : r.deletedBy === ownUserId ? (
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={busy}
-                                            className={`${executiveUi.secondary} h-10 w-full !min-h-0 !py-0`}
+                                            variant="outline" className="h-10 w-full !min-h-0 !py-0"
                                             onClick={() => restore(r.id)}
                                         >
                                             {tr('Hiện lại', 'Restore')}
-                                        </button>
+                                        </Button>
                                     ) : (
                                         <span className="self-center text-xs text-[#738577]">
                                             {tr(
@@ -149,16 +143,16 @@ export default function EcommerceReviewsPage() {
                                             )}
                                         </span>
                                     )}
-                                    <button
+                                    <Button
                                         type="button"
                                         disabled={busy}
                                         onClick={() => remove(r.id)}
                                         aria-label={tr('Xóa vĩnh viễn đánh giá', 'Permanently delete review')}
-                                        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:border-rose-400 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                        variant="dangerOutline" className="h-10 w-full !min-h-0 !py-0"
                                     >
                                         <Trash2 size={15} aria-hidden="true" />
                                         {tr('Xóa đánh giá', 'Delete review')}
-                                    </button>
+                                    </Button>
                                 </div>
                             </article>
                         ))}
@@ -167,6 +161,7 @@ export default function EcommerceReviewsPage() {
                 {list.data && search.trim() === keyword && (
                     <ExecutivePagination
                         page={page}
+                        loading={list.isFetching}
                         totalPages={list.data.totalPages}
                         onChange={setPage}
                         tr={tr}

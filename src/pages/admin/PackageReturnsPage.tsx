@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { useEffect, useState } from 'react';
 import AdminButton from '@/components/admin/AdminButton';
@@ -65,12 +66,12 @@ function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
             </dl>
             {item.status === 'REQUESTED' && !rejecting && (
                 <div className="mt-5 flex flex-wrap gap-3">
-                    <button type="button" disabled={busy} onClick={onAccept} className="rounded-[3px] border border-black bg-store-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                    <Button type="button" disabled={busy} onClick={onAccept} variant="primary">
                         {busy ? 'Đang xử lý...' : 'Chấp nhận trả hàng'}
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => setRejecting(true)} className="rounded-[3px] border border-red-700 bg-white px-4 py-2 text-sm font-bold text-red-700">
+                    </Button>
+                    <Button type="button" disabled={busy} onClick={() => setRejecting(true)} variant="dangerOutline">
                         Từ chối
-                    </button>
+                    </Button>
                     <p className="m-0 w-full text-xs text-store-muted">
                         Xác nhận sẽ nhập lại hàng của kiện vào kho và gửi email cho khách. Tiền hàng chuyển khoản thủ công vào tài khoản ở trên.
                     </p>
@@ -84,16 +85,16 @@ function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
                     </label>
                     <div className="flex gap-3">
                         <AdminButton type="button" onClick={() => setRejecting(false)}>Quay lại</AdminButton>
-                        <button type="submit" disabled={busy || !note.trim()} className="rounded-[3px] border border-red-700 bg-red-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                        <Button type="submit" disabled={busy || !note.trim()} variant="danger">
                             Xác nhận từ chối
-                        </button>
+                        </Button>
                     </div>
                 </form>
             )}
             {item.status === 'ACCEPTED' && !item.refundedAt && item.refundAmount != null && (
                 <div className="mt-5 space-y-3">
                     <p className="text-sm">Sau khi chuyển khoản thủ công, bấm nút bên dưới để ghi nhận khoản tiền đã hoàn.</p>
-                    <button type="button" onClick={onRefund} disabled={busy} className="rounded-[3px] border border-black bg-store-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Đang ghi nhận...' : 'Đã hoàn tiền'}</button>
+                    <Button type="button" onClick={onRefund} disabled={busy} variant="primary">{busy ? 'Đang ghi nhận...' : 'Đã hoàn tiền'}</Button>
                 </div>
             )}
         </section>

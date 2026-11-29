@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { AlertCircle, Languages, Loader2 } from 'lucide-react';
 import axios from 'axios';
@@ -49,9 +50,9 @@ export default function ExecutiveTranslationSuggestion({ source, target, languag
         ? tr('Dịch hỗ trợ tối đa 2.000 ký tự.', 'Translation supports up to 2,000 characters.')
         : error;
     return <div className="relative inline-flex items-center gap-1">
-        <button type="button" className="inline-flex w-36 justify-center items-center gap-1 rounded-md !border !border-[#dce9dc] bg-white px-2 py-1 text-xs font-semibold text-[#1e5e42] enabled:hover:bg-[#e5f0e4] focus-visible:!border-[#276747] focus-visible:!ring-2 focus-visible:!ring-inset focus-visible:!ring-[#c5eacb] disabled:opacity-50" disabled={disabled || pending || confirmOverwrite || !text || text.length > 2000} onClick={() => target.trim() ? setConfirmOverwrite(true) : void translate()} aria-busy={pending} title={feedback || undefined}>
+        <Button type="button" variant="outline" size="sm" className="w-36" disabled={disabled || pending || confirmOverwrite || !text || text.length > 2000} onClick={() => target.trim() ? setConfirmOverwrite(true) : void translate()} aria-busy={pending} title={feedback || undefined}>
             {pending ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Languages size={14} aria-hidden="true" />}{pending ? tr('Đang dịch…', 'Translating…') : language === 'vi' ? tr('Dịch sang EN', 'Translate to EN') : tr('Dịch sang VI', 'Translate to VI')}
-        </button>
+        </Button>
         {feedback && <span role="alert" tabIndex={0} title={feedback}
             className="absolute right-full top-1/2 mr-1 -translate-y-1/2 text-rose-700">
             <AlertCircle size={16} aria-hidden="true" /><span className="sr-only">{feedback}</span>

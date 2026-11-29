@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import ExecutiveListSearch from '@/components/e-commerce/ExecutiveListSearch';
 import { useExecutiveListSearch } from '@/hooks/e-commerce/useExecutiveListSearch';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
@@ -222,9 +223,9 @@ export default function EcommerceCouponsPage() {
                     'Create and maintain real discount codes and eligibility rules.',
                 )}
                 action={
-                    <button
+                    <Button
                         type="button"
-                        className={executiveUi.button}
+                        variant="secondary"
                         onClick={() => {
                             reset();
                             setOpen(true);
@@ -232,7 +233,7 @@ export default function EcommerceCouponsPage() {
                     >
                         <Plus size={17} />
                         {tr('Tạo coupon', 'New coupon')}
-                    </button>
+                    </Button>
                 }
             />
             <ExecutiveFeedback message={feedback} error={failed} />
@@ -411,17 +412,17 @@ export default function EcommerceCouponsPage() {
                             />
                         </label>
                         <div className="flex flex-wrap items-center gap-3 pt-3 sm:col-span-2">
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={save.isPending}
-                                className={executiveUi.button}
+                                variant="secondary"
                             >
                                 <Save size={16} />
                                 {tr('Lưu coupon', 'Save coupon')}
-                            </button>
-                            <button type="button" className={executiveUi.secondary} onClick={reset}>
+                            </Button>
+                            <Button type="button" variant="outline" onClick={reset}>
                                 {tr('Hủy', 'Cancel')}
-                            </button>
+                            </Button>
                             <span className="text-xs text-[#6b8172]">
                                 {tr(
                                     'Coupon mới được lưu ở trạng thái tắt để kiểm tra trước khi phát hành.',
@@ -525,16 +526,16 @@ export default function EcommerceCouponsPage() {
                                         </td>
                                         <td className={executiveUi.td}>
                                             <div className="flex gap-2">
-                                                <button
+                                                <Button
                                                     type="button"
-                                                    className={executiveUi.secondary}
+                                                    variant="outline"
                                                     onClick={() => startEdit(c.id)}
                                                 >
                                                     {tr('Sửa', 'Edit')}
-                                                </button>
-                                                <button
+                                                </Button>
+                                                <Button
                                                     type="button"
-                                                    className={executiveUi.secondary}
+                                                    variant="outline"
                                                     disabled={toggle.isPending}
                                                     onClick={() => {
                                                         void confirm(tr(
@@ -549,7 +550,7 @@ export default function EcommerceCouponsPage() {
                                                     {c.isActive
                                                         ? tr('Tắt', 'Disable')
                                                         : tr('Bật', 'Enable')}
-                                                </button>
+                                                </Button>
                                             </div>
                                         </td>
                                     </tr>
@@ -561,6 +562,7 @@ export default function EcommerceCouponsPage() {
                 {!pending && list.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={list.isFetching}
                         totalPages={list.data.totalPages}
                         onChange={setPage}
                         tr={tr}

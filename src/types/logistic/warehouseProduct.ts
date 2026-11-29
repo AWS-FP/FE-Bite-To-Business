@@ -1,3 +1,5 @@
+export type WarehouseProductStatusFilter = 'DRAFT' | 'PUBLISHED' | 'ALL';
+
 export interface WarehouseProductOption {
     id: string;
     sku: string;

@@ -1,3 +1,6 @@
+import Button from '@/components/common/Button';
+import StatusBadge from '@/components/common/StatusBadge';
+import SearchInput from '@/components/common/SearchInput';
 import Skeleton from '@/components/common/Skeleton';
 import { useLogisticsText } from '@/hooks/logistic/useLogisticsText';
 import { Boxes, RefreshCw, Search } from 'lucide-react';
@@ -50,29 +53,30 @@ export default function InventoryPage() {
     }
 
     return (
-        <div className="mx-auto max-w-[1400px] space-y-6 text-black">
+        <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-6 text-black">
             <LogisticsPageHeader number="01" label={tr("Quản lý kho")} title={tr("Sổ cái tồn kho")}>
-                <button type="button" onClick={() => void data.refresh()} disabled={data.loading} className="flex shrink-0 items-center gap-2 rounded-[3px] border border-black bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-store-cream disabled:opacity-50">
-                    <RefreshCw size={16} aria-hidden="true" /> {tr("Làm mới") + ' '}</button>
+                <Button type="button" onClick={() => void data.refresh()} disabled={data.loading} variant="outline" size="lg" className="shrink-0">
+                    <RefreshCw size={16} aria-hidden="true" /> {tr("Làm mới") + ' '}</Button>
             </LogisticsPageHeader>
 
             <section className="overflow-hidden rounded-xl border-2 border-black bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-store-line px-6 py-5">
                     <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-store-cream text-store-green"><Boxes size={20} aria-hidden="true" /></span>
                     <div><h2 className="font-subheading text-lg font-bold">{tr("Chi tiết tồn kho")}</h2><p className="mt-1 text-xs text-store-muted">{tr("Số liệu theo từng mã sản phẩm")}</p></div></div>
-                    <form onSubmit={searchInventory} className="flex items-center gap-2">
-                        <label htmlFor="inventory-search" className="sr-only">{tr("Tìm theo tên sản phẩm hoặc mã SKU")}</label>
-                        <input id="inventory-search" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={200} placeholder={tr("Tìm sản phẩm hoặc mã SKU...")} className="w-72 rounded border border-black bg-white px-3 py-2 text-sm" />
-                        <button type="submit" className="flex items-center gap-2 rounded border border-black bg-store-yellow px-3 py-2 text-sm font-semibold"><Search size={16} aria-hidden="true" /> {tr("Tìm")}</button>
+                    <form onSubmit={searchInventory} className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-1 sm:justify-end">
+                        <SearchInput value={search} onChange={setSearch} maxLength={200}
+                            label={tr('Tìm theo tên sản phẩm hoặc mã SKU')}
+                            placeholder={tr('Tìm sản phẩm hoặc mã SKU...')} className="sm:max-w-80" />
+                        <Button type="submit" variant="primary" size="lg" className="shrink-0"><Search size={16} aria-hidden="true" /> {tr('Tìm')}</Button>
                     </form>
                 </div>
-                {data.loading && <div aria-busy="true" className="overflow-x-auto"><table className="w-full min-w-[1650px] border-collapse text-center text-sm"><thead className="bg-store-cream"><tr>{Array.from({length:8},(_,i)=><th key={i} className="px-4 py-4"><Skeleton className="mx-auto h-3 w-20"/></th>)}</tr></thead><tbody>{Array.from({length:5},(_,i)=><tr key={i} className="border-t border-store-line/70">{Array.from({length:8},(_,j)=><td key={j} className="px-4 py-4"><Skeleton className={j===0?"h-12 w-48":"mx-auto h-5 w-20"}/></td>)}</tr>)}</tbody></table></div>}
+                {data.loading && <div aria-busy="true" className="min-w-0 overflow-x-auto"><table className="w-full min-w-[1050px] border-collapse text-center text-sm"><thead className="bg-store-cream"><tr>{Array.from({length:8},(_,i)=><th key={i} className="px-4 py-4"><Skeleton className="mx-auto h-3 w-20"/></th>)}</tr></thead><tbody>{Array.from({length:5},(_,i)=><tr key={i} className="border-t border-store-line/70">{Array.from({length:8},(_,j)=><td key={j} className="px-4 py-4"><Skeleton className={j===0?"h-12 w-48":"mx-auto h-5 w-20"}/></td>)}</tr>)}</tbody></table></div>}
                 {!data.loading && (data.error || data.items.length === 0) && (
                     <div className="px-6 py-8"><ListStatus loading={data.loading} error={data.error} empty={data.items.length === 0} /></div>
                 )}
                 {!data.loading && !data.error && data.items.length > 0 && (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[1650px] border-collapse text-center text-sm">
+                    <div className="min-w-0 overflow-x-auto">
+                        <table className="w-full min-w-[1050px] border-collapse text-center text-sm">
                             <thead className="whitespace-nowrap bg-store-cream text-[11px] font-bold uppercase tracking-[0.06em] text-store-green">
                                 <tr><th scope="col" className="px-6 py-4">{tr("Sản phẩm")}</th><th scope="col" className="px-4 py-4">{tr("Mã SKU")}</th><th scope="col" className="px-4 py-4">{tr("Đơn vị")}</th><th scope="col" className="px-4 py-4 text-center">{tr('Trong kho')}</th><th scope="col" className="px-4 py-4 text-center">{tr("Đã giữ")}</th><th scope="col" className="px-4 py-4 text-center">{tr("Có thể bán")}</th><th scope="col" className="px-6 py-4">{tr("Trạng thái")}</th><th scope="col" className="px-6 py-4">{tr("Thao tác")}</th></tr>
                             </thead>
@@ -85,8 +89,8 @@ export default function InventoryPage() {
                                         <td className="px-4 py-4 text-center font-price font-semibold tabular-nums">{item.onHand.toLocaleString('vi-VN')}</td>
                                         <td className="px-4 py-4 text-center font-price tabular-nums text-store-muted">{item.reserved.toLocaleString('vi-VN')}</td>
                                         <td className="px-4 py-4 text-center font-price font-bold tabular-nums text-store-green">{item.available.toLocaleString('vi-VN')}</td>
-                                        <td className="px-6 py-4"><span className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${item.available > 0 ? 'bg-surface-green text-store-green' : 'bg-danger-soft text-danger-strong'}`}>{item.productStatus === 'ARCHIVED' ? tr('Đã ẩn') : item.productStatus === 'DRAFT' ? tr('Chưa đăng bán') : item.available > 0 ? tr("Còn hàng") : tr("Không còn hàng bán")}</span></td>
-                                        <td className="px-6 py-4"><div className="flex justify-center gap-2 whitespace-nowrap"><button type="button" onClick={() => openAdjustment(item)} className="rounded border border-black px-3 py-2 font-semibold hover:bg-store-cream">{tr("Điều chỉnh")}</button><button type="button" disabled={item.productStatus === 'ARCHIVED'} onClick={() => { setClearing(item); setMovementId(crypto.randomUUID()); }} className="rounded border border-red-700 px-3 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40">{tr("Xóa")}</button></div></td>
+                                        <td className="px-6 py-4"><StatusBadge tone={item.productStatus === 'ARCHIVED' ? 'neutral' : item.productStatus === 'DRAFT' ? 'warning' : item.available > 0 ? 'success' : 'danger'} className="whitespace-nowrap">{item.productStatus === 'ARCHIVED' ? tr('Đã ẩn') : item.productStatus === 'DRAFT' ? tr('Chưa đăng bán') : item.available > 0 ? tr('Còn hàng') : tr('Không còn hàng bán')}</StatusBadge></td>
+                                        <td className="px-6 py-4"><div className="flex justify-center gap-2 whitespace-nowrap"><Button type="button" onClick={() => openAdjustment(item)} variant="outline">{tr("Điều chỉnh")}</Button><Button type="button" disabled={item.productStatus === 'ARCHIVED'} onClick={() => { setClearing(item); setMovementId(crypto.randomUUID()); }} variant="dangerOutline">{tr("Xóa")}</Button></div></td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -105,7 +109,7 @@ export default function InventoryPage() {
                     <label className="block text-sm font-semibold">{tr("Lý do") + ' '}<textarea required maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded border border-black px-3 py-2" />
                     </label>
                     {action.error && <p role="alert" className="text-sm text-red-700">{action.error}</p>}
-                    <div className="flex justify-end gap-3"><button type="button" disabled={action.busy} onClick={() => setSelected(null)} className="rounded border border-black px-4 py-2">{tr("Hủy")}</button><button type="submit" disabled={action.busy} className="rounded border border-black bg-store-yellow px-4 py-2 font-semibold disabled:opacity-50">{action.busy ? tr("Đang lưu...") : tr("Lưu điều chỉnh")}</button></div>
+                    <div className="flex justify-end gap-3"><Button type="button" disabled={action.busy} onClick={() => setSelected(null)} variant="outline">{tr("Hủy")}</Button><Button type="submit" disabled={action.busy} variant="secondary">{action.busy ? tr("Đang lưu...") : tr("Lưu điều chỉnh")}</Button></div>
                 </form>
             </div>}
             <ConfirmModal open={Boolean(clearing)} title={tr("Xóa sản phẩm")} message={<>{tr("Xác nhận xóa sản phẩm") + ' '}<strong>{clearing?.name}</strong>?</>} confirmLabel={tr("Xác nhận xóa")} cancelLabel={tr('Hủy')} danger busy={action.busy} error={action.error} onCancel={() => setClearing(null)} onConfirm={() => void clearAvailable()} />

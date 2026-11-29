@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import ExecutiveListSearch from '@/components/e-commerce/ExecutiveListSearch';
 import { useExecutiveListSearch } from '@/hooks/e-commerce/useExecutiveListSearch';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
@@ -370,10 +371,10 @@ export default function EcommerceCombosPage() {
                     'Build ingredient bundles, select components and manage homepage visibility.',
                 )}
                 action={
-                    <button
+                    <Button
                         type="button"
                         disabled={busy || open}
-                        className={executiveUi.button}
+                        variant="secondary"
                         onClick={() => {
                             reset();
                             showEditor();
@@ -381,7 +382,7 @@ export default function EcommerceCombosPage() {
                     >
                         <Plus size={16} />
                         {tr('Tạo combo', 'New combo')}
-                    </button>
+                    </Button>
                 }
             />
             {!open && <ExecutiveFeedback message={feedback.message} error={feedback.error} />}
@@ -557,19 +558,19 @@ export default function EcommerceCombosPage() {
                                                 e.target.value = '';
                                             }}
                                         />
-                                        <button
+                                        <Button
                                             type="button"
-                                            className={executiveUi.secondary}
+                                            variant="outline"
                                             disabled={busy}
                                             onClick={() => fileInput.current?.click()}
                                         >
                                             <ImagePlus size={16} />
                                             {tr('Chọn ảnh', 'Choose image')}
-                                        </button>
+                                        </Button>
                                         {form.imageUrl && (
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className={`${executiveUi.secondary} ml-2`}
+                                                variant="outline" className="ml-2"
                                                 onClick={() =>
                                                     setForm((prev) => ({
                                                         ...prev,
@@ -579,7 +580,7 @@ export default function EcommerceCombosPage() {
                                                 }
                                             >
                                                 {tr('Bỏ ảnh', 'Remove image')}
-                                            </button>
+                                            </Button>
                                         )}
                                     </div>
                                 </div>
@@ -667,24 +668,24 @@ export default function EcommerceCombosPage() {
                                     />
                                 )}
                                 <div className="flex flex-wrap justify-end gap-2">
-                                    <button
+                                    <Button
                                         type="button"
-                                        className={executiveUi.secondary}
+                                        variant="outline"
                                         onClick={() => {
                                             setOpen(false);
                                             reset();
                                         }}
                                     >
                                         {tr('Hủy', 'Cancel')}
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button
                                         type="submit"
                                         disabled={!items.length || busy}
-                                        className={executiveUi.button}
+                                        variant="secondary"
                                     >
                                         <Save size={16} />
                                         {tr('Lưu bản nháp', 'Save draft')}
-                                    </button>
+                                    </Button>
                                 </div>
                             </fieldset>
                         </form>
@@ -770,43 +771,43 @@ export default function EcommerceCombosPage() {
                                         </Link>
                                         {combo.status === 'DRAFT' && (
                                             <>
-                                                <button
+                                                <Button
                                                     type="button"
                                                     disabled={busy || open}
-                                                    className={executiveUi.secondary}
+                                                    variant="outline"
                                                     onClick={() => details.mutate(combo.id)}
                                                 >
                                                     {tr('Sửa', 'Edit')}
-                                                </button>
-                                                <button
+                                                </Button>
+                                                <Button
                                                     type="button"
                                                     disabled={busy || open}
-                                                    className={executiveUi.button}
+                                                    variant="secondary"
                                                     onClick={() => changeStatus(combo, 'PUBLISHED')}
                                                 >
                                                     {tr('Xuất bản', 'Publish')}
-                                                </button>
+                                                </Button>
                                             </>
                                         )}
                                         {combo.status !== 'DRAFT' && (
-                                            <button
+                                            <Button
                                                 type="button"
                                                 disabled={busy || open}
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => changeStatus(combo, 'DRAFT')}
                                             >
                                                 {tr('Về bản nháp', 'Move to draft')}
-                                            </button>
+                                            </Button>
                                         )}
                                         {combo.status !== 'ARCHIVED' && (
-                                            <button
+                                            <Button
                                                 type="button"
                                                 disabled={busy || open}
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => changeStatus(combo, 'ARCHIVED')}
                                             >
                                                 {tr('Lưu trữ', 'Archive')}
-                                            </button>
+                                            </Button>
                                         )}
                                     </div>
                                 </div>
@@ -817,6 +818,7 @@ export default function EcommerceCombosPage() {
                 {!pending && list.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={list.isFetching}
                         totalPages={list.data.totalPages}
                         onChange={setPage}
                         tr={tr}

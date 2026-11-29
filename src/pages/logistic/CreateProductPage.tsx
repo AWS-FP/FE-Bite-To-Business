@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -30,10 +31,10 @@ export default function CreateProductPage() {
             <div className="mx-auto max-w-[1200px] space-y-6">
                 <div className="flex items-center justify-between gap-4">
                     <h1 className="font-heading text-3xl">{tr('Chỉnh sửa sản phẩm')}</h1>
-                    <button type="button" onClick={() => setPickerOpen(true)} className="rounded border border-black bg-white px-4 py-2">{tr('Chọn sản phẩm cần chỉnh sửa')}</button>
+                    <Button type="button" onClick={() => setPickerOpen(true)} variant="outline">{tr('Chọn sản phẩm cần chỉnh sửa')}</Button>
                 </div>
                 {detail.isError ? <p role="alert" className="text-red-700">{tr('Không tải được dữ liệu. Vui lòng thử lại.')}</p> : <ListSkeleton count={6} lines={2} />}
-                <button type="button" onClick={createMode} className="rounded border border-black px-4 py-2">{tr('Tạo sản phẩm mới')}</button>
+                <Button type="button" onClick={createMode} variant="outline">{tr('Tạo sản phẩm mới')}</Button>
             </div>
         ) : (
             <ProductCreateWizard key={selectedId ? `${selectedId}:${selectionVersion}` : 'create'} product={selectedId ? detail.data : undefined}

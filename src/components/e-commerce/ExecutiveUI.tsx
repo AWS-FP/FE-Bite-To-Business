@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import type { ReactNode } from 'react';
 import { AlertCircle, ArrowRight, Inbox, LockKeyhole, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -64,7 +65,7 @@ export function ExecutiveApiNote({ message }: { message: string }) {
 
 export function ExecutiveError({ message, retry }: { message: string; retry?: () => void }) {
     const label = useExecutiveText();
-    return <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><AlertCircle size={19}/><span className="flex-1">{message}</span>{retry && <button type="button" onClick={retry} className={executiveUi.secondary}><RefreshCw size={15}/>{label('Thử lại','Retry')}</button>}</div>;
+    return <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><AlertCircle size={19}/><span className="flex-1">{message}</span>{retry && <Button type="button" onClick={retry} variant="outline"><RefreshCw size={15}/>{label('Thử lại','Retry')}</Button>}</div>;
 }
 
 export function ExecutiveShortcut({ to, label, icon }: { to: string; label: string; icon: ReactNode }) {

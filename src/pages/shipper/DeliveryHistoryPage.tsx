@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -31,9 +32,9 @@ export default function DeliveryHistoryPage() {
                 title={vi ? 'Lịch sử chuyến giao' : 'Delivery history'}
                 description={vi ? 'Các package bạn đã giao xong, mới nhất ở trên cùng.' : 'Packages you have delivered, newest first.'}
                 action={
-                    <button type="button" className="dl-btn" disabled={loading} onClick={refresh}>
+                    <Button type="button" variant="outline" disabled={loading} onClick={refresh}>
                         <RefreshCw size={15} /> {vi ? 'Làm mới' : 'Refresh'}
-                    </button>
+                    </Button>
                 }
             />
             {error && (

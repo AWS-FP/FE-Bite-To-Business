@@ -1,3 +1,5 @@
+import Button from '@/components/common/Button';
+import SearchInput from '@/components/common/SearchInput';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
 import { ExecutiveTableSkeleton, ExecutivePricingSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
 import { useState } from 'react';
@@ -183,14 +185,14 @@ function ProductDrawer({
                             </p>
                         </div>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         aria-label={tr('Đóng', 'Close')}
-                        className="grid size-9 shrink-0 place-items-center rounded-lg border border-solid border-store-line bg-white text-store-green hover:bg-surface-green"
+                        variant="outline" size="icon"
                         onClick={onClose}
                     >
                         <X size={20} />
-                    </button>
+                    </Button>
                 </div>
                 <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
                     <ExecutiveFeedback message={feedback} error={failed} />
@@ -255,13 +257,13 @@ function ProductDrawer({
                                 {tr('Giá bán & bảng giá sỉ', 'Prices and wholesale tiers')}
                             </h3>
                             {!editing && pricing.data && pricing.data.listPrice != null && (
-                                <button
+                                <Button
                                     type="button"
-                                    className={executiveUi.secondary}
+                                    variant="outline"
                                     onClick={() => setEditing(makeDraft())}
                                 >
                                     {tr('Chỉnh sửa', 'Edit')}
-                                </button>
+                                </Button>
                             )}
                         </div>
                         {pricing.isLoading ? (
@@ -406,7 +408,7 @@ function ProductDrawer({
                                                         </td>
                                                         <td>
                                                             {editing && (
-                                                                <button
+                                                                <Button
                                                                     type="button"
                                                                     aria-label={tr(
                                                                         'Xóa bậc giá',
@@ -423,10 +425,10 @@ function ProductDrawer({
                                                                             ),
                                                                         }))
                                                                     }
-                                                                    className="rounded-lg p-2 text-rose-600"
+                                                                    variant="dangerOutline" size="icon"
                                                                 >
                                                                     <Trash2 size={15} />
-                                                                </button>
+                                                                </Button>
                                                             )}
                                                         </td>
                                                     </tr>
@@ -436,9 +438,9 @@ function ProductDrawer({
                                     </div>
                                     {editing && (
                                         <div className="mt-4 flex flex-wrap gap-2">
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() =>
                                                     setEditing((prev) => ({
                                                         ...(prev ?? makeDraft()),
@@ -456,15 +458,15 @@ function ProductDrawer({
                                             >
                                                 <Plus size={16} />
                                                 {tr('Thêm bậc giá', 'Add tier')}
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
                                                 disabled={
                                                     pricingSave.isPending ||
                                                     !Number.isFinite(editing.listPrice) ||
                                                     editing.listPrice < 0
                                                 }
-                                                className={executiveUi.button}
+                                                variant="secondary"
                                                 onClick={() => {
                                                     const ordered = [...editing.tiers].sort(
                                                         (a, b) => a.minQuantity - b.minQuantity,
@@ -524,14 +526,14 @@ function ProductDrawer({
                                                 {pricingSave.isPending
                                                     ? tr('Đang lưu...', 'Saving...')
                                                     : tr('Lưu bảng giá', 'Save pricing')}
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => setEditing(null)}
                                             >
                                                 {tr('Hủy', 'Cancel')}
-                                            </button>
+                                            </Button>
                                         </div>
                                     )}
                                 </>
@@ -563,8 +565,8 @@ function ProductDrawer({
                                         onChange={(e) => setVatInput(e.target.value)}
                                     />
                                 </label>
-                                <button
-                                    className={executiveUi.button}
+                                <Button
+                                    variant="secondary"
                                     type="submit"
                                     disabled={
                                         vatSave.isPending ||
@@ -576,15 +578,15 @@ function ProductDrawer({
                                     }
                                 >
                                     {tr('Lưu VAT', 'Save VAT')}
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </form>
                 </div>
                 <div className="flex justify-end border-t bg-white p-4">
-                    <button type="button" className={executiveUi.secondary} onClick={onClose}>
+                    <Button type="button" variant="outline" onClick={onClose}>
                         {tr('Đóng', 'Close')}
-                    </button>
+                    </Button>
                 </div>
             </section>
         </div>
@@ -608,8 +610,8 @@ export default function EcommerceProductsPage() {
                     'Manage all products, selling prices, wholesale tiers, publication status and VAT.',
                 )}
                 action={
-                    <button
-                        className={executiveUi.secondary}
+                    <Button
+                        variant="outline"
                         type="button"
                         onClick={() =>
                             void qc.invalidateQueries({ queryKey: ['ecom', 'products'] })
@@ -617,7 +619,7 @@ export default function EcommerceProductsPage() {
                     >
                         <RefreshCw size={16} />
                         {tr('Làm mới', 'Refresh')}
-                    </button>
+                    </Button>
                 }
             />
             <ExecutivePanel
@@ -635,26 +637,9 @@ export default function EcommerceProductsPage() {
                         submitSearch();
                     }}
                 >
-                    <div className="relative flex min-w-0 items-center overflow-hidden rounded-xl border border-solid border-[#bdcfbf] bg-white shadow-sm transition-colors focus-within:border-[#348357] focus-within:ring-2 focus-within:ring-[#d4eddd]">
-                        <Search size={18} className="ml-3 shrink-0 text-[#517965]" aria-hidden="true" />
-                        <input
-                            type="search"
-                            className="h-11 min-w-0 w-full appearance-none !border-0 bg-transparent px-3 text-sm text-[#153d2a] !outline-none !shadow-none focus:!border-0 focus:!outline-none focus:!shadow-none placeholder:text-[#82978a] [&::-webkit-search-cancel-button]:hidden"
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            placeholder={tr(
-                                'Tìm SKU hoặc tên sản phẩm...',
-                                'Search SKU or product name...',
-                            )}
-                            aria-label={tr('Tìm sản phẩm', 'Search products')}
-                        />
-                        {draft && (
-                            <button type="button" aria-label={tr('Xóa tìm kiếm', 'Clear search')} onClick={() => setDraft('')}
-                                className="mr-2 grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#607d6d] hover:bg-[#e8f1e9] focus-visible:outline-2 focus-visible:outline-[#348357]">
-                                <X size={16} aria-hidden="true" />
-                            </button>
-                        )}
-                    </div>
+                    <SearchInput value={draft} onChange={setDraft}
+                        label={tr('Tìm sản phẩm', 'Search products')}
+                        placeholder={tr('Tìm SKU hoặc tên sản phẩm...', 'Search SKU or product name...')} />
                     <ExecutiveSelect
                         value={status}
                         ariaLabel={tr('Trạng thái', 'Status')}
@@ -669,10 +654,10 @@ export default function EcommerceProductsPage() {
                             </option>
                         ))}
                     </ExecutiveSelect>
-                    <button type="submit" className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-solid border-[#153d2a] bg-[#153d2a] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#245a40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153d2a]">
+                    <Button type="submit" variant="primary" size="lg" className="shrink-0">
                         <Search size={16} />
                         {tr('Tìm kiếm', 'Search')}
-                    </button>
+                    </Button>
                 </form>
                 {q && (
                     <p className="px-5 pb-3 text-xs font-semibold text-[#40634f]" role="status">
@@ -793,14 +778,14 @@ export default function EcommerceProductsPage() {
                                             <ExecutiveBadge status={p.status} />
                                         </td>
                                         <td className={executiveUi.td}>
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => setSelected(p)}
                                             >
                                                 <ClipboardList size={16} />
                                                 {tr('Chi tiết', 'Details')}
-                                            </button>
+                                            </Button>
                                         </td>
                                     </tr>
                                 ))}
@@ -811,6 +796,7 @@ export default function EcommerceProductsPage() {
                 {products.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={products.isFetching}
                         totalPages={products.data.totalPages}
                         onChange={setPage}
                         tr={tr}

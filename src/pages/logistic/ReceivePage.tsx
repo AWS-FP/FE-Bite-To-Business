@@ -1,10 +1,11 @@
+import Button from '@/components/common/Button';
+import SearchInput from '@/components/common/SearchInput';
 import Skeleton from '@/components/common/Skeleton';
 import { useLogisticsText } from '@/hooks/logistic/useLogisticsText';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ImageOff, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LogisticsPageShell, { ListStatus } from '@/components/logistic/LogisticsPageShell';
-import Pagination from '@/components/common/Pagination';
 import {
     useLogisticsActions,
     useLogisticsList,
@@ -15,7 +16,7 @@ export default function ReceivePage() {
     const { i18n } = useTranslation();
     const [search, setSearch] = useState('');
     const [keyword, setKeyword] = useState('');
-    const data = useLogisticsList<Stock>('/api/logistics/inventory', keyword);
+    const data = useLogisticsList<Stock>('/api/logistics/inventory', keyword, '', 30);
     const action = useLogisticsActions(data.refresh);
     const [productId, setProductId] = useState('');
     const [quantity, setQuantity] = useState('');
@@ -82,20 +83,15 @@ export default function ReceivePage() {
                     onSubmit={save}
                     className="space-y-4 rounded-xl border-2 border-black bg-white p-6"
                 >
-                    <label className="block font-bold">
-                        {tr("Tìm sản phẩm") + ' '}<input
-                            value={search}
-                            maxLength={200}
-                            onChange={(e) => {
-                                data.setPage(0);
-                                setSearch(e.target.value);
-                                setProductId('');
-                                changed();
-                            }}
-                            placeholder={tr("Nhập tên sản phẩm hoặc mã SKU")}
-                            className="mt-2 w-full rounded border p-3 font-normal"
-                        />
-                    </label>
+                    <div className="block font-bold">
+                        <span>{tr('Tìm sản phẩm')}</span>
+                        <SearchInput value={search} maxLength={200} className="mt-2"
+                            label={tr('Tìm sản phẩm')} placeholder={tr('Nhập tên sản phẩm hoặc mã SKU')}
+                            onChange={value => { setSearch(value); setProductId(''); changed(); }} />
+                    </div>
+                    {!data.loading && !data.error && search.trim() === keyword && data.totalPages > 1 && (
+                        <p className="text-xs text-store-muted">{tr('Nhập tên cụ thể hoặc mã SKU để thu hẹp kết quả tìm kiếm.')}</p>
+                    )}
                     <ListStatus
                         loading={false}
                         error={data.loading ? '' : data.error}
@@ -110,7 +106,7 @@ export default function ReceivePage() {
                                 setProductId(e.target.value);
                                 changed();
                             }}
-                            className="mt-2 w-full rounded border p-3 font-normal"
+                            className="mt-2 h-11 w-full rounded-xl border border-solid border-store-line bg-white px-3 text-sm font-normal text-store-green !outline-none !shadow-none focus:border-store-sage disabled:opacity-50"
                         >
                             <option value="">{tr("Chọn sản phẩm")}</option>
                             {data.items.map((item) => (
@@ -162,15 +158,13 @@ export default function ReceivePage() {
                         <p role="status" className="text-green-700">
                             {tr("Đã ghi nhận nhập hàng.") + ' '}</p>
                     )}
-                    <button
+                    <Button
                         disabled={action.busy}
-                        className="rounded bg-store-green px-5 py-3 font-bold text-white transition-colors hover:bg-store-dark disabled:opacity-50"
+                        variant="primary" size="lg" type="submit"
                     >
                         {action.busy ? tr("Đang lưu...") : tr("Nhập hàng")}
-                    </button>
+                    </Button>
                 </form>
-                <Pagination page={data.page} totalPages={data.totalPages} loading={data.loading}
-                    onPageChange={page => { setProductId(''); changed(); data.setPage(page); }} />
                 </div>
                 <section className="flex flex-col gap-5 rounded-xl border-2 border-black bg-white p-6">
                     <div className="flex items-center gap-3">

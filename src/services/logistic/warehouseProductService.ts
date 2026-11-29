@@ -1,12 +1,12 @@
 import { http } from '@/services/axiosClient';
 import type { ApiResponse } from '@/types/api';
-import type { WarehouseProductDetail, WarehouseProductPage } from '@/types/logistic/warehouseProduct';
+import type { WarehouseProductDetail, WarehouseProductPage, WarehouseProductStatusFilter } from '@/types/logistic/warehouseProduct';
 
 const path = '/api/logistics/products';
 
-export async function getEditableProducts(q: string, page: number, signal?: AbortSignal) {
+export async function getEditableProducts(q: string, page: number, status: WarehouseProductStatusFilter, signal?: AbortSignal) {
     const { data } = await http.get<ApiResponse<WarehouseProductPage>>(path, {
-        params: { q, page, size: 15 }, signal,
+        params: { q, page, size: 15, status }, signal,
     });
     return data.data;
 }
