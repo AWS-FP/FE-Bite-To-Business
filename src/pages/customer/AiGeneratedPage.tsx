@@ -152,6 +152,7 @@ export function GeneratedSurface({
                     ...(comparison
                         ? { view: 'table' as const, lastQuery: subject || undefined }
                         : {}),
+                    ...(compact ? { placement: 'home' as const } : {}),
                 },
                 mode: 'page',
                 stablePage: cached ? createStablePage(cached.messages, cached.locale) : undefined,
@@ -184,7 +185,7 @@ export function GeneratedSurface({
                 });
             });
         return () => abort.abort();
-    }, [cacheKey, prompt, locale, subject, comparison]);
+    }, [cacheKey, prompt, locale, subject, comparison, compact]);
 
     const surface = view.status === 'ready' ? getSurface(view.surfaceId) : undefined;
 

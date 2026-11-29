@@ -1,3 +1,4 @@
+import AiPageSlot from '@/components/assistant/AiPageSlot';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { Link, useSearchParams } from 'react-router-dom';
 import StorefrontLayout from '@/layouts/StorefrontLayout';
@@ -55,6 +56,10 @@ export default function OrderHistoryPage() {
                             {views[key].tab}
                         </Link>
                     ))}
+                </div>
+                {/* Khối trợ lý gắn thêm (tình trạng đơn gần đây); không có thì không chiếm chỗ. */}
+                <div className="mb-6 empty:hidden">
+                    <AiPageSlot slot="orders" />
                 </div>
                 {/* Keyed so switching tabs starts again from the first page. */}
                 <OrderList key={view} group={views[view].group} empty={views[view].empty} />

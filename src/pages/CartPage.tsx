@@ -1,4 +1,5 @@
 import ListSkeleton from '@/components/common/ListSkeleton';
+import AiPageSlot from '@/components/assistant/AiPageSlot';
 import Skeleton from '@/components/common/Skeleton';
 import axios from 'axios';
 import { ArrowLeft, ArrowRight, Package, Pencil, Tag, Trash2 } from 'lucide-react';
@@ -729,6 +730,8 @@ export default function CartPage() {
                                 {!reorderValid && <p role="alert" className="text-sm text-red-700">{t('reorder.invalidCart')}</p>}
                             </section>
                         ) : <CartItems items={items} updateQuantity={updateQuantity} />)}
+                        {/* Khối trợ lý gắn thêm (vd. lựa chọn tương tự sau khi đặt nhanh); không có thì không chiếm chỗ. */}
+                        {step === 0 && !reorderQuoteId && <AiPageSlot slot="cart" />}
                         {step === 1 && quote && (
                             <>
                                 <section className="rounded-2xl border border-store-ink/20 bg-white p-6">
