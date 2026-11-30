@@ -10,6 +10,8 @@ import ReviewImageLightbox from '@/components/customer/product-detail/ReviewImag
 
 const PAGE_SIZE = 20;
 const SCROLL_SPEED_PX_PER_SECOND = 16;
+// Cuộn tới cuối danh sách thì dừng một lúc rồi quay lại đầu (không nhân bản review).
+const END_PAUSE_MS = 2500;
 
 function ReviewBubble({
     review,
@@ -164,15 +166,13 @@ export default function CustomerProductReviews({ productId }: { productId: strin
         };
     }, [productId, page, revision]);
 
-    // Real scroll position (not a slide swap): the user can wheel back to previous reviews.
-    // A second, visually identical list makes the upward movement seamless.
+    // Tự cuộn chậm khi danh sách dài hơn khung; mỗi review chỉ hiện một lần.
     useEffect(() => {
         const viewport = scrollAreaRef.current;
         const firstList = firstListRef.current;
         if (
             !viewport ||
             !firstList ||
-            reviews.length < 2 ||
             reducedMotion ||
             hovered ||
             expandedId !== null ||
@@ -182,13 +182,19 @@ export default function CustomerProductReviews({ productId }: { productId: strin
 
         let frame = 0;
         let previousTime: number | null = null;
+        let pausedUntil = 0;
         const animate = (time: number) => {
             if (previousTime !== null) {
                 const elapsedSeconds = Math.min((time - previousTime) / 1000, 0.05);
-                const firstHeight = firstList.offsetHeight;
-                if (firstHeight > 0) {
-                    viewport.scrollTop += SCROLL_SPEED_PX_PER_SECOND * elapsedSeconds;
-                    if (viewport.scrollTop >= firstHeight) viewport.scrollTop -= firstHeight;
+                const maxScroll = viewport.scrollHeight - viewport.clientHeight;
+                if (maxScroll > 0 && time >= pausedUntil) {
+                    if (viewport.scrollTop >= maxScroll - 1) {
+                        viewport.scrollTop = 0;
+                        pausedUntil = time + END_PAUSE_MS;
+                    } else {
+                        viewport.scrollTop += SCROLL_SPEED_PX_PER_SECOND * elapsedSeconds;
+                        if (viewport.scrollTop >= maxScroll - 1) pausedUntil = time + END_PAUSE_MS;
+                    }
                 }
             }
             previousTime = time;
@@ -298,14 +304,11 @@ export default function CustomerProductReviews({ productId }: { productId: strin
                         }}
                         onTouchStart={() => setHovered(true)}
                         onTouchEnd={() => setHovered(false)}
-                        className="h-[360px] overflow-y-auto overscroll-contain rounded-xl outline-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden focus-visible:ring-2 focus-visible:ring-[#ffe17c]"
+                        className={`max-h-[360px] overflow-y-auto overscroll-contain rounded-xl outline-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden focus-visible:ring-2 focus-visible:ring-[#ffe17c]`}
                         style={{ scrollBehavior: isRunning ? 'auto' : 'smooth' }}
                     >
                         <div ref={firstListRef} className="space-y-3 pb-3">
                             {reviews.map((review) => renderReview(review))}
-                        </div>
-                        <div aria-hidden="true" className="space-y-3 pb-3">
-                            {reviews.map((review) => renderReview(review, true))}
                         </div>
                     </div>
                 </div>
