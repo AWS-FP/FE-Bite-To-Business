@@ -3,7 +3,7 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { FileCheck2, Globe2, Info, Leaf, Ruler, Snowflake } from 'lucide-react';
 import { Price, Stock, AddButton } from './productParts';
-import { productOf, viewProduct, type A2uiProduct } from './productTypes';
+import { productOf, viewProduct, type A2uiProduct, type A2uiProductFacts } from './productTypes';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -33,12 +33,38 @@ const SECTION_LABEL: Record<Section, { label: string; icon: typeof Info }> = {
     description: { label: 'Mô tả', icon: Info },
 };
 
+/** Một dòng về hạn của lô đang bán; null khi không có hạn sử dụng hoặc không tính được. */
+function expiryLine(expiry: A2uiProductFacts['expiry'], en: boolean) {
+    if (!expiry) return null;
+    if (expiry.status === 'OK')
+        return en
+            ? `Lot on sale: made ${expiry.manufacturedOn}, expires ${expiry.expiresOn} (${expiry.remaining} left)`
+            : `Lô đang bán: sản xuất ${expiry.manufacturedOn}, hết hạn ${expiry.expiresOn} (còn ${expiry.remaining})`;
+    if (expiry.status === 'EXPIRED')
+        return en
+            ? `The lot in stock expired on ${expiry.expiresOn}.`
+            : `Lô trong kho đã hết hạn ngày ${expiry.expiresOn}.`;
+    if (expiry.status === 'NO_MANUFACTURE_DATE')
+        return en
+            ? 'The manufacturing date of the stock has not been recorded yet.'
+            : 'Kho chưa ghi ngày sản xuất của lô hàng nên chưa tính được hạn còn lại.';
+    return null;
+}
+
 /** Nội dung của một mục; trả null khi DB chưa có dữ liệu để widget bỏ mục đó thay vì hiện ô trống. */
 function sectionBody(product: A2uiProduct, section: Section, en: boolean) {
     const facts = product.facts ?? {};
     switch (section) {
-        case 'storage':
-            return facts.storage ? <p className="whitespace-pre-line">{facts.storage}</p> : null;
+        case 'storage': {
+            const expiry = expiryLine(facts.expiry, en);
+            if (!facts.storage && !expiry) return null;
+            return (
+                <div className="space-y-1">
+                    {expiry && <p className="font-semibold text-[#14382c]">{expiry}</p>}
+                    {facts.storage && <p className="whitespace-pre-line">{facts.storage}</p>}
+                </div>
+            );
+        }
         case 'origin':
             if (!facts.origin && !facts.originDetail) return null;
             return (

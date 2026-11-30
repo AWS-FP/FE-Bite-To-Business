@@ -33,6 +33,9 @@ export interface WarehouseProductDetail extends WarehouseProductOption {
     technicalEn: string | null;
     storageVi: string | null;
     storageEn: string | null;
+    /** Hạn sử dụng theo nhãn: N ngày/tháng/năm kể từ ngày sản xuất (V71); null với sản phẩm cũ. */
+    shelfLifeValue: number | null;
+    shelfLifeUnit: 'DAY' | 'MONTH' | 'YEAR' | null;
     nutritionBasis: string | null;
     nutritionFacts: { nutrient: string; nutrientEn: string; amount: string }[];
     tiers: { id: string; min: number; max: number | null; price: number }[];

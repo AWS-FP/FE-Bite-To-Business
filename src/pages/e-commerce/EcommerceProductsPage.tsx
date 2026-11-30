@@ -29,6 +29,7 @@ import {
 import { executiveErrorMessage } from '@/services/e-commerce/executiveError';
 import { invalidatePublicCatalog } from '@/hooks/customer/useCatalogQuery';
 import { useExecutiveProductCatalog } from '@/hooks/e-commerce/useExecutiveProductCatalog';
+import { splitStorage } from '@/utils/logistic/warehouseProductForm';
 
 function ProductDrawer({
     product,
@@ -58,6 +59,11 @@ function ProductDrawer({
     const [feedback, setFeedback] = useState('');
     const [failed, setFailed] = useState(false);
     const currentVat = vat.data?.vatRate ?? product.vatRate;
+    // Kho lưu hạn sử dụng ở dòng cuối của nội dung bảo quản; tách ra để hiện thành một ô riêng.
+    const storageVi = splitStorage(product.storageVi, 'vi');
+    const storageEn = splitStorage(product.storageEn, 'en');
+    const storage = { vi: storageVi.storage.trim(), en: storageEn.storage.trim() };
+    const shelfLife = { vi: storageVi.shelfLife.trim(), en: storageEn.shelfLife.trim() };
     const tiers = editing?.tiers ?? pricing.data?.priceTiers ?? [];
     const makeDraft = (): PricingWrite => ({
         listPrice: pricing.data?.listPrice ?? 0,
@@ -206,6 +212,7 @@ function ProductDrawer({
                                 [tr('Xuất xứ', 'Origin'), product.origin],
                                 [tr('Quy cách đóng gói', 'Packaging'), tr(product.packageSpecVi || product.packageSpecEn || '', product.packageSpecEn || product.packageSpecVi || '')],
                                 [tr('Đơn vị bán', 'Selling unit'), product.unitCode],
+                                [tr('Hạn sử dụng', 'Shelf life'), tr(shelfLife.vi || shelfLife.en, shelfLife.en || shelfLife.vi)],
                             ].map(([label, value]) => (
                                 <div key={label} className="min-w-0 border-0 border-b border-solid border-store-line pb-3">
                                     <dt className="text-xs font-medium text-store-muted">{label}</dt>
@@ -217,6 +224,12 @@ function ProductDrawer({
                             <h4 className="m-0 text-xs font-semibold text-store-muted">{tr('Mô tả sản phẩm', 'Product description')}</h4>
                             <p className="m-0 mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-[#f8faf7] p-3 text-sm leading-6 text-store-ink">
                                 {tr(product.descriptionVi || product.descriptionEn || '', product.descriptionEn || product.descriptionVi || '') || tr('Chưa có mô tả.', 'No description provided.')}
+                            </p>
+                        </div>
+                        <div className="mt-4">
+                            <h4 className="m-0 text-xs font-semibold text-store-muted">{tr('Bảo quản', 'Storage')}</h4>
+                            <p className="m-0 mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-[#f8faf7] p-3 text-sm leading-6 text-store-ink">
+                                {tr(storage.vi || storage.en, storage.en || storage.vi) || tr('Chưa có hướng dẫn bảo quản.', 'No storage guidance provided.')}
                             </p>
                         </div>
                     </section>

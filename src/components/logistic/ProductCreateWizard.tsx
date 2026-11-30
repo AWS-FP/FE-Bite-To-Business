@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useBlocker, useBeforeUnload } from 'react-router-dom';
 import ConfirmModal from '@/components/common/ConfirmModal';
 import type { WarehouseProductDetail } from '@/types/logistic/warehouseProduct';
-import { warehouseProductValues, writeSellingSpec, writeStorage } from '@/utils/logistic/warehouseProductForm';
+import { SHELF_LIFE_UNITS, shelfLifeText, shelfLifeUnitLabel, warehouseProductValues, writeSellingSpec, writeStorage, type ShelfLifeUnit } from '@/utils/logistic/warehouseProductForm';
 import { invalidateChangedProduct } from '@/hooks/customer/useCatalogQuery';
 import {
     ArrowLeft,
@@ -330,10 +330,21 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
     function storageText(lang: Lang) {
         const suffix = lang === 'vi' ? 'Vi' : 'En';
         const key = `storage${suffix}`;
-        const shelfKey = `shelfLife${suffix}`;
-        if (product && values[key] === initialValues[key] && values[shelfKey] === initialValues[shelfKey])
+        if (product && values[key] === initialValues[key] && !shelfLifeChanged())
             return lang === 'vi' ? product.storageVi : product.storageEn;
-        return writeStorage(values[key], values[shelfKey], lang);
+        return writeStorage(values[key], shelfLifeLine(lang), lang);
+    }
+
+    function shelfLifeChanged() {
+        return ['shelfLifeValue', 'shelfLifeUnit'].some(key => (values[key] ?? '') !== (initialValues[key] ?? ''));
+    }
+
+    // Dòng "Hạn sử dụng: …" sinh từ số + đơn vị. Hạn cũ dạng chữ không đọc được thì giữ nguyên khi chưa sửa.
+    function shelfLifeLine(lang: Lang) {
+        const amount = Number(values.shelfLifeValue);
+        if (values.shelfLifeValue?.trim() && Number.isInteger(amount) && amount > 0)
+            return shelfLifeText(amount, (values.shelfLifeUnit || 'MONTH') as ShelfLifeUnit, lang);
+        return shelfLifeChanged() ? '' : values[lang === 'vi' ? 'shelfLifeVi' : 'shelfLifeEn'];
     }
 
     function validate(index: number): string {
@@ -358,10 +369,9 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 return tr('Ảnh phải là JPG, PNG hoặc WebP và không vượt quá 5 MB.');
         }
         if (index === 1) {
-            const shelfChanged = !editing || ['shelfLifeVi', 'shelfLifeEn'].some(key => values[key] !== initialValues[key]);
-            if (shelfChanged && (hasValue('shelfLifeVi') !== hasValue('shelfLifeEn') ||
-                ['shelfLifeVi', 'shelfLifeEn'].some(key => (values[key]?.trim().length ?? 0) > 200)))
-                return tr('Hạn sử dụng cần đủ hai ngôn ngữ, tối đa 200 ký tự mỗi ô.');
+            const shelfAmount = Number(values.shelfLifeValue);
+            if (values.shelfLifeValue?.trim() && (!Number.isInteger(shelfAmount) || shelfAmount < 1 || shelfAmount > 3650))
+                return tr('Hạn sử dụng phải là số nguyên từ 1 đến 3650.');
             for (const lang of ['vi', 'en'] as const) {
                 const text = storageText(lang);
                 const old = lang === 'vi' ? product?.storageVi : product?.storageEn;
@@ -520,6 +530,8 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             technicalEn: sellingSpec.en,
             storageVi: storageText('vi'),
             storageEn: storageText('en'),
+            shelfLifeValue: values.shelfLifeValue?.trim() ? Number(values.shelfLifeValue) : null,
+            shelfLifeUnit: values.shelfLifeValue?.trim() ? values.shelfLifeUnit || 'MONTH' : null,
             unit: values.unit,
             price: optionalNumber('price'),
             vat: optionalNumber('vat'),
@@ -1151,11 +1163,40 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                 </div>
                                 <div className="space-y-2">
                                     <h3 className="font-semibold">{tr('Hạn sử dụng sản phẩm')}</h3>
-                                    <p className="text-sm text-store-muted">{tr('Nhập thời hạn theo nhãn sản phẩm, không phải ngày hết hạn của lô hàng. Để trống nếu chưa xác minh.')}</p>
-                                    <div className="grid gap-4 md:grid-cols-2">
-                                        {field('shelfLifeVi', `${tr('Hạn sử dụng sản phẩm')} · ${tr('Tiếng Việt')}`, { placeholder: 'VD: 12 tháng kể từ ngày sản xuất' })}
-                                        {field('shelfLifeEn', `${tr('Hạn sử dụng sản phẩm')} · ${tr('Tiếng Anh')}`, { placeholder: 'e.g. 12 months from manufacture' })}
+                                    <p className="text-sm text-store-muted">{tr('Nhập thời hạn theo nhãn sản phẩm. Ngày sản xuất của từng lô được nhập khi nhập hàng vào kho. Để trống nếu chưa xác minh.')}</p>
+                                    <div className="flex flex-wrap items-end gap-3">
+                                        <label htmlFor="shelfLifeValue" className="block text-sm font-semibold">
+                                            {tr('Thời hạn')}
+                                            <input
+                                                id="shelfLifeValue"
+                                                type="number"
+                                                min="1"
+                                                max="3650"
+                                                step="1"
+                                                value={values.shelfLifeValue ?? ''}
+                                                onChange={(event) => setValues((current) => ({ ...current, shelfLifeValue: event.target.value }))}
+                                                placeholder={tr('VD: 3')}
+                                                className={`${inputClass} w-32`}
+                                            />
+                                        </label>
+                                        <label htmlFor="shelfLifeUnit" className="block text-sm font-semibold">
+                                            {tr('Đơn vị')}
+                                            <select
+                                                id="shelfLifeUnit"
+                                                value={values.shelfLifeUnit || 'MONTH'}
+                                                onChange={(event) => setValues((current) => ({ ...current, shelfLifeUnit: event.target.value }))}
+                                                className={`${inputClass} w-32`}
+                                            >
+                                                {SHELF_LIFE_UNITS.map((unit) => (
+                                                    <option key={unit} value={unit}>{shelfLifeUnitLabel(unit, staffLang)}</option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <span className="pb-3 text-sm font-semibold text-store-ink">{tr('kể từ ngày sản xuất')}</span>
                                     </div>
+                                    {!values.shelfLifeValue?.trim() && values.shelfLifeVi?.trim() && !shelfLifeChanged() && (
+                                        <p className="text-xs text-store-muted">{tr('Hạn sử dụng đang lưu')}: {values.shelfLifeVi}</p>
+                                    )}
                                 </div>
                                 <div className="space-y-3 border-t border-store-line pt-5">
                                     <h3 className="font-semibold">

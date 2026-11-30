@@ -11,6 +11,11 @@ import {
     useLogisticsList,
     type Stock,
 } from '@/hooks/logistic/useLogisticsData';
+// Ngày theo giờ máy (YYYY-MM-DD): không cho chọn ngày sản xuất trong tương lai.
+function localToday() {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
 export default function ReceivePage() {
     const { tr } = useLogisticsText();
     const { i18n } = useTranslation();
@@ -21,6 +26,8 @@ export default function ReceivePage() {
     const [productId, setProductId] = useState('');
     const [quantity, setQuantity] = useState('');
     const [reason, setReason] = useState('');
+    const [manufacturedOn, setManufacturedOn] = useState('');
+    const [today] = useState(localToday);
     const [success, setSuccess] = useState(false);
     const product = data.items.find((item) => item.productId === productId);
     const unitNames: Record<string, string> =
@@ -53,16 +60,19 @@ export default function ReceivePage() {
     }, [search]);
     async function save(event: FormEvent) {
         event.preventDefault();
-        if (!product || data.loading || search.trim() !== keyword || !Number.isInteger(Number(quantity)) || Number(quantity) <= 0) return;
+        if (!product || data.loading || search.trim() !== keyword || !Number.isInteger(Number(quantity)) || Number(quantity) <= 0
+            || !manufacturedOn || manufacturedOn > today) return;
         movementId.current ??= crypto.randomUUID();
         const saved = await action.submit(`/api/logistics/inventory/${productId}/receipts`, {
             movementId: movementId.current,
             quantity: Number(quantity),
             reason: reason.trim() || null,
+            manufacturedOn,
         });
         if (saved) {
             setQuantity('');
             setReason('');
+            setManufacturedOn('');
             movementId.current = null;
             setSuccess(true);
         }
@@ -137,6 +147,23 @@ export default function ReceivePage() {
                             }
                             className="mt-2 w-full rounded border p-3 font-normal"
                         />
+                    </label>
+                    <label className="block font-bold">
+                        {tr('Ngày sản xuất của lô') + ' '}
+                        <input
+                            required
+                            type="date"
+                            max={today}
+                            value={manufacturedOn}
+                            onChange={(e) => {
+                                setManufacturedOn(e.target.value);
+                                changed();
+                            }}
+                            className="mt-2 w-full rounded border p-3 font-normal"
+                        />
+                        <span className="mt-1 block text-xs font-normal text-store-muted">
+                            {tr('Ghi theo ngày in trên bao bì. Hạn của lô = ngày sản xuất + hạn sử dụng của sản phẩm.')}
+                        </span>
                     </label>
                     <label className="block font-bold">
                         {tr("Ghi chú") + ' '}<input

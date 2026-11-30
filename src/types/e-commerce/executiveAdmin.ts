@@ -22,6 +22,9 @@ export type AdminProduct = {
     packageSpecEn: string | null;
     descriptionVi: string | null;
     descriptionEn: string | null;
+    /** Nội dung bảo quản do kho nhập; dòng cuối có thể là "Hạn sử dụng: …" / "Shelf life: …". */
+    storageVi: string | null;
+    storageEn: string | null;
     minOrderQuantity: number;
     quantityStep: number;
     listPrice: number | null;

@@ -61,5 +61,13 @@
   "Hạn sử dụng sản phẩm": "Product shelf life",
   "Nhập thời hạn theo nhãn sản phẩm, không phải ngày hết hạn của lô hàng. Để trống nếu chưa xác minh.": "Enter the shelf life shown on the product label, not the expiry date of a specific lot. Leave blank if unverified.",
   "Hạn sử dụng cần đủ hai ngôn ngữ, tối đa 200 ký tự mỗi ô.": "Enter shelf life in both languages, up to 200 characters each.",
-  "Không thể đổi đơn vị bán khi sản phẩm đã có tồn kho hoặc giao dịch liên quan.": "The selling unit cannot be changed once stock or related transactions exist."
+  "Không thể đổi đơn vị bán khi sản phẩm đã có tồn kho hoặc giao dịch liên quan.": "The selling unit cannot be changed once stock or related transactions exist.",
+  "Nhập thời hạn theo nhãn sản phẩm. Ngày sản xuất của từng lô được nhập khi nhập hàng vào kho. Để trống nếu chưa xác minh.": "Enter the shelf life printed on the product label. Each lot's manufacturing date is entered when stock is received. Leave blank if not verified.",
+  "Thời hạn": "Duration",
+  "VD: 3": "e.g. 3",
+  "kể từ ngày sản xuất": "from the manufacturing date",
+  "Hạn sử dụng đang lưu": "Saved shelf life",
+  "Hạn sử dụng phải là số nguyên từ 1 đến 3650.": "Shelf life must be a whole number from 1 to 3650.",
+  "Ngày sản xuất của lô": "Lot manufacturing date",
+  "Ghi theo ngày in trên bao bì. Hạn của lô = ngày sản xuất + hạn sử dụng của sản phẩm.": "Use the date printed on the packaging. Lot expiry = manufacturing date + the product's shelf life."
 }
