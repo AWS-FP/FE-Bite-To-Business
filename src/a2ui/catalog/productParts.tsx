@@ -5,6 +5,7 @@
 import type { ComponentContext } from '@a2ui/web_core/v0_9';
 import { CheckCircle2, PackageX, Plus, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import CustomerFavoriteButton from '@/components/customer/CustomerFavoriteButton';
 import { formatCurrencyVnd } from '@/constants/customer/homeData';
 import {
     addToCart,
@@ -35,7 +36,7 @@ export function Rating({ product }: { product: A2uiProduct }) {
               : `${rating?.toFixed(1) ?? '—'}/5 · ${count.toLocaleString(en ? 'en-GB' : 'vi-VN')} ${en ? 'reviews' : 'đánh giá'}`;
     return (
         <div
-            className="flex flex-wrap items-center gap-1.5 text-[11px] text-store-muted"
+            className="flex h-4 min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] text-store-muted"
             aria-label={label}
         >
             <span className="inline-flex gap-0.5" aria-hidden="true">
@@ -53,7 +54,7 @@ export function Rating({ product }: { product: A2uiProduct }) {
                     </span>
                 ))}
             </span>
-            <span>{label}</span>
+            <span className="min-w-0 truncate">{label}</span>
         </div>
     );
 }
@@ -71,7 +72,7 @@ export function Price({ product }: { product: A2uiProduct }) {
         );
     }
     return (
-        <span className="flex flex-wrap items-baseline gap-1">
+        <span className="flex h-5 min-w-0 flex-nowrap items-baseline gap-1 overflow-hidden whitespace-nowrap">
             <strong className="text-sm text-store-green">{formatCurrencyVnd(price)}</strong>
             <span className="text-xs text-store-muted">
                 /{unitLabel(product.unitCode, en ? 'en' : 'vi')}
@@ -106,7 +107,7 @@ export function Stock({ product }: { product: A2uiProduct }) {
 }
 
 /** Bảng giá theo bậc số lượng (priceTiers); không có bậc thì không hiện gì. */
-export function Tiers({ product }: { product: A2uiProduct }) {
+export function Tiers({ product, limit }: { product: A2uiProduct; limit?: number }) {
     const { i18n } = useTranslation();
     const en = i18n.resolvedLanguage?.startsWith('en');
     if (!product.priceTiers?.length) return null;
@@ -114,7 +115,7 @@ export function Tiers({ product }: { product: A2uiProduct }) {
     return (
         <table className="mt-1 w-full text-xs">
             <tbody>
-                {product.priceTiers.map((tier) => (
+                {product.priceTiers.slice(0, limit ?? product.priceTiers.length).map((tier) => (
                     <tr key={tier.minQuantity} className="border-t border-store-line/70">
                         <td className="py-1 text-store-muted">
                             {tier.maxQuantity == null
@@ -169,7 +170,8 @@ export function ProductTile({
     showAdd: boolean;
 }) {
     return (
-        <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-store-line bg-white shadow-sm transition-shadow hover:shadow-md">
+        <article className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-store-line bg-white shadow-sm transition-shadow hover:shadow-md">
+            {product.productId && <CustomerFavoriteButton productId={product.productId} />}
             <button
                 type="button"
                 onClick={() => viewProduct(context, product)}
@@ -193,13 +195,23 @@ export function ProductTile({
                 >
                     {product.name}
                 </button>
-                {!compact && product.spec && (
-                    <span className="text-[11px] text-store-muted">{product.spec}</span>
+                {/* Dòng cố định (kể cả khi trống) để các thẻ cùng hàng thẳng nhau. */}
+                {!compact && (
+                    <span
+                        className="h-4 truncate text-[11px] leading-4 text-store-muted"
+                        title={product.spec ?? undefined}
+                    >
+                        {product.spec || ' '}
+                    </span>
                 )}
                 <Price product={product} />
                 <Rating product={product} />
                 <Stock product={product} />
-                {showTiers && <Tiers product={product} />}
+                {showTiers && (
+                    <div className="h-[4.75rem] overflow-hidden">
+                        <Tiers product={product} limit={3} />
+                    </div>
+                )}
                 {showAdd && (
                     <div className="mt-auto pt-3">
                         <AddButton context={context} product={product} />
@@ -224,7 +236,8 @@ export function ProductPresentation({
     showAdd: boolean;
 }) {
     return (
-        <article className="@container min-w-0 overflow-hidden rounded-xl border border-store-line bg-white text-black">
+        <article className="@container relative min-w-0 overflow-hidden rounded-xl border border-store-line bg-white text-black">
+            {featured && product.productId && <CustomerFavoriteButton productId={product.productId} />}
             <div className={featured ? 'grid @xl:grid-cols-2' : 'flex items-start gap-3 p-3'}>
                 <button
                     type="button"
@@ -257,13 +270,15 @@ export function ProductPresentation({
                     <Price product={product} />
                     <Rating product={product} />
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex min-h-7 items-center rounded-full px-2.5 py-1 ${
-                            product.availableQuantity == null
-                                ? 'bg-slate-100'
-                                : inStock(product)
-                                  ? 'bg-[#eaf4eb]'
-                                  : 'bg-red-50'
-                        }`}>
+                        <span
+                            className={`inline-flex min-h-7 items-center rounded-full px-2.5 py-1 ${
+                                product.availableQuantity == null
+                                    ? 'bg-slate-100'
+                                    : inStock(product)
+                                      ? 'bg-[#eaf4eb]'
+                                      : 'bg-red-50'
+                            }`}
+                        >
                             <Stock product={product} />
                         </span>
                         <span className="text-xs text-store-muted">

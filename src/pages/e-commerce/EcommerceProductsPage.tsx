@@ -1,3 +1,5 @@
+import Button from '@/components/common/Button';
+import SearchInput from '@/components/common/SearchInput';
 import { useExecutiveConfirmation } from '@/hooks/e-commerce/useExecutiveConfirmation';
 import { ExecutiveTableSkeleton, ExecutivePricingSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
 import { useState } from 'react';
@@ -27,6 +29,7 @@ import {
 import { executiveErrorMessage } from '@/services/e-commerce/executiveError';
 import { invalidatePublicCatalog } from '@/hooks/customer/useCatalogQuery';
 import { useExecutiveProductCatalog } from '@/hooks/e-commerce/useExecutiveProductCatalog';
+import { splitStorage } from '@/utils/logistic/warehouseProductForm';
 
 function ProductDrawer({
     product,
@@ -55,6 +58,12 @@ function ProductDrawer({
     const [vatInput, setVatInput] = useState<string | null>(null);
     const [feedback, setFeedback] = useState('');
     const [failed, setFailed] = useState(false);
+    const currentVat = vat.data?.vatRate ?? product.vatRate;
+    // Kho lưu hạn sử dụng ở dòng cuối của nội dung bảo quản; tách ra để hiện thành một ô riêng.
+    const storageVi = splitStorage(product.storageVi, 'vi');
+    const storageEn = splitStorage(product.storageEn, 'en');
+    const storage = { vi: storageVi.storage.trim(), en: storageEn.storage.trim() };
+    const shelfLife = { vi: storageVi.shelfLife.trim(), en: storageEn.shelfLife.trim() };
     const tiers = editing?.tiers ?? pricing.data?.priceTiers ?? [];
     const makeDraft = (): PricingWrite => ({
         listPrice: pricing.data?.listPrice ?? 0,
@@ -157,24 +166,24 @@ function ProductDrawer({
                 role="dialog"
                 aria-modal="true"
                 aria-label={tr('Chi tiết quản trị sản phẩm', 'Product management details')}
-                className="flex h-dvh w-full max-w-[650px] flex-col bg-[#faf7ec] shadow-2xl"
+                className="flex h-dvh w-full max-w-[680px] flex-col bg-store-cream shadow-2xl"
             >
-                <div className="flex items-start justify-between gap-4 border-b bg-white px-6 py-5">
-                    <div className="flex items-center gap-4">
+                <div className="flex items-start justify-between gap-4 border-0 border-b border-solid border-store-line bg-white px-5 py-5 sm:px-6">
+                    <div className="flex min-w-0 items-center gap-4">
                         {product.imageUrl ? (
                             <img
                                 alt=""
                                 src={product.imageUrl}
-                                className="size-16 rounded-xl border object-contain"
+                                className="size-16 shrink-0 rounded-lg border border-solid border-store-line bg-white object-contain"
                             />
                         ) : (
                             <Package size={32} />
                         )}
-                        <div>
-                            <span className="text-xs font-bold uppercase text-[#648772]">
+                        <div className="min-w-0">
+                            <span className="break-all text-xs font-semibold text-store-muted">
                                 {product.sku}
                             </span>
-                            <h2 className="mt-1 max-w-[420px] text-lg font-black">
+                            <h2 className="m-0 mt-1 break-words text-lg font-bold text-store-ink">
                                 {tr(product.nameVi, product.nameEn)}
                             </h2>
                             <p className="mt-1 text-xs text-[#6d7f71]">
@@ -182,67 +191,66 @@ function ProductDrawer({
                             </p>
                         </div>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         aria-label={tr('Đóng', 'Close')}
-                        className="rounded-xl border bg-white p-2"
+                        variant="outline" size="icon"
                         onClick={onClose}
                     >
                         <X size={20} />
-                    </button>
+                    </Button>
                 </div>
                 <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
                     <ExecutiveFeedback message={feedback} error={failed} />
-                    <section className="rounded-2xl border border-[#dde8dc] bg-white p-5">
-                        <h3 className="mb-3 font-bold">
-                            {tr('Thông tin hàng hóa', 'Product information')}
-                        </h3>
-                        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                            <div>
-                                <dt className="text-xs text-[#748577]">
-                                    {tr('Quy cách', 'Packaging')}
-                                </dt>
-                                <dd className="font-semibold">
-                                    {tr(product.packageSpecVi ?? '—', product.packageSpecEn ?? '—')}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-xs text-[#748577]">
-                                    {tr('Xuất xứ', 'Origin')}
-                                </dt>
-                                <dd className="font-semibold">{product.origin || '—'}</dd>
-                            </div>
+                    <section className="rounded-xl border border-solid border-store-line bg-white p-5">
+                        <h3 className="m-0 text-base font-bold text-store-ink">{tr('Thông tin sản phẩm', 'Product information')}</h3>
+                        <dl className="m-0 mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                            {[
+                                [tr('Mã SKU', 'SKU'), product.sku],
+                                [tr('Thương hiệu', 'Brand'), brand],
+                                [tr('Danh mục', 'Category'), category],
+                                [tr('Xuất xứ', 'Origin'), product.origin],
+                                [tr('Quy cách đóng gói', 'Packaging'), tr(product.packageSpecVi || product.packageSpecEn || '', product.packageSpecEn || product.packageSpecVi || '')],
+                                [tr('Đơn vị bán', 'Selling unit'), product.unitCode],
+                                [tr('Hạn sử dụng', 'Shelf life'), tr(shelfLife.vi || shelfLife.en, shelfLife.en || shelfLife.vi)],
+                            ].map(([label, value]) => (
+                                <div key={label} className="min-w-0 border-0 border-b border-solid border-store-line pb-3">
+                                    <dt className="text-xs font-medium text-store-muted">{label}</dt>
+                                    <dd className="m-0 mt-1 break-words text-sm font-semibold text-store-ink">{value || '—'}</dd>
+                                </div>
+                            ))}
                         </dl>
-                        <p className="mt-4 whitespace-pre-line text-sm leading-6 text-[#536958]">
-                            {tr(product.descriptionVi ?? '', product.descriptionEn ?? '') || '—'}
-                        </p>
-                    </section>
-                    <section className="rounded-2xl border border-[#dde8dc] bg-white p-5">
-                        <h3 className="mb-4 font-bold">
-                            {tr('Trạng thái & thông số', 'Status and specifications')}
-                        </h3>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div>
-                                <span className="text-xs text-[#728576]">MOQ</span>
-                                <strong className="block">
-                                    {product.minOrderQuantity} {product.unitCode}
-                                </strong>
-                            </div>
-                            <div>
-                                <span className="text-xs text-[#728576]">
-                                    {tr('Ngày cập nhật', 'Updated')}
-                                </span>
-                                <strong className="block">
-                                    {new Date(product.updatedAt).toLocaleDateString('vi-VN')}
-                                </strong>
-                            </div>
-                            <div>
-                                <span className="text-xs text-[#728576]">
-                                    {tr('VAT (%)', 'VAT (%)')}
-                                </span>
-                                <strong className="block">{product.vatRate ?? '—'}</strong>
-                            </div>
+                        <div className="mt-4">
+                            <h4 className="m-0 text-xs font-semibold text-store-muted">{tr('Mô tả sản phẩm', 'Product description')}</h4>
+                            <p className="m-0 mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-[#f8faf7] p-3 text-sm leading-6 text-store-ink">
+                                {tr(product.descriptionVi || product.descriptionEn || '', product.descriptionEn || product.descriptionVi || '') || tr('Chưa có mô tả.', 'No description provided.')}
+                            </p>
                         </div>
+                        <div className="mt-4">
+                            <h4 className="m-0 text-xs font-semibold text-store-muted">{tr('Bảo quản', 'Storage')}</h4>
+                            <p className="m-0 mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-[#f8faf7] p-3 text-sm leading-6 text-store-ink">
+                                {tr(storage.vi || storage.en, storage.en || storage.vi) || tr('Chưa có hướng dẫn bảo quản.', 'No storage guidance provided.')}
+                            </p>
+                        </div>
+                    </section>
+                    <section className="rounded-xl border border-solid border-store-line bg-white p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="m-0 text-base font-bold text-store-ink">{tr('Trạng thái & thông số bán hàng', 'Status and selling specifications')}</h3>
+                            <ExecutiveBadge status={localStatus} />
+                        </div>
+                        <dl className="m-0 mt-4 grid grid-cols-2 gap-4 text-sm">
+                            {[
+                                [tr('Số lượng đặt tối thiểu (MOQ)', 'Minimum order quantity (MOQ)'), `${product.minOrderQuantity} ${product.unitCode}`],
+                                [tr('Bước số lượng', 'Quantity step'), String(product.quantityStep)],
+                                [tr('Thuế VAT', 'VAT rate'), currentVat == null ? '—' : `${currentVat}%`],
+                                [tr('Ngày cập nhật', 'Updated'), new Date(product.updatedAt).toLocaleDateString(tr('vi-VN', 'en-GB'))],
+                            ].map(([label, value]) => (
+                                <div key={label} className="min-w-0 rounded-lg bg-[#f8faf7] p-3">
+                                    <dt className="text-xs text-store-muted">{label}</dt>
+                                    <dd className="m-0 mt-1 break-words font-semibold text-store-ink">{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
                         <ExecutiveSelect
                             label={tr('Trạng thái sản phẩm', 'Publication status')}
                             value={localStatus}
@@ -262,13 +270,13 @@ function ProductDrawer({
                                 {tr('Giá bán & bảng giá sỉ', 'Prices and wholesale tiers')}
                             </h3>
                             {!editing && pricing.data && pricing.data.listPrice != null && (
-                                <button
+                                <Button
                                     type="button"
-                                    className={executiveUi.secondary}
+                                    variant="outline"
                                     onClick={() => setEditing(makeDraft())}
                                 >
                                     {tr('Chỉnh sửa', 'Edit')}
-                                </button>
+                                </Button>
                             )}
                         </div>
                         {pricing.isLoading ? (
@@ -413,7 +421,7 @@ function ProductDrawer({
                                                         </td>
                                                         <td>
                                                             {editing && (
-                                                                <button
+                                                                <Button
                                                                     type="button"
                                                                     aria-label={tr(
                                                                         'Xóa bậc giá',
@@ -430,10 +438,10 @@ function ProductDrawer({
                                                                             ),
                                                                         }))
                                                                     }
-                                                                    className="rounded-lg p-2 text-rose-600"
+                                                                    variant="dangerOutline" size="icon"
                                                                 >
                                                                     <Trash2 size={15} />
-                                                                </button>
+                                                                </Button>
                                                             )}
                                                         </td>
                                                     </tr>
@@ -443,9 +451,9 @@ function ProductDrawer({
                                     </div>
                                     {editing && (
                                         <div className="mt-4 flex flex-wrap gap-2">
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() =>
                                                     setEditing((prev) => ({
                                                         ...(prev ?? makeDraft()),
@@ -463,15 +471,15 @@ function ProductDrawer({
                                             >
                                                 <Plus size={16} />
                                                 {tr('Thêm bậc giá', 'Add tier')}
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
                                                 disabled={
                                                     pricingSave.isPending ||
                                                     !Number.isFinite(editing.listPrice) ||
                                                     editing.listPrice < 0
                                                 }
-                                                className={executiveUi.button}
+                                                variant="secondary"
                                                 onClick={() => {
                                                     const ordered = [...editing.tiers].sort(
                                                         (a, b) => a.minQuantity - b.minQuantity,
@@ -531,14 +539,14 @@ function ProductDrawer({
                                                 {pricingSave.isPending
                                                     ? tr('Đang lưu...', 'Saving...')
                                                     : tr('Lưu bảng giá', 'Save pricing')}
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => setEditing(null)}
                                             >
                                                 {tr('Hủy', 'Cancel')}
-                                            </button>
+                                            </Button>
                                         </div>
                                     )}
                                 </>
@@ -570,8 +578,8 @@ function ProductDrawer({
                                         onChange={(e) => setVatInput(e.target.value)}
                                     />
                                 </label>
-                                <button
-                                    className={executiveUi.button}
+                                <Button
+                                    variant="secondary"
                                     type="submit"
                                     disabled={
                                         vatSave.isPending ||
@@ -583,15 +591,15 @@ function ProductDrawer({
                                     }
                                 >
                                     {tr('Lưu VAT', 'Save VAT')}
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </form>
                 </div>
                 <div className="flex justify-end border-t bg-white p-4">
-                    <button type="button" className={executiveUi.secondary} onClick={onClose}>
+                    <Button type="button" variant="outline" onClick={onClose}>
                         {tr('Đóng', 'Close')}
-                    </button>
+                    </Button>
                 </div>
             </section>
         </div>
@@ -615,8 +623,8 @@ export default function EcommerceProductsPage() {
                     'Manage all products, selling prices, wholesale tiers, publication status and VAT.',
                 )}
                 action={
-                    <button
-                        className={executiveUi.secondary}
+                    <Button
+                        variant="outline"
                         type="button"
                         onClick={() =>
                             void qc.invalidateQueries({ queryKey: ['ecom', 'products'] })
@@ -624,7 +632,7 @@ export default function EcommerceProductsPage() {
                     >
                         <RefreshCw size={16} />
                         {tr('Làm mới', 'Refresh')}
-                    </button>
+                    </Button>
                 }
             />
             <ExecutivePanel
@@ -642,26 +650,9 @@ export default function EcommerceProductsPage() {
                         submitSearch();
                     }}
                 >
-                    <div className="relative flex min-w-0 items-center overflow-hidden rounded-xl border border-solid border-[#bdcfbf] bg-white shadow-sm transition-colors focus-within:border-[#348357] focus-within:ring-2 focus-within:ring-[#d4eddd]">
-                        <Search size={18} className="ml-3 shrink-0 text-[#517965]" aria-hidden="true" />
-                        <input
-                            type="search"
-                            className="h-11 min-w-0 w-full appearance-none !border-0 bg-transparent px-3 text-sm text-[#153d2a] !outline-none !shadow-none focus:!border-0 focus:!outline-none focus:!shadow-none placeholder:text-[#82978a] [&::-webkit-search-cancel-button]:hidden"
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            placeholder={tr(
-                                'Tìm SKU hoặc tên sản phẩm...',
-                                'Search SKU or product name...',
-                            )}
-                            aria-label={tr('Tìm sản phẩm', 'Search products')}
-                        />
-                        {draft && (
-                            <button type="button" aria-label={tr('Xóa tìm kiếm', 'Clear search')} onClick={() => setDraft('')}
-                                className="mr-2 grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#607d6d] hover:bg-[#e8f1e9] focus-visible:outline-2 focus-visible:outline-[#348357]">
-                                <X size={16} aria-hidden="true" />
-                            </button>
-                        )}
-                    </div>
+                    <SearchInput value={draft} onChange={setDraft}
+                        label={tr('Tìm sản phẩm', 'Search products')}
+                        placeholder={tr('Tìm SKU hoặc tên sản phẩm...', 'Search SKU or product name...')} />
                     <ExecutiveSelect
                         value={status}
                         ariaLabel={tr('Trạng thái', 'Status')}
@@ -676,10 +667,10 @@ export default function EcommerceProductsPage() {
                             </option>
                         ))}
                     </ExecutiveSelect>
-                    <button type="submit" className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-solid border-[#153d2a] bg-[#153d2a] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#245a40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153d2a]">
+                    <Button type="submit" variant="primary" size="lg" className="shrink-0">
                         <Search size={16} />
                         {tr('Tìm kiếm', 'Search')}
-                    </button>
+                    </Button>
                 </form>
                 {q && (
                     <p className="px-5 pb-3 text-xs font-semibold text-[#40634f]" role="status">
@@ -800,14 +791,14 @@ export default function EcommerceProductsPage() {
                                             <ExecutiveBadge status={p.status} />
                                         </td>
                                         <td className={executiveUi.td}>
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className={executiveUi.secondary}
+                                                variant="outline"
                                                 onClick={() => setSelected(p)}
                                             >
                                                 <ClipboardList size={16} />
                                                 {tr('Chi tiết', 'Details')}
-                                            </button>
+                                            </Button>
                                         </td>
                                     </tr>
                                 ))}
@@ -818,6 +809,7 @@ export default function EcommerceProductsPage() {
                 {products.data && (
                     <ExecutivePagination
                         page={page}
+                        loading={products.isFetching}
                         totalPages={products.data.totalPages}
                         onChange={setPage}
                         tr={tr}

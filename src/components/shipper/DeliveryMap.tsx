@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import Skeleton from '@/components/common/Skeleton';
 import { useEffect, useRef, useState } from 'react';
 import type { Map, Marker } from '@vietmap/vietmap-gl-js/dist/vietmap-gl';
@@ -181,9 +182,9 @@ export default function DeliveryMap({
                 {apiKey && status === 'error' && (
                     <div className="dl-map-message" role="alert">
                         <p>Không tải được bản đồ VietMap. Kiểm tra kết nối và thử lại.</p>
-                        <button type="button" className="dl-btn" onClick={retry}>
+                        <Button type="button" variant="outline" onClick={retry}>
                             Thử lại
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>

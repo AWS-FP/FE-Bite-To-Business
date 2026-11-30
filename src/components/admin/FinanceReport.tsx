@@ -1,3 +1,4 @@
+import Pagination from '@/components/common/Pagination';
 import axios from 'axios';
 import TableSkeleton from '@/components/common/TableSkeleton';
 import Skeleton from '@/components/common/Skeleton';
@@ -545,27 +546,11 @@ function Pager({
     busy: boolean;
     onPage: (page: number) => void;
 }) {
-    const { t } = useTranslation('admin');
     if (!data || data.totalPages <= 1) return null;
     return (
         <footer className="system-panel-footer">
-            <span>
-                {data.page + 1} / {data.totalPages} · {data.totalElements}
-            </span>
-            <div className="system-button-row">
-                <AdminButton
-                    disabled={busy || data.page === 0}
-                    onClick={() => onPage(data.page - 1)}
-                >
-                    {t('system.finance.previous')}
-                </AdminButton>
-                <AdminButton
-                    disabled={busy || data.page + 1 >= data.totalPages}
-                    onClick={() => onPage(data.page + 1)}
-                >
-                    {t('system.finance.next')}
-                </AdminButton>
-            </div>
+            <span>{data.page + 1} / {data.totalPages} · {data.totalElements}</span>
+            <Pagination page={data.page} totalPages={data.totalPages} loading={busy} onPageChange={onPage} className="!py-1" />
         </footer>
     );
 }

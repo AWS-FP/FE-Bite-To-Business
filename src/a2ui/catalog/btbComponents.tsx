@@ -50,7 +50,8 @@ export const ProductGrid = createComponentImplementation(ProductGridApi, ({ prop
     const minWidth = compact ? 180 : props.columns === 2 ? 320 : 250;
     return (
         <div
-            className="grid gap-5"
+            // auto-rows-fr: mọi hàng cao bằng nhau, thẻ nội dung ngắn không lệch so với thẻ dài.
+            className="grid auto-rows-fr gap-5"
             style={{
                 gridTemplateColumns: `repeat(auto-fill, minmax(min(${minWidth}px, 100%), 1fr))`,
             }}

@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { useEffect, useState } from 'react';
 import AdminButton from '@/components/admin/AdminButton';
@@ -40,7 +41,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 const inputClass = 'mt-1 w-full rounded-[3px] border border-black/40 p-2 font-normal';
-const actionClass = 'rounded-[3px] border px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Chi tiết khoản tiền + ba cách xử lý: hoàn tiền, khôi phục đơn, bỏ qua. */
 function ReviewDetail({ item, busy, onResolve, onClose }: {
@@ -107,21 +107,21 @@ function ReviewDetail({ item, busy, onResolve, onClose }: {
 
             {!item.resolution && mode === null && (
                 <div className="mt-5 flex flex-wrap gap-3">
-                    <button type="button" disabled={busy} onClick={() => setMode('REFUNDED')} className={`${actionClass} border-black bg-store-green text-white`}>
+                    <Button type="button" disabled={busy} onClick={() => setMode('REFUNDED')} variant="primary">
                         Đã hoàn tiền
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         disabled={busy || !item.restorable}
                         title={item.restorable ? undefined : 'Chỉ khôi phục được khi đúng số tiền của đơn chưa thanh toán'}
                         onClick={() => setMode('RESTORED')}
-                        className={`${actionClass} border-black bg-white text-black hover:bg-surface-soft`}
+                        variant="outline"
                     >
                         Khôi phục đơn
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => setMode('IGNORED')} className={`${actionClass} border-red-700 bg-white text-red-700 hover:bg-red-50`}>
+                    </Button>
+                    <Button type="button" disabled={busy} onClick={() => setMode('IGNORED')} variant="dangerOutline">
                         Bỏ qua
-                    </button>
+                    </Button>
                     <p className="m-0 w-full text-xs text-store-muted">
                         Hoàn tiền: tự chuyển trả cho khách trong app ngân hàng rồi ghi lại mã giao dịch. Khôi phục đơn: giữ lại hàng cho
                         khách và coi như đã thanh toán (cần còn hàng). Bỏ qua: khoản tiền không liên quan đến đơn nào.
@@ -149,9 +149,9 @@ function ReviewDetail({ item, busy, onResolve, onClose }: {
                     </label>
                     <div className="flex gap-3">
                         <AdminButton type="button" onClick={() => setMode(null)}>Quay lại</AdminButton>
-                        <button type="submit" disabled={busy || !canSubmit} className={`${actionClass} border-black bg-store-green text-white`}>
+                        <Button type="submit" disabled={busy || !canSubmit} variant="primary">
                             {busy ? 'Đang xử lý...' : `Xác nhận: ${RESOLUTION_LABEL[mode].toLowerCase()}`}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             )}

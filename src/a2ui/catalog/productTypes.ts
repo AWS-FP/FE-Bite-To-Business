@@ -39,6 +39,10 @@ export type A2uiProductFacts = {
     description?: string | null;
     netWeightKg?: number | null;
     storage?: string | null;
+    /** Hạn sử dụng theo nhãn, tách từ dòng "Hạn sử dụng: …" của nội dung bảo quản. */
+    shelfLife?: string | null;
+    /** Hạn của lô đang bán, BE tính theo ngày hôm nay (ngày sản xuất lúc nhập kho + hạn sử dụng). */
+    expiry?: A2uiProductExpiry | null;
     technical?: string | null;
     originDetail?: string | null;
     compliance?: string | null;
@@ -46,6 +50,16 @@ export type A2uiProductFacts = {
     nutrition?: { nutrient: string; amount: string }[];
     nutritionVerified?: boolean;
     notes?: string | null;
+};
+
+export type A2uiProductExpiry = {
+    status: 'OK' | 'EXPIRED' | 'NO_STOCK' | 'NO_MANUFACTURE_DATE';
+    shelfLifeDuration?: string;
+    manufacturedOn?: string;
+    expiresOn?: string;
+    latestExpiresOn?: string;
+    daysLeft?: number;
+    remaining?: string;
 };
 
 export type A2uiCategory = {

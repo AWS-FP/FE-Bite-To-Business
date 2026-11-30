@@ -22,6 +22,9 @@ export type AdminProduct = {
     packageSpecEn: string | null;
     descriptionVi: string | null;
     descriptionEn: string | null;
+    /** Nội dung bảo quản do kho nhập; dòng cuối có thể là "Hạn sử dụng: …" / "Shelf life: …". */
+    storageVi: string | null;
+    storageEn: string | null;
     minOrderQuantity: number;
     quantityStep: number;
     listPrice: number | null;
@@ -60,6 +63,8 @@ export type PricingWrite = {
 export type Coupon = {
     id: string;
     code: string;
+    nameVi?: string | null;
+    nameEn?: string | null;
     discountType: string;
     discountValue: number;
     minOrderAmount: number;
@@ -76,7 +81,7 @@ export type Coupon = {
     productIds?: string[];
 };
 
-export type CouponWrite = Omit<Coupon, 'id' | 'usedCount' | 'createdAt'>;
+export type CouponWrite = Omit<Coupon, 'id' | 'usedCount' | 'createdAt' | 'nameVi' | 'nameEn'>;
 
 export type Promotion = {
     id: string;

@@ -320,6 +320,8 @@
         "productsError": "Không tải được sản phẩm. Vui lòng thử lại sau.",
         "flashEmpty": "Chưa có sản phẩm khuyến mãi.",
         "productsEmpty": "Chưa có sản phẩm để hiển thị.",
+        "newArrivalsTitle": "Hàng mới về",
+        "newArrivalsHint": "Những sản phẩm vừa lên kệ tại Bite to Business.",
         "partnerTitle": "Khám phá các thương hiệu trong danh mục Bite to Business.",
         "ecosystemTag": "HỆ SINH THÁI 14 NGÀNH HÀNG THỰC PHẨM",
         "ecosystemTitle": "Danh Mục Nguyên Liệu Toàn Diện",
@@ -778,8 +780,6 @@
             "viewModel": "Xem mô hình BTB",
             "imageLabel": "Khung chờ hình minh họa cách sử dụng BTB",
             "imagePlaceholder": "Vị trí hình minh họa",
-            "noticeTitle": "Lưu ý giai đoạn phát triển UI:",
-            "notice": "Các bước giao vận, xét duyệt, cá nhân hóa theo lịch sử và dữ liệu tồn kho được mô tả theo định hướng sản phẩm; chưa được xác nhận là tính năng Backend đang hoạt động.",
             "benefits": [
                 {
                     "title": "Nhiều nhóm thực phẩm, một điểm tìm kiếm",

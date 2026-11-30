@@ -1,4 +1,6 @@
+import Button from '@/components/common/Button';
 import type { ReactNode } from 'react';
+import LogisticsRemoveButton from './LogisticsRemoveButton';
 
 // Một dòng dinh dưỡng: tên tiếng Việt, tên tiếng Anh, hàm lượng dùng chung.
 export type NutritionRow = { vi: string; en: string; amount: string };
@@ -81,13 +83,10 @@ export default function BilingualNutritionEditor({ rows, onChange, labels, heade
                                                 />
                                             </td>
                                             <td className="px-1 text-center">
-                                                <button
-                                                    type="button"
+                                                <LogisticsRemoveButton
+                                                    label={`${labels.remove} ${index + 1}`}
                                                     onClick={() => onChange(rows.filter((_, i) => i !== index))}
-                                                    className="text-sm text-red-700"
-                                                >
-                                                    {labels.remove}
-                                                </button>
+                                                />
                                             </td>
                                         </tr>
                                     ))}
@@ -97,14 +96,14 @@ export default function BilingualNutritionEditor({ rows, onChange, labels, heade
                     </div>
                 ))}
             </div>
-            <button
+            <Button
                 type="button"
                 disabled={rows.length >= maxRows}
                 onClick={() => onChange([...rows, { vi: '', en: '', amount: '' }])}
-                className="rounded border border-black px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                variant="outline"
             >
                 {labels.addRow}
-            </button>
+            </Button>
         </div>
     );
 }

@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/router/routes';
-import { useCartStore } from '@/store/customer/cartStore';
 import { getCatalogSearchPath, getCategoryPagePath } from '@/constants/catalogNavigation';
 import { setA2uiActionHandler } from './a2uiRuntime';
+import { addProductToCart } from './cartBridge';
 import { useAssistantStore } from './assistantStore';
 
 const PAGES: Record<string, string> = {
@@ -49,30 +49,19 @@ export function useA2uiActions() {
                     // Giá/tồn lấy từ data model BE vừa gửi; giỏ hàng kiểm tra lại khi tạo báo giá.
                     const note = (text: string) =>
                         onPage ? window.alert(text) : useAssistantStore.getState().note(text);
-                    if (!product || product.listPrice == null) {
+                    const failed = product
+                        ? addProductToCart(product, Number(context.quantity))
+                        : ({ reason: 'no_price' } as const);
+                    if (failed?.reason === 'no_price') {
                         note('Chưa thêm được: sản phẩm chưa có giá.');
-                        break;
-                    }
-                    const price =
-                        product.saleActive && product.salePrice != null
-                            ? product.salePrice
-                            : product.listPrice;
-                    const limit = useCartStore.getState().addItem(
-                        {
-                            id: product.productId,
-                            name: product.name,
-                            spec: product.spec ?? product.unitCode,
-                            unitPrice: price,
-                            imageUrl: product.imageUrl ?? undefined,
-                            minOrderQuantity: product.minOrderQuantity,
-                            quantityStep: product.quantityStep,
-                            maxQuantity: product.availableQuantity ?? null,
-                        },
-                        Number(context.quantity) || product.minOrderQuantity,
-                    );
-                    if (limit) {
-                        note(i18n.t('storefront:productDetail.stockLimit', { ...limit, unit: product.unitCode }));
-                    } else if (!onPage)
+                    } else if (failed?.reason === 'stock') {
+                        note(
+                            i18n.t('storefront:productDetail.stockLimit', {
+                                ...failed.limit,
+                                unit: product?.unitCode,
+                            }),
+                        );
+                    } else if (!onPage && product)
                         note(`Đã thêm ${product.name} vào giỏ. Bạn chỉnh số lượng trong giỏ hàng.`);
                     break;
                 }

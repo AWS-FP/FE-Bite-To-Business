@@ -37,7 +37,8 @@ export default function AssistantBubble() {
     const location = useLocation();
     const { i18n } = useTranslation();
     const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi';
-    const { entries, busy, open, pendingPage, setOpen, send, reset } = useAssistantStore();
+    const { entries, busy, open, pendingPage, pendingRoute, setOpen, send, reset } =
+        useAssistantStore();
     const [text, setText] = useState('');
     const [size, setSize] = useState({ width: 440, height: 680 });
     const drag = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -53,6 +54,13 @@ export default function AssistantBubble() {
         useAssistantStore.setState({ pendingPage: null, open: false });
         navigate(aiPagePath(pendingPage.prompt, pendingPage.subject, pendingPage.view));
     }, [pendingPage, navigate]);
+
+    // Đặt nhanh xong: mở giỏ hàng (bước 1 của trang báo giá); khung chat vẫn mở để khách đọc tóm tắt.
+    useEffect(() => {
+        if (pendingRoute !== 'cart') return;
+        useAssistantStore.setState({ pendingRoute: null });
+        if (location.pathname !== ROUTES.QUOTES) navigate(ROUTES.QUOTES);
+    }, [pendingRoute, navigate, location.pathname]);
 
     function resize(width: number, height: number) {
         setSize({
@@ -118,7 +126,7 @@ export default function AssistantBubble() {
                           })
                 }
                 title={role === 'CUSTOMER' ? undefined : 'Đăng nhập để dùng trợ lý AI'}
-                className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-store-green px-4 py-3 text-sm font-bold text-white shadow-lg hover:bg-store-dark"
+                className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border-2 border-solid border-store-ink bg-store-yellow px-4 py-3 text-sm font-bold text-store-ink shadow-[0_6px_20px_rgba(0,0,0,0.35)] hover:brightness-95"
             >
                 <Sparkles size={18} aria-hidden="true" /> Trợ lý mua hàng
             </button>

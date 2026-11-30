@@ -24,10 +24,24 @@ type View = {
     surfaceId?: string;
     error?: string;
     text?: string;
-    notice?: string;
 };
 
-type CachedPage = { at: number; locale: 'vi' | 'en'; messages: unknown[] };
+/** Lời báo lỗi cho khách: không nhắc AI/hệ thống, chỉ nói nội dung chưa tải được. */
+function friendlyError(locale: 'vi' | 'en') {
+    return locale === 'en'
+        ? 'This content could not be loaded right now.'
+        : 'Chưa tải được nội dung lúc này.';
+}
+
+type Locale = 'vi' | 'en';
+/** Bản ngôn ngữ khác của trang (BE gửi qua a2ui_locales): câu chữ theo "componentId.field" và data model. */
+type PageLocale = { texts?: Record<string, string>; dataModel?: unknown };
+type CachedPage = {
+    at: number;
+    locale: Locale;
+    messages: unknown[];
+    locales?: Partial<Record<Locale, PageLocale>>;
+};
 function readCache(key: string): CachedPage | null {
     try {
         const raw = sessionStorage.getItem(CACHE_PREFIX + key);
@@ -39,15 +53,65 @@ function readCache(key: string): CachedPage | null {
     }
 }
 
-function writeCache(key: string, messages: unknown[], locale: 'vi' | 'en') {
+function writeCache(key: string, page: Omit<CachedPage, 'at'>) {
     try {
-        sessionStorage.setItem(
-            CACHE_PREFIX + key,
-            JSON.stringify({ at: Date.now(), messages, locale }),
-        );
+        sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ...page, at: Date.now() }));
     } catch {
         /* storage đầy hoặc bị chặn: vẫn hiển thị trang, chỉ không giữ lại khi Back */
     }
+}
+
+function surfaceIdOf(messages: unknown[]): string | undefined {
+    for (const message of messages) {
+        const id = (message as { createSurface?: { surfaceId?: string } })?.createSurface
+            ?.surfaceId;
+        if (id) return id;
+    }
+    return undefined;
+}
+
+/**
+ * Trang đã lưu ở ngôn ngữ cần hiển thị, không gọi BE: cùng bố cục, chỉ thay câu chữ và data model (tên sản phẩm…)
+ * theo bản dịch BE gửi kèm. Surface mới có id riêng theo ngôn ngữ nên đổi qua lại không phải dựng lại.
+ * Trả null nếu chưa có bản ngôn ngữ đó (FE sẽ nhờ BE dịch như trước).
+ */
+function messagesFor(cached: CachedPage, locale: Locale): unknown[] | null {
+    if (cached.locale === locale) return cached.messages;
+    const alt = cached.locales?.[locale];
+    const baseId = surfaceIdOf(cached.messages);
+    if (!alt?.texts || !baseId) return null;
+    const surfaceId = `${baseId}-${locale}`;
+    const messages = JSON.parse(JSON.stringify(cached.messages)) as Record<
+        string,
+        Record<string, unknown>
+    >[];
+    for (const message of messages) {
+        if (message.createSurface) message.createSurface.surfaceId = surfaceId;
+        if (message.updateDataModel) {
+            message.updateDataModel.surfaceId = surfaceId;
+            if (
+                alt.dataModel &&
+                (!message.updateDataModel.path || message.updateDataModel.path === '/')
+            )
+                message.updateDataModel.value = alt.dataModel;
+        }
+        if (message.updateComponents) {
+            message.updateComponents.surfaceId = surfaceId;
+            const components = message.updateComponents.components as
+                Record<string, unknown>[] | undefined;
+            for (const component of components ?? []) {
+                for (const [key, text] of Object.entries(alt.texts)) {
+                    const dot = key.lastIndexOf('.');
+                    if (
+                        key.slice(0, dot) === component.id &&
+                        typeof component[key.slice(dot + 1)] === 'string'
+                    )
+                        component[key.slice(dot + 1)] = text;
+                }
+            }
+        }
+    }
+    return messages;
 }
 
 /**
@@ -69,9 +133,9 @@ export default function AiGeneratedPage() {
 
     return (
         <StorefrontLayout rootClassName="min-h-screen bg-store-cream text-store-ink">
-            {/* A language change keeps the same selected products and composition. */}
+            {/* Đổi ngôn ngữ dựng lại từ bản đã lưu (cùng bố cục, cùng sản phẩm), không chờ BE. */}
             <GeneratedSurface
-                key={cacheKey}
+                key={`${cacheKey}:${locale}`}
                 cacheKey={cacheKey}
                 prompt={prompt}
                 locale={locale}
@@ -83,13 +147,18 @@ export default function AiGeneratedPage() {
     );
 }
 
-function GeneratedSurface({
+/**
+ * Một surface do AI dựng ở chế độ page. Dùng cho trang /ai và (compact) khối "Dành riêng cho bạn" ở trang chủ:
+ * compact bỏ link "Về trang chủ" và khoảng đệm trang, lỗi chỉ hiện một dòng.
+ */
+export function GeneratedSurface({
     prompt,
     locale,
     cacheKey,
     subject,
     comparison,
     defaultPath,
+    compact = false,
 }: {
     prompt: string;
     locale: 'vi' | 'en';
@@ -97,15 +166,18 @@ function GeneratedSurface({
     comparison: boolean;
     cacheKey: string;
     defaultPath: string;
+    compact?: boolean;
 }) {
     const [view, setView] = useState<View>(() => {
         const cached = readCache(cacheKey);
-        const surfaceId = cached ? applyA2ui(cached.messages) : undefined;
+        // Có bản đúng ngôn ngữ thì hiện ngay; chưa có thì tạm hiện bản cũ trong lúc BE dịch.
+        const messages = cached ? (messagesFor(cached, locale) ?? cached.messages) : undefined;
+        const surfaceId = messages ? applyA2ui(messages) : undefined;
         return surfaceId ? { status: 'ready', surfaceId } : { status: 'loading' };
     });
     useEffect(() => {
         const cached = readCache(cacheKey);
-        if (cached?.locale === locale) return;
+        if (cached && messagesFor(cached, locale)) return;
         const abort = new AbortController();
         const started = performance.now();
         let errorText = '';
@@ -117,13 +189,22 @@ function GeneratedSurface({
                 const surfaceId = applyA2ui(event.value);
                 if (surfaceId) {
                     receivedSurface = true;
-                    writeCache(cacheKey, event.value, locale);
+                    writeCache(cacheKey, { messages: event.value, locale });
                     setView({ status: 'ready', surfaceId });
                     trackEvent('a2ui_render', {
                         surfaceId,
                         value: { ms: Math.round(performance.now() - started), mode: 'page' },
                     });
                 }
+            } else if (event.type === 'CUSTOM' && event.name === 'a2ui_locales') {
+                // Bản hai ngôn ngữ đến sau trang: lưu kèm để lần đổi ngôn ngữ sau hiện ngay.
+                const value = event.value as {
+                    surfaceId?: string;
+                    locales?: Partial<Record<Locale, PageLocale>>;
+                };
+                const saved = readCache(cacheKey);
+                if (saved && value?.locales && surfaceIdOf(saved.messages) === value.surfaceId)
+                    writeCache(cacheKey, { ...saved, locales: value.locales });
             } else if (event.type === 'TEXT_MESSAGE_CONTENT') {
                 answerText += event.delta;
             } else if (event.type === 'RUN_ERROR') {
@@ -140,6 +221,7 @@ function GeneratedSurface({
                     ...(comparison
                         ? { view: 'table' as const, lastQuery: subject || undefined }
                         : {}),
+                    ...(compact ? { placement: 'home' as const } : {}),
                 },
                 mode: 'page',
                 stablePage: cached ? createStablePage(cached.messages, cached.locale) : undefined,
@@ -149,72 +231,56 @@ function GeneratedSurface({
         )
             .then(() => {
                 if (abort.signal.aborted) return;
+                // Đã có trang từ cache (đổi ngôn ngữ thất bại) thì giữ nguyên, không báo gì thêm.
                 setView((current) =>
-                    receivedSurface
+                    receivedSurface || (cached && current.status === 'ready')
                         ? current
-                        : cached && current.status === 'ready'
-                          ? {
-                                ...current,
-                                notice:
-                                    locale === 'en'
-                                        ? 'Text could not be translated right now. Your products and layout have been kept.'
-                                        : 'Chưa chuyển được nội dung sang ngôn ngữ này. Danh sách sản phẩm và bố cục vẫn được giữ nguyên.',
-                            }
-                          : answerText && !errorText
-                            ? { status: 'answer', text: answerText }
-                            : {
-                                  status: 'error',
-                                  error: errorText || 'AI chưa dựng được trang lúc này.',
-                              },
+                        : answerText && !errorText
+                          ? { status: 'answer', text: answerText }
+                          : { status: 'error', error: friendlyError(locale) },
                 );
             })
             .catch((err) => {
-                if (abort.signal.aborted) return;
-                if (cached) {
-                    setView((current) => ({
-                        ...current,
-                        notice:
-                            locale === 'en'
-                                ? 'Translation is temporarily unavailable; your selection is unchanged.'
-                                : 'Tạm thời chưa dịch được; lựa chọn sản phẩm được giữ nguyên.',
-                    }));
-                    return;
-                }
+                if (abort.signal.aborted || cached) return;
                 const status = err instanceof AgentHttpError ? err.status : 0;
                 setView({
                     status: 'error',
                     error:
                         status === 429
-                            ? 'Bạn đã dùng hết lượt dựng trang bằng AI trong giờ này.'
-                            : 'AI chưa dựng được trang lúc này.',
+                            ? locale === 'en'
+                                ? 'You are going a bit fast. Please try again in a few minutes.'
+                                : 'Bạn thao tác hơi nhanh, vui lòng thử lại sau ít phút.'
+                            : friendlyError(locale),
                 });
             });
         return () => abort.abort();
-    }, [cacheKey, prompt, locale, subject, comparison]);
+    }, [cacheKey, prompt, locale, subject, comparison, compact]);
 
     const surface = view.status === 'ready' ? getSurface(view.surfaceId) : undefined;
 
     return (
-        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 sm:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <Link
-                    to="/"
-                    className="inline-flex items-center gap-1 font-semibold !text-store-green visited:!text-store-green hover:!text-store-ink underline underline-offset-4"
-                >
-                    <ArrowLeft size={16} aria-hidden="true" />{' '}
-                    {locale === 'en' ? 'Back to home' : 'Về trang chủ'}
-                </Link>
-            </div>
+        <div
+            className={compact ? 'space-y-6' : 'mx-auto max-w-[1280px] space-y-6 px-4 py-6 sm:px-6'}
+        >
+            {!compact && (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-1 font-semibold !text-store-green visited:!text-store-green hover:!text-store-ink underline underline-offset-4"
+                    >
+                        <ArrowLeft size={16} aria-hidden="true" />{' '}
+                        {locale === 'en' ? 'Back to home' : 'Về trang chủ'}
+                    </Link>
+                </div>
+            )}
 
             {view.status === 'loading' && (
                 <div
                     className="space-y-6 animate-pulse"
                     role="status"
-                    aria-label={locale === 'en' ? 'Preparing your page' : 'Đang chuẩn bị giao diện'}
+                    aria-label={locale === 'en' ? 'Loading' : 'Đang tải'}
                 >
-                    <span className="sr-only">
-                        {locale === 'en' ? 'Preparing your page' : 'Đang chuẩn bị giao diện'}
-                    </span>
+                    <span className="sr-only">{locale === 'en' ? 'Loading' : 'Đang tải'}</span>
                     <div className="h-10 w-2/3 max-w-lg rounded-lg bg-stone-300/60" />
                     <div className="h-4 w-4/5 max-w-2xl rounded bg-stone-300/40" />
                     <div className="rounded-2xl border border-stone-200 bg-white/70 p-6 space-y-5">
@@ -232,15 +298,8 @@ function GeneratedSurface({
                 </div>
             )}
 
-            {view.notice && (
-                <p
-                    role="status"
-                    className="rounded-xl border border-store-line bg-store-cream p-4 text-sm text-store-muted"
-                >
-                    {view.notice}
-                </p>
-            )}
-            {view.status === 'answer' && (
+            {/* Khối nhúng ở trang chủ: không có trang thì ẩn, không hiện câu trả lời chữ hay lỗi. */}
+            {view.status === 'answer' && !compact && (
                 <div
                     role="status"
                     className="whitespace-pre-line rounded-xl border border-store-line bg-white p-5 text-sm text-store-ink"
@@ -249,15 +308,13 @@ function GeneratedSurface({
                 </div>
             )}
 
-            {view.status === 'error' && (
+            {view.status === 'error' && !compact && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm">
                     <p className="font-bold">{view.error}</p>
                     <p className="mt-1">
-                        Bạn vẫn có thể dùng{' '}
                         <Link to={defaultPath} className="font-semibold underline">
-                            trang mặc định
+                            {locale === 'en' ? 'Browse products' : 'Xem sản phẩm'}
                         </Link>
-                        .
                     </p>
                 </div>
             )}

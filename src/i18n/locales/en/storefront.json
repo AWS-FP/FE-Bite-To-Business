@@ -319,6 +319,8 @@
         "productsLoading": "Loading products…",
         "productsError": "Could not load products. Please try again later.",
         "flashEmpty": "No promotional products are available.",
+        "newArrivalsTitle": "New arrivals",
+        "newArrivalsHint": "Products that just landed at Bite to Business.",
         "productsEmpty": "No products are available.",
         "partnerTitle": "Discover brands in the Bite to Business catalog.",
         "ecosystemTag": "14-CATEGORY B2B FOOD ECOSYSTEM",
@@ -778,8 +780,6 @@
             "viewModel": "Explore the BTB model",
             "imageLabel": "Placeholder for an illustration of how to use BTB",
             "imagePlaceholder": "Illustration placeholder",
-            "noticeTitle": "UI development note:",
-            "notice": "Delivery, approvals, history-based personalization and inventory data describe the product direction; these have not been confirmed as working backend features.",
             "benefits": [
                 {
                     "title": "Many food categories, one place to search",

@@ -8,6 +8,8 @@ import CategorySection from '../components/customer/home/CategorySection';
 import ProductsSection from '../components/customer/home/ProductsSection';
 import CombosSection from '../components/customer/home/CombosSection';
 import CommitmentSection from '../components/customer/home/CommitmentSection';
+import NewArrivalsSection from '../components/customer/home/NewArrivalsSection';
+import PersonalizedHomeSection from '../components/customer/home/PersonalizedHomeSection';
 import { useAuthStore } from '@/store/admin/authStore';
 
 export default function HomePage() {
@@ -26,10 +28,14 @@ export default function HomePage() {
             <StorefrontLayout rootClassName="flex min-h-screen flex-col bg-store-green text-white">
                 <CoverflowSlider />
                 <PartnerStrip />
+                {/* Customer: AI tự dựng khối cá nhân hóa từ thói quen, không cần gõ prompt. */}
+                <PersonalizedHomeSection />
                 <CategorySection />
                 <ProductsSection />
                 <CombosSection />
                 {!isLoggedIn && <CommitmentSection />}
+                {/* Cuối trang, ngay trên footer: sản phẩm vừa thêm vào catalog. */}
+                <NewArrivalsSection />
             </StorefrontLayout>
         </HomeModelProvider>
     );

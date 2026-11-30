@@ -10,6 +10,11 @@ export type AgentState = {
     lastQuery?: string | null;
     lastSort?: string | null;
     lastIntents?: string[];
+    /** home: khối nhúng trang chủ, BE chỉ dùng danh sách riêng của khách. */
+    placement?: 'home';
+    /** Trang khách đang xem khi chat (để trợ lý hiểu "món này" và gắn khối lên đúng trang). */
+    currentPage?: 'product' | 'cart' | 'orders' | 'other';
+    currentProductId?: string;
 };
 
 export type AgentEvent =

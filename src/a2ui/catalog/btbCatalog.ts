@@ -29,6 +29,8 @@ import { ProductFacts } from './factsComponents';
 import { NutritionTable } from './nutritionComponents';
 import { ProductStats, ProductPriceChart, ProductCompareCards } from './insightComponents';
 import { LayoutGrid, ProductList, ProductSpotlight } from './compositionComponents';
+import { BentoGrid, ProductMarquee, ProductShowcase } from './showcaseComponents';
+import { OrderStatusList } from './orderComponents';
 
 /** Phải trùng catalogId trong Generate-UI-BE/src/main/resources/ai/catalog.json. */
 export const BTB_CATALOG_ID = 'https://bite2business.cloud/a2ui/catalogs/bite-to-business/v1.json';
@@ -66,6 +68,10 @@ export const btbCatalog = new Catalog(BTB_CATALOG_ID, 'v0.9', [
     LayoutGrid,
     ProductList,
     ProductSpotlight,
+    ProductShowcase,
+    BentoGrid,
+    ProductMarquee,
+    OrderStatusList,
 ]);
 
 /** Action phía client; phải khớp $defs.BtbAction của catalog BE. */

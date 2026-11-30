@@ -1,6 +1,7 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { useInteractionTracking } from '@/a2ui/telemetry/useInteractionTracking';
 import { useA2uiActions } from '@/a2ui/runtime/useA2uiActions';
+import PersistentStoreHeader from './PersistentStoreHeader';
 
 /** Mở trang mới thì cuộn lên đầu; bấm Back thì quay lại đúng vị trí cũ. */
 export default function RootLayout() {
@@ -10,6 +11,7 @@ export default function RootLayout() {
     useA2uiActions();
     return (
         <>
+            <PersistentStoreHeader />
             <Outlet />
             <ScrollRestoration />
         </>

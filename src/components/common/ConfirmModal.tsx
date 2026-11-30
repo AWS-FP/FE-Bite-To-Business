@@ -1,4 +1,5 @@
 ﻿import { useEffect, useId, useRef, type ReactNode } from 'react';
+import Button from '@/components/common/Button';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -132,6 +133,7 @@ export default function ConfirmModal({
 
     return createPortal(
         <div
+            data-workspace-dialog={workspace ? true : undefined}
             className={`fixed inset-0 ${
                 workspace ? 'z-[600]' : 'z-[100]'
             } flex items-center justify-center bg-black/40 p-6`}
@@ -169,21 +171,17 @@ export default function ConfirmModal({
                 )}
 
                 <div className="mt-6 flex flex-wrap justify-end gap-3">
-                    <button
+                    <Button
                         ref={cancelButton}
                         type="button"
                         disabled={busy}
                         onClick={onCancel}
-                        className={`rounded border bg-white px-4 py-2 text-sm font-semibold hover:bg-store-cream disabled:cursor-not-allowed disabled:opacity-50 ${
-                            workspace
-                                ? 'border-[#a4c4ad] text-[#173e2e]'
-                                : 'border-black text-black'
-                        }`}
+                        variant="outline"
                     >
                         {cancelLabel ?? (isEnglish ? 'Cancel' : 'Hủy')}
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         type="button"
                         disabled={busy || confirmDisabled}
                         onClick={() => {
@@ -191,20 +189,15 @@ export default function ConfirmModal({
                                 onConfirm();
                             }
                         }}
-                        className={`rounded border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
-                            danger
-                                ? 'border-red-700 bg-red-700 text-white hover:bg-red-800'
-                                : workspace
-                                  ? 'border-[#173e2e] bg-store-yellow text-[#173e2e] hover:brightness-95'
-                                  : 'border-black bg-store-yellow text-black hover:brightness-95'
-                        }`}
+                        variant={danger ? 'danger' : 'secondary'}
+                        loading={busy}
                     >
                         {busy
                             ? isEnglish
                                 ? 'Processing...'
                                 : 'Đang xử lý...'
                             : (confirmLabel ?? (isEnglish ? 'Confirm' : 'Xác nhận'))}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>,

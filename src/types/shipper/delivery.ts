@@ -32,6 +32,8 @@ export interface ClaimedPackage {
     claimedAt: string;
     deliveredAt: string | null;
     cancelled: boolean;
+    /** Tên người đặt đơn (orders.contact_name). */
+    customerName?: string | null;
 }
 
 /** Đường đi xe máy từ VietMap; coordinates là [lng, lat]. */

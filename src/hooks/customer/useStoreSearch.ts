@@ -12,6 +12,20 @@ import useSearchHistory from '@/hooks/useSearchHistory';
 import { useCatalogQuery } from './useCatalogQuery';
 import { aiPagePath } from '@/a2ui/runtime/useA2uiActions';
 
+type SearchMode = 'products' | 'ai';
+const SEARCH_MODE_KEY = 'btb.store.searchMode';
+
+function initialSearchMode(pathname: string): SearchMode {
+    if (pathname === ROUTES.AI_PAGE) return 'ai';
+    if (pathname === ROUTES.CATALOG) return 'products';
+    try { return sessionStorage.getItem(SEARCH_MODE_KEY) === 'ai' ? 'ai' : 'products'; }
+    catch { return 'products'; }
+}
+
+function rememberSearchMode(mode: SearchMode) {
+    try { sessionStorage.setItem(SEARCH_MODE_KEY, mode); } catch { /* storage may be unavailable */ }
+}
+
 export function useStoreSearch() {
     const [open, setOpen] = useState(false);
     const [clearHistoryOpen, setClearHistoryOpen] = useState(false);
@@ -20,12 +34,12 @@ export function useStoreSearch() {
     const menuRef = useRef<HTMLElement>(null);
     const navigate = useNavigate();
     const location = useLocation();
-    const catalogKeyword =
-        location.pathname === ROUTES.CATALOG
-            ? (new URLSearchParams(location.search).get('q') ?? '')
-            : '';
-    const [keyword, setKeyword] = useState(catalogKeyword);
-    const [searchMode, setSearchMode] = useState<'products' | 'ai'>('products');
+    const resultMode: SearchMode | null = location.pathname === ROUTES.AI_PAGE ? 'ai'
+        : location.pathname === ROUTES.CATALOG ? 'products' : null;
+    const resultKeyword = resultMode ? (new URLSearchParams(location.search).get('q') ?? '') : '';
+    const catalogKeyword = resultMode === 'products' ? resultKeyword : '';
+    const [keyword, setKeyword] = useState(resultKeyword);
+    const [searchMode, setSearchMode] = useState<SearchMode>(() => initialSearchMode(location.pathname));
     const [showAINotice, setShowAINotice] = useState(false);
     const { historyEntries, recordSearch, deleteSearch, clearHistory, deleting, deleteError } =
         useSearchHistory();
@@ -38,11 +52,16 @@ export function useStoreSearch() {
     const [previousNavigationKey, setPreviousNavigationKey] = useState(navigationKey);
     if (navigationKey !== previousNavigationKey) {
         setPreviousNavigationKey(navigationKey);
-        if (location.pathname === ROUTES.CATALOG && searchMode === 'products') {
-            setKeyword(catalogKeyword);
-            setOpen(false);
+        if (resultMode) {
+            setSearchMode(resultMode);
+            setKeyword(resultKeyword);
         }
+        setOpen(false);
     }
+
+    useEffect(() => {
+        if (resultMode) rememberSearchMode(resultMode);
+    }, [navigationKey, resultMode]);
 
     function startDrag(event: React.PointerEvent<HTMLElement>) {
         if (event.pointerType !== 'mouse' || event.button !== 0) return;
@@ -108,10 +127,13 @@ export function useStoreSearch() {
         const searchText = cleanSearchText(value);
         if (!searchText) return;
 
+        rememberSearchMode(searchMode);
         if (searchMode === 'ai') {
             // Chế độ AI: AI ghép cả trang theo yêu cầu thay trang kết quả mặc định.
             setOpen(false);
+            setKeyword(searchText);
             navigate(aiPagePath(searchText));
+            void recordSearch(searchText);
             return;
         }
 
@@ -148,7 +170,8 @@ export function useStoreSearch() {
         retry: false,
     });
 
-    function changeMode(mode: 'products' | 'ai') {
+    function changeMode(mode: SearchMode) {
+        rememberSearchMode(mode);
         setSearchMode(mode);
         setShowAINotice(false);
         setOpen(false);
@@ -226,7 +249,8 @@ export function useStoreSearch() {
             open && searchMode === 'products' && canSuggest(term) && (!enabled || isFetching),
         suggestionError: enabled && isError,
         showSuggestionMenu: open && searchMode === 'products' && canSuggest(term),
-        showRecentSearches: open && searchMode === 'products' && !term && historyEntries.length > 0,
+        showRecentSearches: open && !term && historyEntries.length > 0,
+        historyPath: (value: string) => searchMode === 'ai' ? aiPagePath(value) : getCatalogSearchPath(value),
         keyword,
         changeKeyword,
         searchMode,

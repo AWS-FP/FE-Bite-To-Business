@@ -1,7 +1,8 @@
+import Button from '@/components/common/Button';
+import SearchInput from '@/components/common/SearchInput';
 import ExecutiveReviewImages from '@/components/e-commerce/ExecutiveReviewImages';
 import { ExecutiveArticleSkeleton } from '@/components/e-commerce/ExecutiveSkeletons';
-import { MessageCircle, Star, Trash2 } from 'lucide-react';
-import { executiveUi } from '@/constants/e-commerce/executiveUi';
+import {MessageCircle, Star, Trash2} from 'lucide-react';
 import { useExecutiveReviews } from '@/hooks/e-commerce/useExecutiveReviews';
 import {
     ExecutiveBadge,
@@ -18,13 +19,13 @@ import {
 
 export default function EcommerceReviewsPage() {
     const {
-        tr, ownUserId, status, stars, page, setPage, feedback, failed, list, busy,
+        tr, ownUserId, status, stars, search, setSearch, keyword, page, setPage, feedback, failed, list, busy,
         changeStatus, changeStars, hide, restore, remove,
     } = useExecutiveReviews();
     return (
         <div className="space-y-6">
             <ExecutiveHeading
-                number="08"
+                number="06"
                 eyebrow="CUSTOMER FEEDBACK"
                 title={tr('Kiểm duyệt đánh giá', 'Review moderation')}
                 description={tr(
@@ -40,7 +41,11 @@ export default function EcommerceReviewsPage() {
                 title={tr('Đánh giá khách hàng', 'Customer reviews')}
                 caption={list.data ? `${list.data.total} ${tr('đánh giá', 'reviews')}` : ''}
             >
-                <div className="grid gap-3 p-5 sm:max-w-[590px] sm:grid-cols-2">
+                <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(150px,220px)_minmax(150px,220px)]">
+                    <SearchInput value={search} onChange={setSearch} maxLength={120}
+                        label={tr('Tìm đánh giá', 'Search reviews')}
+                        placeholder={tr('Tìm theo sản phẩm, SKU, nội dung hoặc ID...', 'Search product, SKU, comment or ID...')}
+                        className="sm:col-span-2 xl:col-span-1" />
                     <ExecutiveSelect
                         value={status}
                         onValueChange={changeStatus}
@@ -66,7 +71,7 @@ export default function EcommerceReviewsPage() {
                         ))}
                     </ExecutiveSelect>
                 </div>
-                {list.isLoading ? (
+                {list.isLoading || search.trim() !== keyword ? (
                     <ExecutiveArticleSkeleton kind="reviews" />
                 ) : list.isError ? (
                     <div className="p-5">
@@ -78,16 +83,13 @@ export default function EcommerceReviewsPage() {
                 ) : !list.data?.items.length ? (
                     <ExecutiveEmpty
                         icon={<MessageCircle />}
-                        title={tr('Chưa có đánh giá', 'No reviews')}
-                        description={tr(
-                            'Đánh giá sẽ xuất hiện khi khách gửi lên.',
-                            'Reviews appear when customers submit feedback.',
-                        )}
+                        title={keyword || status || stars ? tr('Không tìm thấy đánh giá phù hợp', 'No matching reviews') : tr('Chưa có đánh giá', 'No reviews')}
+                        description={keyword || status || stars ? tr('Thử đổi từ khóa hoặc bộ lọc.', 'Try another keyword or filter.') : tr('Đánh giá sẽ xuất hiện khi khách gửi lên.', 'Reviews appear when customers submit feedback.')}
                     />
                 ) : (
                     <div className="divide-y divide-[#edf1eb]">
                         {list.data.items.map((r) => (
-                            <article key={r.id} className="grid gap-4 p-5 lg:grid-cols-[1fr_170px]">
+                            <article key={r.id} className="grid items-start gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_180px]">
                                 <div>
                                     <div className="flex flex-wrap items-center gap-3">
                                         <strong className="text-sm">
@@ -114,25 +116,25 @@ export default function EcommerceReviewsPage() {
                                         </p>
                                     )}
                                 </div>
-                                <div className="flex flex-wrap items-start justify-end gap-2">
+                                <div className="flex w-full flex-col items-stretch gap-2 self-start sm:w-[180px] sm:justify-self-end">
                                     {!r.deletedAt ? (
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={busy}
-                                            className={executiveUi.secondary}
+                                            variant="outline" className="h-10 w-full !min-h-0 !py-0"
                                             onClick={() => hide(r.id)}
                                         >
                                             {tr('Ẩn đánh giá', 'Hide review')}
-                                        </button>
+                                        </Button>
                                     ) : r.deletedBy === ownUserId ? (
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={busy}
-                                            className={executiveUi.secondary}
+                                            variant="outline" className="h-10 w-full !min-h-0 !py-0"
                                             onClick={() => restore(r.id)}
                                         >
                                             {tr('Hiện lại', 'Restore')}
-                                        </button>
+                                        </Button>
                                     ) : (
                                         <span className="self-center text-xs text-[#738577]">
                                             {tr(
@@ -141,24 +143,25 @@ export default function EcommerceReviewsPage() {
                                             )}
                                         </span>
                                     )}
-                                    <button
+                                    <Button
                                         type="button"
                                         disabled={busy}
                                         onClick={() => remove(r.id)}
                                         aria-label={tr('Xóa vĩnh viễn đánh giá', 'Permanently delete review')}
-                                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:border-rose-400 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                        variant="dangerOutline" className="h-10 w-full !min-h-0 !py-0"
                                     >
                                         <Trash2 size={15} aria-hidden="true" />
                                         {tr('Xóa đánh giá', 'Delete review')}
-                                    </button>
+                                    </Button>
                                 </div>
                             </article>
                         ))}
                     </div>
                 )}
-                {list.data && (
+                {list.data && search.trim() === keyword && (
                     <ExecutivePagination
                         page={page}
+                        loading={list.isFetching}
                         totalPages={list.data.totalPages}
                         onChange={setPage}
                         tr={tr}

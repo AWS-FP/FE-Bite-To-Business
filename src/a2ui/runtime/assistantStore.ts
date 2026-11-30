@@ -7,6 +7,8 @@ import { create } from 'zustand';
 import { useAuthStore } from '@/store/admin/authStore';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { applyA2ui } from './a2uiRuntime';
+import { addProductToCart } from './cartBridge';
+import type { A2uiProduct } from '../catalog/productTypes';
 import { AgentHttpError, runAgent, type AgentEvent, type AgentState } from '../client/agentClient';
 import { trackEvent } from '../telemetry/interactionTracker';
 import { safeAssistantText } from './assistantText';
@@ -21,6 +23,9 @@ export type ChatEntry = {
     error?: boolean;
 };
 
+/** Khối A2UI trợ lý đặt vào một vị trí có sẵn trên trang thường (vd. 'cart' trên trang giỏ hàng). */
+export type PageWidget = { surfaceId: string; a2ui: unknown[]; at: number };
+
 type AssistantState = {
     owner: string | null;
     threadId: string;
@@ -29,6 +34,11 @@ type AssistantState = {
     busy: boolean;
     open: boolean;
     pendingPage: { prompt: string; subject?: string; view?: 'table' } | null;
+    /** Trang thường cần mở sau lượt trả lời (vd. 'cart' sau khi đặt nhanh). */
+    pendingRoute: 'cart' | null;
+    /** Khối trợ lý gắn vào trang thường, theo tên vị trí. */
+    pageWidgets: Record<string, PageWidget>;
+    dismissWidget: (slot: string) => void;
     setOpen: (open: boolean) => void;
     send: (text: string, locale: 'vi' | 'en') => Promise<void>;
     /** Ghi chú cục bộ (vd. đã thêm vào giỏ) — không gửi cho model như lời trợ lý. */
@@ -37,6 +47,16 @@ type AssistantState = {
 };
 
 const newId = () => crypto.randomUUID();
+
+/** Trang đang mở khi khách gửi câu hỏi: trợ lý dùng để hiểu "món này" và gắn khối gợi ý lên đúng trang. */
+function currentPage(): Pick<AgentState, 'currentPage' | 'currentProductId'> {
+    const path = typeof window === 'undefined' ? '' : window.location.pathname;
+    const product = /^\/products\/([0-9a-f-]{36})\/?$/i.exec(path);
+    if (product) return { currentPage: 'product', currentProductId: product[1] };
+    if (/^\/quotes\/?$/.test(path)) return { currentPage: 'cart' };
+    if (/^\/orders\/?$/.test(path)) return { currentPage: 'orders' };
+    return { currentPage: 'other' };
+}
 
 export const useAssistantStore = create<AssistantState>()(
     persist(
@@ -48,6 +68,14 @@ export const useAssistantStore = create<AssistantState>()(
             busy: false,
             open: false,
             pendingPage: null,
+            pendingRoute: null,
+            pageWidgets: {},
+            dismissWidget: (slot) =>
+                set((state) => {
+                    const next = { ...state.pageWidgets };
+                    delete next[slot];
+                    return { pageWidgets: next };
+                }),
             setOpen: (open) => set({ open }),
             reset: () =>
                 set({
@@ -56,6 +84,8 @@ export const useAssistantStore = create<AssistantState>()(
                     agentState: {},
                     busy: false,
                     pendingPage: null,
+                    pendingRoute: null,
+                    pageWidgets: {},
                 }),
             note: (text) =>
                 set((state) => ({
@@ -97,7 +127,40 @@ export const useAssistantStore = create<AssistantState>()(
                     });
                 const onEvent = (event: AgentEvent) => {
                     if (get().threadId !== threadId) return;
-                    if (event.type === 'CUSTOM' && event.name === 'open_ai_page') {
+                    if (event.type === 'CUSTOM' && event.name === 'quick_order') {
+                        // Đặt nhanh: BE đã chọn sản phẩm và số lượng đúng MOQ/bước/tồn; giỏ kiểm lại một lần nữa.
+                        const value = event.value as {
+                            items?: { product?: A2uiProduct; quantity?: number }[];
+                        };
+                        let added = 0;
+                        for (const item of value?.items ?? []) {
+                            if (
+                                item?.product?.productId &&
+                                !addProductToCart(item.product, Number(item.quantity))
+                            )
+                                added++;
+                        }
+                        if (added) set({ pendingRoute: 'cart' });
+                    } else if (event.type === 'CUSTOM' && event.name === 'page_widget') {
+                        const value = event.value as { slot?: unknown; messages?: unknown };
+                        if (
+                            typeof value?.slot === 'string' &&
+                            /^[a-z]{1,20}$/.test(value.slot) &&
+                            Array.isArray(value.messages)
+                        ) {
+                            const surfaceId = applyA2ui(value.messages);
+                            if (surfaceId) {
+                                const slot = value.slot;
+                                const a2ui = value.messages;
+                                set((state) => ({
+                                    pageWidgets: {
+                                        ...state.pageWidgets,
+                                        [slot]: { surfaceId, a2ui, at: Date.now() },
+                                    },
+                                }));
+                            }
+                        }
+                    } else if (event.type === 'CUSTOM' && event.name === 'open_ai_page') {
                         const value = event.value as {
                             prompt?: unknown;
                             subject?: unknown;
@@ -147,7 +210,7 @@ export const useAssistantStore = create<AssistantState>()(
                             threadId,
                             runId: newId(),
                             messages: history,
-                            state: { ...get().agentState, locale },
+                            state: { ...get().agentState, locale, ...currentPage() },
                         },
                         onEvent,
                     );
@@ -186,6 +249,7 @@ export const useAssistantStore = create<AssistantState>()(
                 threadId: state.threadId,
                 entries: state.entries.slice(-30),
                 agentState: state.agentState,
+                pageWidgets: state.pageWidgets,
             }),
             // Dựng lại các surface hợp lệ gần nhất từ message đã lưu.
             onRehydrateStorage: () => (state) => {
@@ -200,6 +264,13 @@ export const useAssistantStore = create<AssistantState>()(
                     }
                     if (entry.a2ui) applyA2ui(entry.a2ui);
                 });
+                // Khối gắn trên trang thường: giữ tối đa 2 giờ, dựng lại surface sau khi tải lại trang.
+                const widgets: Record<string, PageWidget> = {};
+                for (const [slot, widget] of Object.entries(state?.pageWidgets ?? {})) {
+                    if (Date.now() - widget.at < 2 * 60 * 60 * 1000 && applyA2ui(widget.a2ui))
+                        widgets[slot] = widget;
+                }
+                if (state) state.pageWidgets = widgets;
             },
         },
     ),

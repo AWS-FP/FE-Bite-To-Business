@@ -60,10 +60,6 @@ export default function BTBModelOverview() {
                             />
                         </div>
 
-                        <div className="mt-2 text-xs text-store-muted">
-                            {t('landing.carousel.illustration')}
-                        </div>
-
                         <div className="mt-7 rounded-2xl border border-store-line bg-white p-6">
                             <div className="flex items-center gap-3">
                                 <div className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-green">
