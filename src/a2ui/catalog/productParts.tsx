@@ -5,6 +5,7 @@
 import type { ComponentContext } from '@a2ui/web_core/v0_9';
 import { CheckCircle2, PackageX, Plus, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import CustomerFavoriteButton from '@/components/customer/CustomerFavoriteButton';
 import { formatCurrencyVnd } from '@/constants/customer/homeData';
 import {
     addToCart,
@@ -169,7 +170,8 @@ export function ProductTile({
     showAdd: boolean;
 }) {
     return (
-        <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-store-line bg-white shadow-sm transition-shadow hover:shadow-md">
+        <article className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-store-line bg-white shadow-sm transition-shadow hover:shadow-md">
+            {product.productId && <CustomerFavoriteButton productId={product.productId} />}
             <button
                 type="button"
                 onClick={() => viewProduct(context, product)}
@@ -234,7 +236,8 @@ export function ProductPresentation({
     showAdd: boolean;
 }) {
     return (
-        <article className="@container min-w-0 overflow-hidden rounded-xl border border-store-line bg-white text-black">
+        <article className="@container relative min-w-0 overflow-hidden rounded-xl border border-store-line bg-white text-black">
+            {featured && product.productId && <CustomerFavoriteButton productId={product.productId} />}
             <div className={featured ? 'grid @xl:grid-cols-2' : 'flex items-start gap-3 p-3'}>
                 <button
                     type="button"
