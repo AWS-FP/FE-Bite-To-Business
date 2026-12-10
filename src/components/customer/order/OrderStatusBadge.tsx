@@ -1,4 +1,5 @@
-import { orderDisplayStatus, type OrderStatusTone } from '@/utils/orderStatus';
+import { orderDisplayStatus } from '@/utils/orderStatus';
+import type { OrderStatusTone } from '@/types/customer/order';
 
 const tones: Record<OrderStatusTone, string> = {
     pending: 'border-[#f0c75e] bg-[#fff6dc] text-[#8a5a00]',

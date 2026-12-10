@@ -1,6 +1,7 @@
+import type { StatusTone } from '@/types/ui';
 import type { ReactNode } from 'react';
 
-export type StatusTone = 'success' | 'warning' | 'info' | 'danger' | 'neutral';
+
 const tones: Record<StatusTone, string> = {
     success: 'border-[#c8dfcd] bg-[#edf5ee] text-[#216643]',
     warning: 'border-[#eadbb4] bg-[#fbf4df] text-[#80591c]',

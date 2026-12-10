@@ -1,9 +1,10 @@
+import type { Collection } from '@/types/customer/home';
 import { useEffect, useMemo, useState } from 'react';
 import { getHomeProducts } from '@/services/customer/homeService';
 import { toCard } from '@/utils/customer/homeProductMapper';
 import type { HomeResponse } from '@/types/customer/home';
 
-export type Collection = 'deals' | 'best-selling' | 'deep-discount' | 'top-rated' | 'combos';
+
 export const COLLECTIONS: Collection[] = ['deals', 'best-selling', 'deep-discount', 'top-rated', 'combos'];
 
 /** Sản phẩm của một nhóm trên trang chủ (khuyến mãi, bán chạy, giảm sâu, đánh giá cao, combo). */

@@ -36,19 +36,19 @@ import OrderHistoryPage from '@/pages/customer/order/OrderHistoryPage';
 import OrderStatusPage from '@/pages/customer/order/OrderStatusPage';
 
 // Delivery Pages
-import DeliveryLayout from '@/layouts/shipper/DeliveryLayout';
-import CurrentTripPage from '@/pages/shipper/CurrentTripPage';
-import DeliveryHistoryPage from '@/pages/shipper/DeliveryHistoryPage';
-import DeliveryPackagePage from '@/pages/shipper/DeliveryPackagePage';
+import DeliveryLayout from '@/layouts/delivery/DeliveryLayout';
+import CurrentTripPage from '@/pages/delivery/CurrentTripPage';
+import DeliveryHistoryPage from '@/pages/delivery/DeliveryHistoryPage';
+import DeliveryPackagePage from '@/pages/delivery/DeliveryPackagePage';
 
 // Logistics Pages
-import LogisticsLayout from '@/layouts/logistic/LogisticsLayout';
-import InventoryPage from '@/pages/logistic/InventoryPage';
-import ReceivePage from '@/pages/logistic/ReceivePage';
-import CreateProductPage from '@/pages/logistic/CreateProductPage';
+import LogisticsLayout from '@/layouts/logistics/LogisticsLayout';
+import InventoryPage from '@/pages/logistics/InventoryPage';
+import ReceivePage from '@/pages/logistics/ReceivePage';
+import CreateProductPage from '@/pages/logistics/CreateProductPage';
 import PackageReturnsPage from '@/pages/admin/PackageReturnsPage';
 import PaymentReviewsPage from '@/pages/admin/PaymentReviewsPage';
-import ProductRequestsPage from '@/pages/logistic/ProductRequestsPage';
+import ProductRequestsPage from '@/pages/logistics/ProductRequestsPage';
 
 // Admin Pages
 import RegistrationsPage from '@/pages/admin/RegistrationsPage';
@@ -59,19 +59,19 @@ import RevenueReportPage from '@/pages/admin/RevenueReportPage';
 
 // Layouts & Shared Components
 import AdminLayout from '@/layouts/admin/AdminLayout';
-import EcommerceLayout from '@/layouts/e-commerce/EcommerceLayout';
+import EcommerceLayout from '@/layouts/ecommerce/EcommerceLayout';
 import PendingPage from '@/components/common/PendingPage';
 
 // Router
 import ProtectedRoute from './ProtectedRoute';
 import StorefrontRoleGuard from './StorefrontRoleGuard';
 import { ROUTES } from './routes';
-import EcommerceDashboardPage from '@/pages/e-commerce/EcommerceDashboardPage';
-import EcommerceProductsPage from '@/pages/e-commerce/EcommerceProductsPage';
-import EcommerceCombosPage from '@/pages/e-commerce/EcommerceCombosPage';
-import EcommercePromotionsPage from '@/pages/e-commerce/EcommercePromotionsPage';
-import EcommerceCouponsPage from '@/pages/e-commerce/EcommerceCouponsPage';
-import EcommerceReviewsPage from '@/pages/e-commerce/EcommerceReviewsPage';
+import EcommerceDashboardPage from '@/pages/ecommerce/EcommerceDashboardPage';
+import EcommerceProductsPage from '@/pages/ecommerce/EcommerceProductsPage';
+import EcommerceCombosPage from '@/pages/ecommerce/EcommerceCombosPage';
+import EcommercePromotionsPage from '@/pages/ecommerce/EcommercePromotionsPage';
+import EcommerceCouponsPage from '@/pages/ecommerce/EcommerceCouponsPage';
+import EcommerceReviewsPage from '@/pages/ecommerce/EcommerceReviewsPage';
 
 export const router = createBrowserRouter([
     {

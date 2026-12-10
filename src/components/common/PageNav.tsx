@@ -1,12 +1,8 @@
+import type { PageNavCrumb } from '@/types/ui';
 import { Fragment, type ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export interface PageNavCrumb {
-    label: ReactNode;
-    /** Route to go to. The last crumb has no `to`: it is the current page. */
-    to?: string;
-}
 
 interface PageNavBack {
     label: ReactNode;

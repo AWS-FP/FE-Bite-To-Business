@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrencyVnd } from '@/constants/customer/homeData';
 import { ROUTES } from '@/router/routes';
-import { cartRules, useCartStore, type CartItem } from '@/store/customer/cartStore';
+import { cartRules, useCartStore } from '@/store/customer/cartStore';
+import type { CartItem } from '@/types/customer/cart';
 import CartQuantityControl from './CartQuantityControl';
 
 const productPath = (id: string) =>

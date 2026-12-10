@@ -9,7 +9,8 @@ import {
     resetPassword,
     verifyPasswordResetOtp,
 } from '@/services/admin/authService';
-import { getAuthError, type AuthError } from '@/utils/admin/authError';
+import { getAuthError } from '@/utils/admin/authError';
+import type { AuthError } from '@/types/admin/auth';
 import { gmailSchema, setPasswordSchema, verifyOtpSchema } from '@/validations/admin/authSchema';
 import AuthField from './AuthField';
 import './ActivationForm.css';

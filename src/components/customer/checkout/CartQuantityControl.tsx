@@ -1,7 +1,8 @@
 import { Minus, Plus } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cartRules, useCartStore, type CartItem } from '@/store/customer/cartStore';
+import { cartRules, useCartStore } from '@/store/customer/cartStore';
+import type { CartItem } from '@/types/customer/cart';
 
 interface Props {
     item: CartItem;

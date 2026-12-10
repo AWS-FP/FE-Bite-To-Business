@@ -3,11 +3,8 @@ import { PackageOpen } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StorefrontLayout from '@/layouts/StorefrontLayout';
-import {
-    COLLECTIONS,
-    useHomeCollection,
-    type Collection,
-} from '@/hooks/customer/useHomeCollection';
+import { COLLECTIONS, useHomeCollection } from '@/hooks/customer/useHomeCollection';
+import type { Collection } from '@/types/customer/home';
 import ProductShowcaseCard from '@/components/customer/home/ProductShowcaseCard';
 import SectionPaginationBar from '@/components/customer/home/SectionPaginationBar';
 import ComboCollection from '@/components/customer/home/ComboCollection';

@@ -1,8 +1,8 @@
+import type { BrandSortValue } from '@/types/customer/brand';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownAZ, ArrowDownZA, Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
 
-export type BrandSortValue = 'name_asc' | 'name_desc';
 
 type BrandSortDropdownProps = {
     value: BrandSortValue;

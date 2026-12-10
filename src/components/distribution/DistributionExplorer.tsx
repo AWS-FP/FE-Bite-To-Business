@@ -8,7 +8,7 @@ import { ROUTES } from '@/router/routes';
 import { isAxiosError } from 'axios';
 import { publicHttp } from '@/services/axiosClient';
 import { addressToCoordinates, coordinatesToAddress } from '@/services/geocodingService';
-import { loadVietMap } from '@/services/shipper/vietmapService';
+import { loadVietMap } from '@/services/delivery/vietmapService';
 import { useAuthStore } from '@/store/admin/authStore';
 import { useCartStore } from '@/store/customer/cartStore';
 import { useQuoteDraftStore } from '@/store/customer/quoteDraftStore';

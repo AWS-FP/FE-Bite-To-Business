@@ -107,3 +107,5 @@ export interface HomePromotionProductsPage {
     size: number;
     hasNext: boolean;
 }
+
+export type Collection = 'deals' | 'best-selling' | 'deep-discount' | 'top-rated' | 'combos';
