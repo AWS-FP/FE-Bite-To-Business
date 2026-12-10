@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import { useState } from 'react';
-import { requestPackageReturn } from '@/services/customer/refundService';
+import { requestPackageReturn } from '@/services/customer/packageReturnService';
 
 const EMPTY_FORM = { reason: '', bank: '', accountNumber: '', accountName: '' };
 

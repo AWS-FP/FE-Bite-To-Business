@@ -14,7 +14,8 @@ import {
 } from '@/constants/admin/registration';
 import { register as sendRegistration } from '@/services/admin/authService';
 import type { RegisterRequest } from '@/types/admin/auth';
-import { getAuthError, type AuthError } from '@/utils/admin/authError';
+import { getAuthError } from '@/utils/admin/authError';
+import type { AuthError } from '@/types/admin/auth';
 import type { DeliveryCity } from '@/types/location';
 import { createRegistrationSchema } from '@/validations/admin/registrationSchema';
 import { clearActivationSession } from '@/utils/admin/activationSession';

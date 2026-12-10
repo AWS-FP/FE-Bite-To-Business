@@ -1,25 +1,7 @@
+import type { CartItem, StockLimit } from '@/types/customer/cart';
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
-export interface CartItem {
-    id: string
-    name: string
-    spec: string
-    nameVi?: string
-    nameEn?: string
-    specVi?: string | null
-    specEn?: string | null
-    unitPrice: number
-    quantity: number
-    selected?: boolean
-    imageUrl?: string
-    /** MOQ: the smallest quantity that can be ordered. */
-    minOrderQuantity?: number
-    /** Quantities go MOQ, MOQ + step, MOQ + 2·step, ... */
-    quantityStep?: number
-    /** Stock available to sell when last checked; quantities never go above it. */
-    maxQuantity?: number | null
-}
 
 interface CartStoreState {
     items: CartItem[]
@@ -47,7 +29,6 @@ interface CartStoreState {
 const guestKey = 'bitetobusiness.guest-cart'
 const round = (value: number) => Number(value.toFixed(3))
 
-export interface StockLimit { stock: number; inCart: number }
 
 /** Validate the whole addition, including units of this SKU already in the cart. */
 export function checkCartStock(item: Pick<CartItem, 'id' | 'minOrderQuantity' | 'quantityStep' | 'maxQuantity'>, quantity: number): StockLimit | null {

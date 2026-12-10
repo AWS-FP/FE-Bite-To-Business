@@ -1,7 +1,8 @@
+import type { LandingAudience } from '@/types/landing';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/admin/authStore';
 
-export type LandingAudience = 'business' | 'personal';
+
 const EVENT = 'btb:landing-audience-changed';
 const keyFor = (userId?: string) => `btb.landing.audience.${userId ?? 'guest'}`;
 

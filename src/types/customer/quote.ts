@@ -144,3 +144,30 @@ export interface SavedCoupon {
     valid: boolean;
     reason: string | null;
 }
+
+export interface PackageDraft {
+    name: string;
+    recipientName: string;
+    recipientPhone: string;
+    deliveryDate: string;
+    address: string;
+    addressRefId?: string;
+    /** Exact point chosen on the distribution page; used instead of geocoding the address text. */
+    latitude?: number;
+    longitude?: number;
+    /** Filled from the delivery details the customer gave at registration. */
+    fromProfile?: boolean;
+    note: string;
+    city: 'HCM';
+}
+
+export interface QuoteFormDraft {
+    productCode: string;
+    shippingCode: string;
+    quantities: Record<string, string>;
+    parcel: PackageDraft;
+    /** The customer cleared the default package filled from their profile; do not fill it again. */
+    profileDefaultDismissed?: boolean;
+    /** Profile defaults are applied only once per checkout draft. */
+    profilePrefillApplied?: boolean;
+}

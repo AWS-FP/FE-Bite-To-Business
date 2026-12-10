@@ -1,3 +1,4 @@
+import type { SearchHistoryEntry } from '@/types/searchHistory';
 import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@/store/admin/authStore';
 import {
@@ -20,10 +21,7 @@ function enqueueHistoryMutation(key: string, operation: () => Promise<SearchHist
 }
 
 const guestHistoryKey = 'bitetobusiness.search-history';
-export interface SearchHistoryEntry {
-    id: string;
-    keyword: string;
-}
+
 interface AccountHistory {
     userId: string;
     sessionVersion: number;

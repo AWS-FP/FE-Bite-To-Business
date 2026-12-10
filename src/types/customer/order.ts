@@ -62,3 +62,5 @@ export interface CustomerOrdersPage {
 /** All endpoints require a logged-in CUSTOMER; http handles Bearer/refresh. */
 /** ACTIVE = awaiting payment or delivery; FINISHED = completed or cancelled. */
 export type CustomerOrderGroup = 'ALL' | 'ACTIVE' | 'FINISHED';
+
+export type OrderStatusTone = 'pending' | 'paid' | 'processing' | 'done' | 'cancelled';

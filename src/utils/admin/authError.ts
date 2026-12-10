@@ -1,3 +1,4 @@
+import type { AuthError } from '@/types/admin/auth';
 import axios from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 
@@ -22,11 +23,6 @@ const errorKeys: Record<string, string> = {
     PASSWORD_POLICY_REJECTED: 'errors.passwordPolicy',
 };
 
-export interface AuthError {
-    messageKey: string;
-    code: string;
-    status?: number;
-}
 
 export function getAuthError(error: unknown): AuthError {
     if (!axios.isAxiosError<ApiErrorResponse>(error)) {

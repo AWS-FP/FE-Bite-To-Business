@@ -14,8 +14,6 @@ import type { CustomerOrderDetail } from '@/types/customer/order';
 import { createBankPayment, getBankPayment } from '@/services/customer/paymentService';
 import type { BankPayment } from '@/types/customer/payment';
 import PageNav from '@/components/common/PageNav';
-import OrderCancellationSection from '@/components/customer/order/OrderCancellationSection';
-import { useOrderCancellation } from '@/hooks/customer/useOrderCancellation';
 import OrderPackageList from '@/components/customer/order/OrderPackageList';
 import { usePackageReturn } from '@/hooks/customer/usePackageReturn';
 import { useReorderOrder } from '@/hooks/customer/useReorderOrder';
@@ -50,7 +48,6 @@ export default function OrderStatusPage() {
     const packageReturn = usePackageReturn(orderId, () => {
         if (orderId) void getCustomerOrder(orderId).then(setDetail).catch(() => undefined);
     });
-    const cancellation = useOrderCancellation(detail?.order.orderId === orderId ? detail : null);
     const reordering = useReorderOrder();
 
     useEffect(() => {
@@ -312,7 +309,6 @@ export default function OrderStatusPage() {
                                         <p className="mb-0">Hệ thống đã xác nhận giao dịch. Đơn hàng sẽ được chuyển cho bộ phận giao hàng.</p>
                                     </section>
                                 )}
-                                <OrderCancellationSection cancellation={cancellation} />
                             </aside>
                         </div>
                     </>

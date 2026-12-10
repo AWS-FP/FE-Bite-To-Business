@@ -7,7 +7,8 @@ import { ROUTES } from '@/router/routes';
 import { activate } from '@/services/admin/authService';
 import { setPasswordSchema } from '@/validations/admin/authSchema';
 import { clearActivationSession, readActivationSession } from '@/utils/admin/activationSession';
-import { getAuthError, type AuthError } from '@/utils/admin/authError';
+import { getAuthError } from '@/utils/admin/authError';
+import type { AuthError } from '@/types/admin/auth';
 import AuthField from './AuthField';
 import './ActivationForm.css';
 

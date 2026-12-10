@@ -3,7 +3,7 @@ import AiPageSlot from '@/components/assistant/AiPageSlot';
 import Skeleton from '@/components/common/Skeleton';
 import axios from 'axios';
 import { ArrowLeft, ArrowRight, Package, Pencil, Tag, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getCustomerProfile } from '@/services/customer/profileService';
@@ -15,7 +15,7 @@ import CartItems from '@/components/customer/checkout/CartItems';
 import DistributionExplorer from '@/components/distribution/DistributionExplorer';
 import PackageForm from '@/components/customer/checkout/PackageForm';
 import { sameDeliveryAddress } from '@/utils/customer/sameDeliveryAddress';
-import type { PackageDraft } from '@/components/customer/checkout/PackageForm';
+import type { PackageDraft } from '@/types/customer/quote';
 import { formatCurrencyVnd } from '@/constants/customer/homeData';
 import { ROUTES } from '@/router/routes';
 import { addressToCoordinates, placeToCoordinates } from '@/services/geocodingService';
@@ -39,65 +39,8 @@ import { useAuthStore } from '@/store/admin/authStore';
 import { useCartStore } from '@/store/customer/cartStore';
 import { emptyParcel, emptyQuoteForm, useQuoteDraftStore } from '@/store/customer/quoteDraftStore';
 
-const primary =
-    'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-0 bg-store-green px-5 py-3 font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondary =
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-store-ink/25 bg-white px-4 py-2 font-bold text-store-ink hover:bg-store-cream';
-
-const checkoutErrors: Record<string, string> = {
-    QUOTE_PRODUCT_VAT_MISSING: 'errors.vatMissing',
-    QUOTE_STOCK_UNAVAILABLE: 'errors.stockUnavailable',
-    QUOTE_REVISION_CONFLICT: 'errors.revisionConflict',
-    QUOTE_INCOMPLETE: 'errors.quoteIncomplete',
-    QUOTE_DUPLICATE_DELIVERY_ADDRESS: 'validation.duplicatePackages',
-};
-
-function errorCode(error: unknown) {
-    if (!axios.isAxiosError(error)) return undefined;
-    return (error.response?.data as { code?: string } | undefined)?.code;
-}
-
-interface StockShortage {
-    productId: string;
-    available: number;
-    requested: number;
-}
-
-// QUOTE_STOCK_UNAVAILABLE carries one errors[] row per short product:
-// field = productId, code = INSUFFICIENT_STOCK, message = "available=3;requested=8".
-function stockShortages(error: unknown): StockShortage[] {
-    if (!axios.isAxiosError(error)) return [];
-    const rows = (error.response?.data as { errors?: { field?: string; code?: string; message?: string }[] } | undefined)?.errors;
-    if (!Array.isArray(rows)) return [];
-    return rows
-        .filter((row) => row.code === 'INSUFFICIENT_STOCK' && row.field)
-        .map((row) => {
-            const values = Object.fromEntries(
-                (row.message ?? '').split(';').map((part) => part.split('=') as [string, string]),
-            );
-            return {
-                productId: row.field as string,
-                available: Number(values.available) || 0,
-                requested: Number(values.requested) || 0,
-            };
-        });
-}
-
-function errorMessage(error: unknown, fallback: string) {
-    if (axios.isAxiosError(error)) {
-        const data = error.response?.data as { message?: string; code?: string } | undefined;
-        const message = data?.message || fallback;
-        const code = data?.code || error.response?.status;
-        if (code) {
-            return `${message} (${code})`;
-        }
-        return message;
-    }
-    if (error instanceof Error) {
-        return error.message;
-    }
-    return fallback;
-}
+import type { StockShortage } from '@/utils/customer/cartPage';
+import { checkoutErrors, errorCode, errorMessage, primary, secondary, stockShortages } from '@/utils/customer/cartPage';
 
 export default function CartPage() {
     const { t, i18n } = useTranslation('quote');
@@ -121,6 +64,16 @@ export default function CartPage() {
     const [step, setStep] = useState(0);
     const [quote, setQuote] = useState<Quote | null>(null);
     const [packages, setPackages] = useState<QuotePackage[]>([]);
+    // Gói vừa tạo/sửa: cuộn tới để khách thấy ngay, không phải tự kéo tìm.
+    const [focusPackageId, setFocusPackageId] = useState<string | null>(null);
+    const scrollToPackage = useCallback(
+        (node: HTMLElement | null) => {
+            if (!node || !focusPackageId) return;
+            node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setFocusPackageId(null);
+        },
+        [focusPackageId],
+    );
     const [searchParams, setSearchParams] = useSearchParams();
     const reorderQuoteId = searchParams.get('reorderQuote');
     const owner = `${session?.user.id ?? 'guest'}${reorderQuoteId ? `:reorder:${reorderQuoteId}` : ''}`;
@@ -562,7 +515,10 @@ export default function CartPage() {
             };
             if (editingPackageId) await updateQuotePackage(quote.id, editingPackageId, payload);
             else await addQuotePackage(quote.id, payload);
-            setPackages(await getQuotePackages(quote.id));
+            const before = new Set(packages.map((item) => item.id));
+            const saved = await getQuotePackages(quote.id);
+            setPackages(saved);
+            setFocusPackageId(editingPackageId ?? saved.find((item) => !before.has(item.id))?.id ?? null);
             setQuote(await getQuote(quote.id));
             setQuantities({});
             setParcel(emptyParcel);
@@ -866,6 +822,8 @@ export default function CartPage() {
                                 {packages.map((item, index) => (
                                     <section
                                         key={item.id}
+                                        id={`quote-package-${item.id}`}
+                                        ref={item.id === focusPackageId ? scrollToPackage : undefined}
                                         className="rounded-2xl border border-store-ink/20 bg-white p-6"
                                     >
                                         <div className="flex items-start justify-between gap-4">
