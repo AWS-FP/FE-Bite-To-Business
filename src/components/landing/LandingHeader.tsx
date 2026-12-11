@@ -18,20 +18,20 @@ export default function LandingHeader() {
 
     return (
         <header className="fixed inset-x-0 top-0 z-40 h-[104px] border-b border-solid border-store-cream/15 bg-store-green font-body text-store-cream">
-            <div className="mx-auto grid h-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[62px_1fr] items-center gap-x-3 px-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:grid-rows-1 md:gap-x-6 md:px-6">
+            <div className="mx-auto grid h-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[62px_1fr] items-center gap-x-3 px-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-rows-1 lg:gap-x-6 lg:px-6">
                 <Link
                     to={ROUTES.HOME}
                     className="flex w-fit min-w-0 items-center gap-2 rounded-md text-store-cream no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-store-yellow"
                     aria-label={t('home')}
                 >
-                    <img src="/images/storefront/brand-logo.png" width={100} height={67} alt="" className="h-auto w-12 shrink-0 object-contain sm:w-16 md:w-20" />
-                    <span className="brand-name hidden flex-col text-base leading-[1.1] sm:flex md:text-lg">
+                    <img src="/images/storefront/brand-logo.png" width={100} height={67} alt="" className="block h-auto w-12 shrink-0 object-contain sm:w-20 lg:w-[100px]" />
+                    <span className="brand-name hidden flex-col text-lg leading-[1.1] tracking-[-0.5px] sm:flex lg:text-[22px]">
                         <span>Bite to</span>
                         <span>Business</span>
                     </span>
                 </Link>
 
-                <nav className="col-span-2 row-start-2 min-w-0 overflow-x-auto md:col-span-1 md:col-start-2 md:row-start-1" aria-label={t('header.introductionNavigation')}>
+                <nav className="col-span-2 row-start-2 min-w-0 overflow-x-auto lg:col-span-1 lg:col-start-2 lg:row-start-1" aria-label={t('header.introductionNavigation')}>
                     <ul className="m-0 flex min-w-full w-max list-none items-center justify-center gap-1.5 whitespace-nowrap px-1 py-1 text-xs font-bold md:text-sm">
                         {pages.map(([path, label]) => (
                             <li key={path}>
@@ -42,7 +42,7 @@ export default function LandingHeader() {
                         ))}
                     </ul>
                 </nav>
-                <div className="col-start-2 row-start-1 flex items-center gap-2 md:col-start-3">
+                <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-3">
                     <LanguageSwitcher compact />
                     {session?.user ? <StoreAccountActions key={session.user.id} showCart={false} /> : !restoring && (
                     <div className="flex items-center gap-1.5">

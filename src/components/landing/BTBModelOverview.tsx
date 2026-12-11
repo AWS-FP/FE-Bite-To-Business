@@ -16,6 +16,20 @@ export default function BTBModelOverview() {
         [copy('Thanh toán theo thông tin đơn', 'Pay using the order details'), copy('Mở chi tiết đơn để chuyển khoản theo mã QR và xem trạng thái xác nhận thanh toán.', 'Open the order details to pay via the bank transfer QR code and check payment confirmation.')],
         [copy('Theo dõi từng gói đến khi nhận', 'Track each package until delivery'), copy('Vào Đơn hàng để xem tiến độ chuẩn bị và giao nhận ở từng địa chỉ.', 'Open Orders to see preparation and delivery progress for each address.')],
     ];
+    const questions = [
+        {
+            question: copy('Có thể xem phí giao trước khi đặt không?', 'Can I see the delivery fee before ordering?'),
+            answer: copy('Bạn có thể ước tính ở trang Mạng lưới phân phối sau khi đăng nhập. Khi tạo đơn, kiểm tra phí giao trong báo giá sau khi đã chọn địa chỉ và phân bổ mặt hàng vào từng gói.', 'Sign in to get an estimate on the Distribution Network page. When ordering, check the delivery fee in your quote after choosing addresses and assigning items to each package.'),
+        },
+        {
+            question: copy('Hàng được giữ trong bao lâu sau khi đặt?', 'How long is stock reserved after I place an order?'),
+            answer: copy('Hệ thống giữ hàng trong 6 giờ để bạn thanh toán. Sau khi tạo đơn, mở chi tiết đơn để xem mã QR chuyển khoản và trạng thái thanh toán.', 'Stock is held for six hours while you pay. Once the order is placed, open its details to find the bank transfer QR code and payment status.'),
+        },
+        {
+            question: copy('Mua lại cho tuần sau thì bắt đầu ở đâu?', 'Where do I start if I want to reorder for next week?'),
+            answer: copy('Trong lịch sử đơn hàng, chọn mua lại từ đơn đã hoàn tất. Kiểm tra lại mặt hàng, số lượng và giá hiện tại trước khi xác nhận đơn mới.', 'Open your order history and reorder from a completed order. Review the items, quantities and current prices before confirming the new order.'),
+        },
+    ];
 
     return (
         <>
@@ -46,6 +60,16 @@ export default function BTBModelOverview() {
                             <IntroLink to={ROUTES.DISTRIBUTION_NETWORK} secondary>{copy('Ước tính phí giao', 'Estimate delivery costs')}</IntroLink>
                         </div>
                     </div>
+                </div>
+            </IntroSection>
+            <IntroSection label={copy('Câu hỏi thường gặp', 'Frequently asked questions')} title={copy('Phí giao, thời hạn thanh toán và mua lại', 'Delivery fees, payment deadlines and reordering')}>
+                <div className="intro-faq">
+                    {questions.map(({ question, answer }) => (
+                        <details key={question}>
+                            <summary>{question}</summary>
+                            <p>{answer}</p>
+                        </details>
+                    ))}
                 </div>
             </IntroSection>
         </>
