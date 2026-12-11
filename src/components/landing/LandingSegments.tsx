@@ -1,188 +1,40 @@
-import { useTranslation } from 'react-i18next';
-import BtbImagePlaceholder from './BtbImagePlaceholder';
-/* Generated from the supplied HTML layout. Edit this section independently. */
 import { useState } from 'react';
-import { landingSegments } from '@/constants/landing/landingSegments';
+import { ROUTES } from '@/router/routes';
+import EditorialPhoto, { type EditorialPhotoKey } from './EditorialPhoto';
+import { IntroLink, IntroSection } from './IntroSections';
+import useIntroCopy from './useIntroCopy';
 
 export default function LandingSegments() {
-    const { t } = useTranslation('storefront');
-    const [activeSegment, setActiveSegment] = useState(0);
-    const segment = landingSegments[activeSegment];
-    const photoBySegment = ['market', 'vegetables', 'kitchen', 'warehouse', 'produce'] as const;
+    const copy = useIntroCopy();
+    const [active, setActive] = useState(0);
+    const segments: { name: string; photo: EditorialPhotoKey; text: string; to: string }[] = [
+        { name: copy('Doanh nghiệp / HTX', 'Businesses / cooperatives'), photo: 'landing-business', text: copy('Mua định kỳ cho nhiều chi nhánh? Gom hàng vào một đơn rồi chia gói theo từng nơi nhận.', 'Buying for several locations? Use one order and split it by delivery address.'), to: ROUTES.BTB_MODEL },
+        { name: copy('Cửa hàng', 'Shops'), photo: 'vegetables', text: copy('Khi bổ sung hàng lên kệ, tìm theo thương hiệu hoặc mã hàng để chọn đúng quy cách bán.', 'When restocking shelves, search by brand or SKU to find the right pack size.'), to: ROUTES.BRANDS },
+        { name: copy('Nhà hàng / Bếp ăn', 'Restaurants / kitchens'), photo: 'kitchen', text: copy('Chuẩn bị nguyên liệu theo số suất. Xem thành phần và khẩu phần trước khi chọn combo.', 'Plan ingredients by servings. Check the contents and serving count before choosing a bundle.'), to: `${ROUTES.HOME}#fb-combo-packages` },
+        { name: copy('Nhà phân phối', 'Distributors'), photo: 'landing-distribution', text: copy('Tra mã hàng, mức đặt tối thiểu và các bậc giá theo số lượng để lên kế hoạch nhập hàng.', 'Check SKUs, minimum quantities and volume tiers to plan your replenishment.'), to: ROUTES.CATALOG },
+        { name: copy('Cá nhân / Gia đình', 'Households'), photo: 'produce', text: copy('Tìm thực phẩm theo nhóm và xem quy cách để chọn lượng phù hợp cho bữa ăn.', 'Browse by food category and check pack sizes to buy what your household needs.'), to: `${ROUTES.HOME}#catalog-categories` },
+    ];
+    const current = segments[active];
+
     return (
-        <section
-            className="py-[72px] border-y-2 border-solid border-store-ink bg-store-cream"
-            id="segments"
-        >
-            <div className="mx-auto max-w-[1240px] px-6">
-                <div className="mx-auto mb-11 max-w-[720px] text-center">
-                    <span className="mb-2.5 inline-block rounded-full border-2 border-solid border-store-ink bg-store-yellow px-3.5 py-1 font-label text-[15px] font-normal text-store-ink shadow-[3px_3px_0_var(--color-store-ink)]">{t('landing.segments.eyebrow')}</span>
-                    <h2 className="mb-2.5 font-subheading text-[clamp(28px,3.2vw,40px)] font-normal leading-[1.22] text-store-ink">
-                        {t('landing.segments.title')}
-                    </h2>
-                </div>
-                <div className="mb-7 flex flex-wrap items-center justify-center gap-2.5">
-                    <button
-                        type="button"
-                        className="inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border-[2.5px] border-solid border-store-ink bg-store-yellow text-base font-extrabold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] hover:bg-store-coral hover:text-white"
-                        id="btnSegPrev"
-                        aria-label={t('landing.segments.previous')}
-                        onClick={() =>
-                            setActiveSegment(
-                                (v) => (v + landingSegments.length - 1) % landingSegments.length,
-                            )
-                        }
-                    >
-                        <img
-                            src="/icons/arrow-left.svg"
-                            className="btb-ui-icon"
-                            alt=""
-                            aria-hidden="true"
-                        />
-                    </button>
-                    <button
-                        type="button"
-                        className={
-                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
-                            (activeSegment === 0 ? ' active' : '')
-                        }
-                        data-seg-idx="0"
-                        onClick={() => setActiveSegment(0)}
-                    >
-                        {t('landing.segments.businessTab')}
-                    </button>
-                    <button
-                        type="button"
-                        className={
-                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
-                            (activeSegment === 1 ? ' active' : '')
-                        }
-                        data-seg-idx="1"
-                        onClick={() => setActiveSegment(1)}
-                    >
-                        {t('landing.segments.shopTab')}
-                    </button>
-                    <button
-                        type="button"
-                        className={
-                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
-                            (activeSegment === 2 ? ' active' : '')
-                        }
-                        data-seg-idx="2"
-                        onClick={() => setActiveSegment(2)}
-                    >
-                        {t('landing.segments.restaurantTab')}
-                    </button>
-                    <button
-                        type="button"
-                        className={
-                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
-                            (activeSegment === 3 ? ' active' : '')
-                        }
-                        data-seg-idx="3"
-                        onClick={() => setActiveSegment(3)}
-                    >
-                        {t('landing.segments.distributionTab')}
-                    </button>
-                    <button
-                        type="button"
-                        className={
-                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
-                            (activeSegment === 4 ? ' active' : '')
-                        }
-                        data-seg-idx="4"
-                        onClick={() => setActiveSegment(4)}
-                    >
-                        {t('landing.segments.householdTab')}
-                    </button>
-                    <button
-                        type="button"
-                        className="inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border-[2.5px] border-solid border-store-ink bg-store-yellow text-base font-extrabold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] hover:bg-store-coral hover:text-white"
-                        id="btnSegNext"
-                        aria-label={t('landing.segments.next')}
-                        onClick={() => setActiveSegment((v) => (v + 1) % landingSegments.length)}
-                    >
-                        <img
-                            src="/icons/arrow-right.svg"
-                            className="btb-ui-icon"
-                            alt=""
-                            aria-hidden="true"
-                        />
-                    </button>
-                </div>
-                <div className="grid grid-cols-2 items-center gap-8 rounded-[var(--radius-lg)] border-[2.5px] border-solid border-store-ink bg-store-cream p-9 shadow-[5px_5px_0_var(--color-store-ink)]">
-                    <div>
-                        <h3
-                            style={{
-                                fontFamily: 'var(--font-subheading)',
-                                fontSize: '28px',
-                                marginBottom: '10px',
-                            }}
-                            id="segTitle"
-                        >
-                            {t(segment.title)}
-                        </h3>
-                        <p style={{ fontSize: '14.5px', color: 'var(--text-body)' }} id="segDesc">
-                            {t(segment.desc)}
-                        </p>
-                        <ul className="my-[18px] mb-6 flex list-none flex-col gap-3 text-[15px] text-store-ink [&_li]:flex [&_li]:items-center [&_li]:gap-2.5">
-                            <li>
-                                <span className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid border-store-ink bg-[var(--green-soft-bg)] text-xs font-extrabold text-[var(--green-ok)]">
-                                    <img
-                                        className="btb-ui-icon"
-                                        src="/icons/check.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                    />
-                                </span>
-                                <span id="segBullet1">{t(segment.b1)}</span>
-                            </li>
-                            <li>
-                                <span className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid border-store-ink bg-[var(--green-soft-bg)] text-xs font-extrabold text-[var(--green-ok)]">
-                                    <img
-                                        className="btb-ui-icon"
-                                        src="/icons/check.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                    />
-                                </span>
-                                <span id="segBullet2">{t(segment.b2)}</span>
-                            </li>
-                            <li>
-                                <span className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid border-store-ink bg-[var(--green-soft-bg)] text-xs font-extrabold text-[var(--green-ok)]">
-                                    <img
-                                        className="btb-ui-icon"
-                                        src="/icons/check.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                    />
-                                </span>
-                                <span id="segBullet3">{t(segment.b3)}</span>
-                            </li>
-                        </ul>
-                        <div
-                            style={{
-                                fontSize: '12.5px',
-                                color: 'var(--text-muted)',
-                                fontWeight: '600',
-                            }}
-                        >
-                            {t(segment.audience)}
+        <IntroSection label={copy('Dành cho mọi gian bếp', 'For every kitchen')} title={copy('Chọn cách mua phù hợp với bạn', 'Find the right way to shop')}>
+            <div role="group" aria-label={copy('Nhóm khách hàng', 'Customer groups')} className="intro-tabs">
+                {segments.map((segment, index) => (
+                    <button key={segment.photo} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>{segment.name}</button>
+                ))}
+            </div>
+            <div className="intro-split intro-split--segments">
+                <div className="intro-split__image"><EditorialPhoto photo={current.photo} alt="" className="intro-photo" /></div>
+                <div className="intro-segment-panels" aria-live="polite">
+                    {segments.map((segment, index) => (
+                        <div key={segment.photo} className="intro-split__copy" inert={index !== active}>
+                            <h3>{segment.name}</h3>
+                            <p>{segment.text}</p>
+                            <IntroLink to={segment.to}>{copy('Khám phá thêm', 'Explore more')}</IntroLink>
                         </div>
-                    </div>
-                    <div
-                        style={{
-                            position: 'relative',
-                            borderRadius: 'var(--radius-md)',
-                            overflow: 'hidden',
-                            height: '300px',
-                            boxShadow: 'var(--shadow-soft)',
-                        }}
-                    >
-                        <BtbImagePlaceholder label={t('landing.segments.imageAlt', { title: t(segment.title) })} photo={photoBySegment[activeSegment]} />
-                    </div>
+                    ))}
                 </div>
             </div>
-        </section>
+        </IntroSection>
     );
 }
