@@ -7,6 +7,7 @@ import LandingCarousel from '@/components/landing/LandingCarousel';
 import LandingImpact from '@/components/landing/LandingImpact';
 import LandingSegments from '@/components/landing/LandingSegments';
 import useIntroCopy from '@/components/landing/useIntroCopy';
+import BTBAssistantSection from '@/components/landing/BTBAssistantSection';
 
 export default function LandingPage() {
     const copy = useIntroCopy();
@@ -63,6 +64,7 @@ export default function LandingPage() {
             </IntroSection>
             <LandingImpact />
             <LandingSegments />
+            <BTBAssistantSection context="about" />
             <IntroSection label={copy('Lên danh sách mua', 'Plan your shopping')} title={copy('Bắt đầu từ thương hiệu quen hoặc món bạn định nấu', 'Start with a favorite brand or a dish you want to cook')} dark>
                 <div className="intro-feature-grid intro-feature-grid--two">
                     {planningTools.map(({ name, text, to, action }) => (

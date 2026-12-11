@@ -80,7 +80,7 @@ export default function SearchModeDropdown({ value, onChange, onOpen }: SearchMo
     return (
         <div
             ref={wrapperRef}
-            className={`relative ml-2 w-[136px] shrink-0 border-0 border-r border-solid border-store-ink/20 pr-2 font-body ${isOpen ? 'z-[120]' : ''}`}
+            className={`relative ml-1 w-[106px] shrink-0 border-0 border-r border-solid border-store-ink/20 pr-1 font-body sm:ml-2 sm:w-[136px] sm:pr-2 ${isOpen ? 'z-[120]' : ''}`}
             onKeyDown={handleKeyDown}
             onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
