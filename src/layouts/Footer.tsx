@@ -6,6 +6,7 @@ import {
     getCatalogSearchPath,
 } from '../constants/catalogNavigation';
 import { ROUTES } from '../router/routes';
+import { env } from '../lib/env';
 
 export default function Footer() {
     const { t } = useTranslation('storefront');
@@ -49,7 +50,7 @@ export default function Footer() {
                             </span>
                         </div>
                         <div className="mt-5 flex flex-col items-start gap-3 text-xs">
-                            <a href="/documents/Bang_gia_si_T11_2026.pdf" download="Bang_gia_si_T11_2026.pdf" className="inline-flex items-center gap-2 text-store-cream no-underline hover:text-store-yellow">
+                            <a href={`${env.apiBaseUrl.replace(/\/$/, '')}/api/catalog/price-list.pdf`} className="inline-flex items-center gap-2 text-store-cream no-underline hover:text-store-yellow">
                                 <img src="/images/storefront/file.svg" alt="" className="block shrink-0" /> {t('header.priceList')}
                             </a>
                             <a href="/documents/TCVN11892-1_2017_916963.pdf" download="TCVN11892-1_2017_916963.pdf" className="inline-flex items-center gap-2 text-store-cream no-underline hover:text-store-yellow">
