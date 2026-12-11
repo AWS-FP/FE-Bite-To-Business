@@ -1,31 +1,89 @@
-import { ArrowRight } from 'lucide-react';
+/* Generated from the supplied HTML layout. Edit this section independently. */
 import { useTranslation } from 'react-i18next';
+import LandingCarousel from './LandingCarousel';
+import LandingPartners from './LandingPartners';
 import { useLandingAudience } from '@/hooks/useLandingAudience';
 
 export default function LandingHero() {
     const { t } = useTranslation('storefront');
     const { audience } = useLandingAudience();
-    const key = audience === 'business' ? 'business' : 'personal';
-
     return (
-        <section id="top-hero" className="mx-auto max-w-[1320px] px-4 pb-3 pt-10 sm:px-6 sm:pt-16">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-store-yellow">
-                {t('introPages.hero.eyebrow')}
-            </p>
-            <h1 className="mt-3 max-w-4xl font-heading text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.13]">
-                {t(`landing.hero.${key}Title`)}{' '}
-                <span className="text-store-yellow">{t(`landing.hero.${key}Highlight`)}</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-store-cream/85">
-                {t(`landing.hero.${key}Description`)}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a href="#categories" className="inline-flex items-center gap-2 rounded-xl bg-store-yellow px-5 py-3 text-sm font-bold text-store-ink hover:bg-surface-yellow">
-                    {t('introPages.hero.start')} <ArrowRight size={17} aria-hidden="true" />
-                </a>
-                <a href="#catalog-preview" className="py-3 text-sm font-bold text-store-cream underline underline-offset-4 hover:text-store-yellow">
-                    {t('introPages.hero.catalog')}
-                </a>
+        <section className="relative bg-store-green pt-12 pb-14 text-center sm:pt-16" id="top-hero">
+            <div className="mx-auto max-w-[1240px] px-6">
+                <div className="mb-[18px] inline-flex items-center gap-2 rounded-full border-2 border-solid border-store-ink bg-store-yellow px-4 py-1.5 text-[13px] font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)]">
+                    <span>{t('introPages.hero.eyebrow')}</span>
+                </div>
+                <h1
+                    className="mx-auto mb-3.5 max-w-[900px] font-heading text-[clamp(38px,5.2vw,66px)] font-normal leading-[1.18] text-store-cream [text-shadow:3px_3px_0_var(--color-store-ink)] [&_em]:font-heading [&_em]:font-bold [&_em]:not-italic [&_em]:text-store-yellow"
+                    id="heroMainTitle"
+                >
+                    {t(audience === 'business' ? 'landing.hero.businessTitle' : 'landing.hero.personalTitle')}{' '}
+                    <em>{t(audience === 'business' ? 'landing.hero.businessHighlight' : 'landing.hero.personalHighlight')}</em>
+                </h1>
+                <p
+                    className="mx-auto mb-[18px] max-w-[660px] font-subtext text-[16.5px] text-store-cream"
+                    id="heroSubText"
+                >
+                    {t(audience === 'business' ? 'landing.hero.businessDescription' : 'landing.hero.personalDescription')}
+                </p>
+                <div className="mb-9 flex flex-wrap justify-center gap-3.5">
+                    <a href="#categories" className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border-[2.5px] border-solid border-store-ink px-6 py-3 font-body text-[15px] font-bold no-underline shadow-[4px_4px_0_var(--color-store-ink)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-store-ink)] bg-store-coral text-white">
+                        {t('introPages.hero.start')}
+                        <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-store-ink text-xs text-store-yellow">
+                            <img
+                                src="/icons/arrow-right.svg"
+                                className="btb-ui-icon"
+                                alt=""
+                                aria-hidden="true"
+                            />
+                        </span>
+                    </a>
+                    <a href="#catalog-preview" className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border-[2.5px] border-solid border-store-ink px-6 py-3 font-body text-[15px] font-bold no-underline shadow-[4px_4px_0_var(--color-store-ink)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-store-ink)] bg-store-cream text-store-ink hover:bg-store-yellow">
+                        {t('introPages.hero.catalog')}
+                    </a>
+                </div>
+                <LandingCarousel />
+                <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-[18px] lg:grid-cols-4">
+                    <div className="rounded-[var(--radius-md)] border-[2.5px] border-solid border-store-ink bg-store-cream px-3 py-5 sm:px-[18px] sm:py-[22px] text-center shadow-[5px_5px_0_var(--color-store-ink)] transition-transform hover:-translate-y-[3px]">
+                        <div className="mb-1.5 font-heading text-[32px] font-bold leading-[1.1] text-store-coral">
+                            {t('introPages.hero.quantity')}
+                        </div>
+                        <div className="text-[13.5px] font-bold text-store-ink">
+                            {t('introPages.hero.quantityLabel')}
+                        </div>
+                    </div>
+                    <div className="rounded-[var(--radius-md)] border-[2.5px] border-solid border-store-ink bg-store-cream px-3 py-5 sm:px-[18px] sm:py-[22px] text-center shadow-[5px_5px_0_var(--color-store-ink)] transition-transform hover:-translate-y-[3px]">
+                        <div className="mb-1.5 font-heading text-[32px] font-bold leading-[1.1] text-store-coral">
+                            {t('introPages.hero.categories')}
+                        </div>
+                        <div className="text-[13.5px] font-bold text-store-ink">
+                            {t('introPages.hero.categoriesLabel')}{' '}
+                            <img
+                                className="btb-ui-icon"
+                                src="/icons/arrow-up-right.svg"
+                                alt=""
+                                aria-hidden="true"
+                            />
+                        </div>
+                    </div>
+                    <div className="rounded-[var(--radius-md)] border-[2.5px] border-solid border-store-ink bg-store-cream px-3 py-5 sm:px-[18px] sm:py-[22px] text-center shadow-[5px_5px_0_var(--color-store-ink)] transition-transform hover:-translate-y-[3px]">
+                        <div className="mb-1.5 font-heading text-[32px] font-bold leading-[1.1] text-store-coral">
+                            {t('introPages.hero.clear')}
+                        </div>
+                        <div className="text-[13.5px] font-bold text-store-ink">
+                            {t('introPages.hero.clearLabel')}
+                        </div>
+                    </div>
+                    <div className="rounded-[var(--radius-md)] border-[2.5px] border-solid border-store-ink bg-store-cream px-3 py-5 sm:px-[18px] sm:py-[22px] text-center shadow-[5px_5px_0_var(--color-store-ink)] transition-transform hover:-translate-y-[3px]">
+                        <div className="mb-1.5 font-heading text-[32px] font-bold leading-[1.1] text-store-coral">
+                            {t('introPages.hero.groups')}
+                        </div>
+                        <div className="text-[13.5px] font-bold text-store-ink">
+                            {t('introPages.hero.groupsLabel')}
+                        </div>
+                    </div>
+                </div>
+                <LandingPartners />
             </div>
         </section>
     );

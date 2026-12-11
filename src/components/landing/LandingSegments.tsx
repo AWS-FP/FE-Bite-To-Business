@@ -1,50 +1,186 @@
-import { Check } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import BtbImagePlaceholder from './BtbImagePlaceholder';
+/* Generated from the supplied HTML layout. Edit this section independently. */
+import { useState } from 'react';
 import { landingSegments } from '@/constants/landing/landingSegments';
-import EditorialPhoto from './EditorialPhoto';
-
-const tabs = ['business', 'shop', 'restaurant', 'distribution', 'household'] as const;
-const photos = ['market', 'vegetables', 'kitchen', 'warehouse', 'produce'] as const;
 
 export default function LandingSegments() {
     const { t } = useTranslation('storefront');
-    const [active, setActive] = useState(0);
-    const segment = landingSegments[active];
-    const photo = photos[active];
-
+    const [activeSegment, setActiveSegment] = useState(0);
+    const segment = landingSegments[activeSegment];
+    const photoBySegment = ['market', 'vegetables', 'kitchen', 'warehouse', 'produce'] as const;
     return (
-        <section id="segments" className="bg-store-cream py-12 text-store-ink sm:py-16">
-            <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-                <h2 className="font-subheading text-3xl font-extrabold">{t('landing.segments.title')}</h2>
-                <div role="group" aria-label={t('landing.segments.eyebrow')} className="mt-5 flex flex-wrap gap-2 border-b border-store-line pb-4">
-                    {tabs.map((tab, index) => (
-                        <button
-                            key={tab}
-                            type="button"
-                            aria-pressed={active === index}
-                            onClick={() => setActive(index)}
-                            className="cursor-pointer rounded-lg border border-store-line px-3 py-2 text-sm font-bold hover:bg-surface-green aria-pressed:border-store-green aria-pressed:bg-store-green aria-pressed:text-white"
-                        >
-                            {t(`landing.segments.${tab}Tab`)}
-                        </button>
-                    ))}
+        <section
+            className="py-[72px] border-y-2 border-solid border-store-ink bg-store-cream"
+            id="segments"
+        >
+            <div className="mx-auto max-w-[1240px] px-6">
+                <div className="mx-auto mb-11 max-w-[720px] text-center">
+                    <span className="mb-2.5 inline-block rounded-full border-2 border-solid border-store-ink bg-store-yellow px-3.5 py-1 font-label text-[15px] font-normal text-store-ink shadow-[3px_3px_0_var(--color-store-ink)]">{t('landing.segments.eyebrow')}</span>
+                    <h2 className="mb-2.5 font-subheading text-[clamp(28px,3.2vw,40px)] font-normal leading-[1.22] text-store-ink">
+                        {t('landing.segments.title')}
+                    </h2>
                 </div>
-                <div className="mt-6 grid items-center gap-8 md:has-[>img]:grid-cols-2">
-                    <div className="max-w-2xl">
-                        <p className="text-sm font-bold text-store-green">{t(segment.audience)}</p>
-                        <h3 className="mt-2 font-subheading text-2xl font-bold">{t(segment.title)}</h3>
-                        <p className="mt-3 text-sm leading-relaxed text-store-muted">{t(segment.desc)}</p>
-                        <ul className="mt-4 list-none space-y-2 p-0">
-                            {[segment.b1, segment.b2, segment.b3].map((key) => (
-                                <li key={key} className="flex items-start gap-2 text-sm">
-                                    <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-store-green" />
-                                    {t(key)}
-                                </li>
-                            ))}
+                <div className="mb-7 flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                        type="button"
+                        className="inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border-[2.5px] border-solid border-store-ink bg-store-yellow text-base font-extrabold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] hover:bg-store-coral hover:text-white"
+                        id="btnSegPrev"
+                        aria-label={t('landing.segments.previous')}
+                        onClick={() =>
+                            setActiveSegment(
+                                (v) => (v + landingSegments.length - 1) % landingSegments.length,
+                            )
+                        }
+                    >
+                        <img
+                            src="/icons/arrow-left.svg"
+                            className="btb-ui-icon"
+                            alt=""
+                            aria-hidden="true"
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        className={
+                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
+                            (activeSegment === 0 ? ' active' : '')
+                        }
+                        data-seg-idx="0"
+                        onClick={() => setActiveSegment(0)}
+                    >
+                        {t('landing.segments.businessTab')}
+                    </button>
+                    <button
+                        type="button"
+                        className={
+                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
+                            (activeSegment === 1 ? ' active' : '')
+                        }
+                        data-seg-idx="1"
+                        onClick={() => setActiveSegment(1)}
+                    >
+                        {t('landing.segments.shopTab')}
+                    </button>
+                    <button
+                        type="button"
+                        className={
+                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
+                            (activeSegment === 2 ? ' active' : '')
+                        }
+                        data-seg-idx="2"
+                        onClick={() => setActiveSegment(2)}
+                    >
+                        {t('landing.segments.restaurantTab')}
+                    </button>
+                    <button
+                        type="button"
+                        className={
+                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
+                            (activeSegment === 3 ? ' active' : '')
+                        }
+                        data-seg-idx="3"
+                        onClick={() => setActiveSegment(3)}
+                    >
+                        {t('landing.segments.distributionTab')}
+                    </button>
+                    <button
+                        type="button"
+                        className={
+                            'cursor-pointer rounded-full border-[2.5px] border-solid border-store-ink bg-store-cream px-5 py-2.5 font-subheading text-sm font-bold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] transition-colors [&.active]:bg-store-coral [&.active]:font-extrabold [&.active]:text-white [&.active]:shadow-[4px_4px_0_var(--color-store-ink)]' +
+                            (activeSegment === 4 ? ' active' : '')
+                        }
+                        data-seg-idx="4"
+                        onClick={() => setActiveSegment(4)}
+                    >
+                        {t('landing.segments.householdTab')}
+                    </button>
+                    <button
+                        type="button"
+                        className="inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border-[2.5px] border-solid border-store-ink bg-store-yellow text-base font-extrabold text-store-ink shadow-[3px_3px_0_var(--color-store-ink)] hover:bg-store-coral hover:text-white"
+                        id="btnSegNext"
+                        aria-label={t('landing.segments.next')}
+                        onClick={() => setActiveSegment((v) => (v + 1) % landingSegments.length)}
+                    >
+                        <img
+                            src="/icons/arrow-right.svg"
+                            className="btb-ui-icon"
+                            alt=""
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
+                <div className="grid grid-cols-2 items-center gap-8 rounded-[var(--radius-lg)] border-[2.5px] border-solid border-store-ink bg-store-cream p-9 shadow-[5px_5px_0_var(--color-store-ink)]">
+                    <div>
+                        <h3
+                            style={{
+                                fontFamily: 'var(--font-subheading)',
+                                fontSize: '28px',
+                                marginBottom: '10px',
+                            }}
+                            id="segTitle"
+                        >
+                            {t(segment.title)}
+                        </h3>
+                        <p style={{ fontSize: '14.5px', color: 'var(--text-body)' }} id="segDesc">
+                            {t(segment.desc)}
+                        </p>
+                        <ul className="my-[18px] mb-6 flex list-none flex-col gap-3 text-[15px] text-store-ink [&_li]:flex [&_li]:items-center [&_li]:gap-2.5">
+                            <li>
+                                <span className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid border-store-ink bg-[var(--green-soft-bg)] text-xs font-extrabold text-[var(--green-ok)]">
+                                    <img
+                                        className="btb-ui-icon"
+                                        src="/icons/check.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                                <span id="segBullet1">{t(segment.b1)}</span>
+                            </li>
+                            <li>
+                                <span className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid border-store-ink bg-[var(--green-soft-bg)] text-xs font-extrabold text-[var(--green-ok)]">
+                                    <img
+                                        className="btb-ui-icon"
+                                        src="/icons/check.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                                <span id="segBullet2">{t(segment.b2)}</span>
+                            </li>
+                            <li>
+                                <span className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid border-store-ink bg-[var(--green-soft-bg)] text-xs font-extrabold text-[var(--green-ok)]">
+                                    <img
+                                        className="btb-ui-icon"
+                                        src="/icons/check.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                                <span id="segBullet3">{t(segment.b3)}</span>
+                            </li>
                         </ul>
+                        <div
+                            style={{
+                                fontSize: '12.5px',
+                                color: 'var(--text-muted)',
+                                fontWeight: '600',
+                            }}
+                        >
+                            {t(segment.audience)}
+                        </div>
                     </div>
-                    <EditorialPhoto photo={photo} alt={t('landing.segments.imageAlt', { title: t(segment.title) })} className="aspect-[5/3] w-full rounded-xl object-cover" />
+                    <div
+                        style={{
+                            position: 'relative',
+                            borderRadius: 'var(--radius-md)',
+                            overflow: 'hidden',
+                            height: '300px',
+                            boxShadow: 'var(--shadow-soft)',
+                        }}
+                    >
+                        <BtbImagePlaceholder label={t('landing.segments.imageAlt', { title: t(segment.title) })} photo={photoBySegment[activeSegment]} />
+                    </div>
                 </div>
             </div>
         </section>
