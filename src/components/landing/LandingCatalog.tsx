@@ -122,32 +122,32 @@ export default function LandingCatalog({ category, view, setCategory, setView }:
     const categoryLookup = new Map(categories.flatMap((parent) => [parent, ...parent.children]).map((item) => [item.id, item]));
     const products = data?.items ?? [];
     const catalogPath = category === 'all' ? ROUTES.CATALOG : `${ROUTES.CATALOG}?category=${encodeURIComponent(category)}`;
-    const filterClass = 'shrink-0 rounded-full border border-store-line px-4 py-2.5 font-body text-sm font-semibold transition-colors hover:bg-store-yellow';
+    const filterClass = 'shrink-0 cursor-pointer rounded-lg border border-store-line px-3 py-2 text-sm font-bold transition-colors hover:border-store-green aria-pressed:border-store-green aria-pressed:bg-store-green aria-pressed:text-white';
 
     return (
-        <section id="categories" className="border-y border-store-line bg-store-cream py-12 sm:py-16">
-            <div className="mx-auto max-w-[1320px] px-6">
+        <section id="categories" className="scroll-mt-32 bg-store-cream py-12 text-store-ink sm:py-16">
+            <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
                 <div className="mb-8 grid items-end gap-5 lg:grid-cols-[5fr_7fr]">
                     <div>
-                        <span className="mb-3 inline-block rounded-full bg-store-yellow px-4 py-1.5 font-body text-xs font-bold text-store-ink">{t('landing.catalog.eyebrow')}</span>
+                        <span className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-store-green">{t('landing.catalog.eyebrow')}</span>
                         <h2 className="font-subheading text-[clamp(26px,3vw,36px)] font-bold leading-tight text-store-ink">{t('landing.catalog.title')}</h2>
                     </div>
                     <p className="text-sm leading-relaxed text-store-muted">{t('landing.live.catalogDescription')}</p>
                 </div>
                 <div className="mb-6 flex flex-wrap gap-2.5" aria-label={t('customerUI.catalogTitle')}>
-                    <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} className={`${filterClass} ${category === 'all' ? 'bg-store-yellow' : 'bg-white'}`}>{t('customerUI.catalogAll')}</button>
+                    <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} className={filterClass}>{t('customerUI.catalogAll')}</button>
                     {categories.map((item) => (
-                        <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)} className={`${filterClass} ${category === item.id ? 'bg-store-yellow' : 'bg-white'}`}>
+                        <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)} className={filterClass}>
                             {english ? item.nameEn || item.nameVi : item.nameVi || item.nameEn}
                         </button>
                     ))}
                 </div>
                 {categoryError && <p role="status" className="mb-4 text-sm text-store-muted">{t('landing.live.categoriesError')}{' '}<button type="button" onClick={() => void retryCategories()} className="underline">{t('brandPage.retry')}</button></p>}
-                <div id="catalog-preview" className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div id="catalog-preview" className="mb-5 flex scroll-mt-32 flex-wrap items-center justify-between gap-3 border-t border-store-line pt-4">
                     <p className="text-sm font-semibold text-store-ink">{t('landing.live.catalogTitle')}</p>
                     <div className="flex gap-2" role="group" aria-label={t('landing.live.viewMode')}>
                         {(['grid', 'table'] as const).map((mode) => (
-                            <button key={mode} type="button" aria-pressed={view === mode} onClick={() => setView(mode)} className={`${filterClass} ${view === mode ? 'bg-store-yellow' : 'bg-white'}`}>{t(`landing.catalog.${mode}`)}</button>
+                            <button key={mode} type="button" aria-pressed={view === mode} onClick={() => setView(mode)} className={filterClass}>{t(`landing.catalog.${mode}`)}</button>
                         ))}
                     </div>
                 </div>
@@ -156,11 +156,11 @@ export default function LandingCatalog({ category, view, setCategory, setView }:
                         {t('homePage.productsError')}{' '}<button type="button" onClick={() => void refetch()} className="underline">{t('brandPage.retry')}</button>
                     </div>
                 ) : products.length === 0 ? <p role="status" className="py-12 text-center">{t('customerUI.catalogNoResults')}</p> : view === 'grid' ? (
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
                         {products.map((product) => <CatalogShowcaseCard key={product.id} product={product} categoryNameVi={categoryLookup.get(product.categoryId)?.nameVi} categoryNameEn={categoryLookup.get(product.categoryId)?.nameEn} />)}
                     </div>
                 ) : <ProductComparison products={products} />}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-store-line bg-white p-5 sm:p-6">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-store-line pt-5">
                     <div><h3 className="font-bold text-store-green">{t('landing.catalog.requestTitle')}</h3><p className="mt-1 text-sm text-store-muted">{t('landing.live.exploreMore')}</p></div>
                     <div className="flex flex-wrap items-center gap-2">
                         {!restoring && (!session || session.user.role === 'CUSTOMER') && (

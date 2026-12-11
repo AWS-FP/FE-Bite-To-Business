@@ -199,23 +199,9 @@ export default function AssistantBubble() {
                 className="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden bg-store-cream/40 px-3 py-3"
             >
                 {entries.length === 0 && (
-                    <div className="space-y-2 text-sm text-store-muted">
-                        <p>Bạn cần mua gì? Mình sẽ dựng giao diện phù hợp, ví dụ:</p>
-                        {[
-                            'Có ba chỉ bò không?',
-                            'So sánh whipping cream dạng bảng',
-                            'Có gì mới về không?',
-                        ].map((sample) => (
-                            <button
-                                key={sample}
-                                type="button"
-                                onClick={() => void send(sample, locale)}
-                                className="block rounded-full bg-white px-3 py-1 text-xs font-semibold text-store-green shadow-sm"
-                            >
-                                {sample}
-                            </button>
-                        ))}
-                    </div>
+                    <p className="text-sm text-store-muted">
+                        {locale === 'en' ? 'What are you looking to buy?' : 'Bạn cần mua gì?'}
+                    </p>
                 )}
                 {entries.map((entry) => (
                     <Entry key={entry.id} entry={entry} />

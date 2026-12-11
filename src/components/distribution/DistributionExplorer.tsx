@@ -367,10 +367,10 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
 
     return (
         <section
-            className="mt-8 grid grid-cols-[minmax(320px,0.75fr)_minmax(0,1.6fr)] items-stretch gap-6"
+            className="mt-6 grid items-stretch gap-4 lg:grid-cols-[minmax(300px,2fr)_minmax(0,3fr)]"
             aria-label={t('distribution.estimateTitle')}
         >
-            <div className="rounded-2xl border-2 border-store-ink bg-white p-5 text-store-ink">
+            <div className="min-w-0 rounded-xl bg-store-cream p-4 text-store-ink sm:p-6">
                 <div className="mb-5 flex items-center gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-store-yellow">
                         <Truck size={22} />
@@ -405,7 +405,7 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                             setMode('search');
                             setSuggestions([]);
                         }}
-                        className={`flex-1 rounded-xl border-2 border-store-ink px-3 py-2 text-sm font-bold text-store-ink ${mode === 'search' ? 'bg-store-yellow' : 'bg-white'}`}
+                        className={`flex-1 rounded-lg border border-store-line px-3 py-2 text-sm font-bold ${mode === 'search' ? 'bg-store-green text-white' : 'bg-white text-store-ink'}`}
                     >
                         {t('distribution.enterAddress')}
                     </button>
@@ -416,7 +416,7 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                             setMode('map');
                             setSuggestions([]);
                         }}
-                        className={`flex-1 rounded-xl border-2 border-store-ink px-3 py-2 text-sm font-bold text-store-ink ${mode === 'map' ? 'bg-store-yellow' : 'bg-white'}`}
+                        className={`flex-1 rounded-lg border border-store-line px-3 py-2 text-sm font-bold ${mode === 'map' ? 'bg-store-green text-white' : 'bg-white text-store-ink'}`}
                     >
                         {t('distribution.chooseOnMap')}
                     </button>
@@ -457,10 +457,10 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                         }}
                         placeholder={t('distribution.addressPlaceholder')}
                         autoComplete="off"
-                        className="w-full rounded-xl border-2 border-store-ink bg-store-cream py-2.5 pr-4 pl-12 font-body text-sm text-store-ink outline-none focus:border-store-green"
+                        className="w-full rounded-lg border border-store-line bg-white py-2.5 pr-4 pl-12 font-body text-sm text-store-ink outline-none focus:border-store-green focus-visible:ring-1 focus-visible:ring-store-green"
                     />
                     {canSuggest && suggestions.length > 0 && (
-                        <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border-2 border-store-ink bg-white p-1 shadow-lg">
+                        <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-store-line bg-white p-1 shadow-md">
                             {suggestions.map((item) => (
                                 <li key={item.refId}>
                                     <button
@@ -518,7 +518,7 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                     type="button"
                     disabled={!estimate || !query.trim() || loading || outsideArea}
                     onClick={useAddress}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-store-ink px-5 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-store-yellow px-5 py-3 font-bold text-store-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {t(
                         onAddressSelected || backToPackage
@@ -539,10 +539,10 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                     )}
                 </p>
             </div>
-            <div className="relative min-h-[620px] overflow-hidden border-2 border-store-ink bg-store-cream">
+            <div className="relative min-h-[420px] overflow-hidden rounded-xl bg-store-cream lg:min-h-[620px]">
                 <div
                     ref={mapContainer}
-                    className="h-full w-full"
+                    className="absolute inset-0"
                     aria-label={t('distribution.mapLabel')}
                 />
                 {(!tileKey || mapError) && (
@@ -555,7 +555,7 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                             : t('distribution.mapUnavailable')}
                     </div>
                 )}
-                <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-xl border-2 border-store-ink bg-white px-4 py-3 text-store-ink">
+                <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-lg border border-store-line bg-white px-3 py-2 text-store-ink">
                     <Navigation size={18} className="text-store-green" />
                     <span className="text-sm font-bold">
                         {t('distribution.branch', { name: branches[city].name })}

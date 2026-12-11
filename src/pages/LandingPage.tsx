@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-
-// Landing Header riêng
-import LandingHeader from '@/components/landing/LandingHeader';
-
-// Footer dùng chung toàn website
-import Footer from '@/layouts/Footer';
-
-// Landing Sections
+import StorefrontLayout from '@/layouts/StorefrontLayout';
+import { HomeModelProvider } from '@/components/customer/home/HomeModel';
+import CoverflowSlider from '@/components/customer/CoverflowSlider';
+import PartnerStrip from '@/components/customer/home/PartnerStrip';
 import LandingHero from '@/components/landing/LandingHero';
 import LandingPersonalization from '@/components/landing/LandingPersonalization';
 import LandingPainPoints from '@/components/landing/LandingPainPoints';
@@ -16,50 +11,29 @@ import LandingBusinessSolution from '@/components/landing/LandingBusinessSolutio
 import LandingImpact from '@/components/landing/LandingImpact';
 import LandingSegments from '@/components/landing/LandingSegments';
 import LandingCTA from '@/components/landing/LandingCTA';
-
-// Landing styles
-import '@/components/landing/landing.css';
-import '@/components/landing/landingInfo.css';
+import FeaturedCatalog from '@/components/landing/FeaturedCatalog';
+import IntroNavigation from '@/components/landing/IntroNavigation';
 
 export default function LandingPage() {
-    const { t } = useTranslation('storefront');
-
     const [category, setCategory] = useState('all');
     const [view, setView] = useState<'grid' | 'table'>('grid');
 
     return (
-        <div className="flex min-h-dvh flex-col bg-store-cream">
-            {/* Landing Page riêng */}
-            <div className="btb-landing flex-1">
-                {/* Header của Landing Page */}
-                <LandingHeader />
-
-                {/* Nội dung Landing Page */}
-                <main id="main-content" tabIndex={-1} aria-label={t('main')}>
-                    <LandingHero />
-                    <LandingPersonalization />
-
-                    <LandingPainPoints />
-
-                    <LandingCatalog
-                        category={category}
-                        view={view}
-                        setCategory={setCategory}
-                        setView={setView}
-                    />
-
-                    <LandingBusinessSolution />
-
-                    <LandingImpact />
-
-                    <LandingSegments />
-
-                    <LandingCTA />
-                </main>
-            </div>
-
-            {/* Footer global - nằm ngoài CSS Landing */}
-            <Footer />
-        </div>
+        <HomeModelProvider>
+            <StorefrontLayout rootClassName="flex min-h-dvh flex-col bg-store-green text-store-cream">
+                <IntroNavigation />
+                <LandingHero />
+                <CoverflowSlider />
+                <PartnerStrip />
+                <FeaturedCatalog />
+                <LandingCatalog category={category} view={view} setCategory={setCategory} setView={setView} />
+                <LandingPainPoints />
+                <LandingBusinessSolution />
+                <LandingImpact />
+                <LandingSegments />
+                <LandingPersonalization />
+                <LandingCTA />
+            </StorefrontLayout>
+        </HomeModelProvider>
     );
 }
