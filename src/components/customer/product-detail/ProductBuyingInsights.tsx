@@ -47,11 +47,13 @@ export default function ProductBuyingInsights({
                 <ul className="m-0 list-none space-y-1 p-0">
                     {insights.bulkTiers.map((tier) => (
                         <li key={tier.fromQuantity}>
-                            {t('Từ', 'From')} {tier.fromQuantity} {unit}: <strong>{money(tier.unitPrice)}</strong>
+                            {t('Từ', 'From')} {tier.fromQuantity} {unit}:{' '}
+                            <strong>{money(tier.unitPrice)}</strong>
                             {' / '}
                             {unit}
                             <span className="ml-1 rounded-full bg-[#ffe26b] px-2 py-0.5 text-xs font-bold text-[#173d2b]">
-                                {t('tiết kiệm', 'save')} {money(tier.savedPerUnit)} ({tier.savedPercent}%)
+                                {t('tiết kiệm', 'save')} {money(tier.savedPerUnit)} (
+                                {tier.savedPercent}%)
                             </span>
                         </li>
                     ))}
@@ -82,7 +84,11 @@ export default function ProductBuyingInsights({
         });
     }
     if (insights.shelfLife) {
-        rows.push({ icon: CalendarClock, label: t('Hạn sử dụng', 'Shelf life'), value: insights.shelfLife });
+        rows.push({
+            icon: CalendarClock,
+            label: t('Hạn sử dụng', 'Shelf life'),
+            value: insights.shelfLife,
+        });
     }
     if (!rows.length) return null;
 
@@ -98,10 +104,15 @@ export default function ProductBuyingInsights({
     return (
         <section className="mt-5 overflow-hidden rounded-[20px] border border-[#dfebdc] bg-[#fffdf7] text-[#14382c] shadow-[0_14px_34px_rgba(4,32,22,0.12)]">
             <div className="p-5 sm:p-6">
-                <h2 className="m-0 text-lg font-bold">{t('Thông tin mua hàng', 'Buying information')}</h2>
+                <h2 className="m-0 text-lg font-bold">
+                    {t('Thông tin mua hàng', 'Buying information')}
+                </h2>
                 <dl className="m-0 mt-4 divide-y divide-[#e1ebe0]">
                     {rows.map(({ icon: Icon, label, value }) => (
-                        <div key={label} className="grid gap-1 py-3 text-sm sm:grid-cols-[180px_1fr] sm:gap-4">
+                        <div
+                            key={label}
+                            className="grid gap-1 py-3 text-sm sm:grid-cols-[180px_1fr] sm:gap-4"
+                        >
                             <dt className="flex items-center gap-2 font-semibold text-[#476858]">
                                 <Icon size={16} aria-hidden="true" />
                                 {label}
@@ -117,7 +128,10 @@ export default function ProductBuyingInsights({
                         className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#245e45] bg-white px-4 py-2 text-sm font-semibold text-[#245e45] hover:bg-[#edf5ed]"
                     >
                         <ChefHat size={16} aria-hidden="true" />
-                        {t('Hỏi trợ lý nấu món gì với sản phẩm này', 'Ask the assistant what to cook with this')}
+                        {t(
+                            'Hỏi trợ lý nấu món gì với sản phẩm này',
+                            'Ask the assistant what to cook with this',
+                        )}
                     </button>
                 )}
             </div>

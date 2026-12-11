@@ -71,7 +71,8 @@ export function productInsights(
                 ? Math.round(unitPrice / netWeight)
                 : null,
         availableQuantity: available,
-        minimumOrdersInStock: available != null && moq && moq > 0 ? Math.floor(available / moq) : null,
+        minimumOrdersInStock:
+            available != null && moq && moq > 0 ? Math.floor(available / moq) : null,
         shelfLife: shelfLifeFrom(storage),
     };
 }
