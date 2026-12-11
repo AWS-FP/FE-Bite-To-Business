@@ -1,19 +1,17 @@
-import Header from '@/layouts/Header';
-import Footer from '@/layouts/Footer';
+import StorefrontLayout from '@/layouts/StorefrontLayout';
 import DistributionHero from '@/components/distribution/DistributionHero';
 import DistributionExplorer from '@/components/distribution/DistributionExplorer';
 
 export default function DistributionNetworkPage() {
     return (
-        <div className="min-h-screen bg-store-cream">
-            <Header />
-            <main className="bg-store-cream pt-[18px] pb-[clamp(64px,6vw,100px)] font-body text-store-ink">
-                <div className="mx-auto w-[min(1240px,calc(100%-56px))]">
-                    <DistributionHero />
-                    <DistributionExplorer />
-                </div>
-            </main>
-            <Footer />
-        </div>
+        <StorefrontLayout
+            rootClassName="flex min-h-dvh flex-col bg-store-green text-store-cream"
+            mainClassName="flex-1 py-10 sm:py-14"
+        >
+            <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
+                <DistributionHero />
+                <DistributionExplorer />
+            </div>
+        </StorefrontLayout>
     );
 }
