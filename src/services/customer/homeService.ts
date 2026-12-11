@@ -2,7 +2,12 @@ import { publicHttp } from '@/services/axiosClient';
 import type { ApiResponse } from '@/types/api';
 import type { HomeBanner, HomeCategory, HomeResponse, HomeCombo, HomePromotionProductsPage } from '@/types/customer/home';
 
-export type EditorialPhotoKey = 'market' | 'warehouse' | 'kitchen' | 'vegetables' | 'produce';
+export type EditorialPhotoKey =
+    | 'landing-hero' | 'warehouse' | 'seafood' | 'market' | 'landing-delivery'
+    | 'landing-business' | 'vegetables' | 'kitchen' | 'landing-distribution' | 'produce'
+    | 'why-hero' | 'why-hero-market' | 'chef' | 'why-business' | 'why-personal'
+    | 'model-hero' | 'model-hero-market' | 'model-detail' | 'model-warehouse'
+    | 'impact-time' | 'impact-cost' | 'impact-delivery' | 'impact-finance';
 
 export async function getStorefrontMedia(signal?: AbortSignal) {
     const { data } = await publicHttp.get<ApiResponse<Partial<Record<EditorialPhotoKey, string>>>>(

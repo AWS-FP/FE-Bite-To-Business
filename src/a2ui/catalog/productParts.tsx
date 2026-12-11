@@ -60,7 +60,8 @@ export function Rating({ product }: { product: A2uiProduct }) {
 }
 
 /** Giá theo đơn vị bán; có sale thì hiện giá gạch. Chưa có giá thì báo rõ, không hiện 0đ. */
-export function Price({ product }: { product: A2uiProduct }) {
+/** wrap: thẻ hẹp (quạt, chip) cho giá gốc gạch ngang xuống dòng thay vì bị cắt mất chữ. */
+export function Price({ product, wrap = false }: { product: A2uiProduct; wrap?: boolean }) {
     const { i18n } = useTranslation();
     const en = i18n.resolvedLanguage?.startsWith('en');
     const price = unitPrice(product);
@@ -72,7 +73,13 @@ export function Price({ product }: { product: A2uiProduct }) {
         );
     }
     return (
-        <span className="flex h-5 min-w-0 flex-nowrap items-baseline gap-1 overflow-hidden whitespace-nowrap">
+        <span
+            className={
+                wrap
+                    ? 'flex min-w-0 flex-wrap items-baseline gap-x-1 whitespace-nowrap'
+                    : 'flex h-5 min-w-0 flex-nowrap items-baseline gap-1 overflow-hidden whitespace-nowrap'
+            }
+        >
             <strong className="text-sm text-store-green">{formatCurrencyVnd(price)}</strong>
             <span className="text-xs text-store-muted">
                 /{unitLabel(product.unitCode, en ? 'en' : 'vi')}
@@ -237,7 +244,9 @@ export function ProductPresentation({
 }) {
     return (
         <article className="@container relative min-w-0 overflow-hidden rounded-xl border border-store-line bg-white text-black">
-            {featured && product.productId && <CustomerFavoriteButton productId={product.productId} />}
+            {featured && product.productId && (
+                <CustomerFavoriteButton productId={product.productId} />
+            )}
             <div className={featured ? 'grid @xl:grid-cols-2' : 'flex items-start gap-3 p-3'}>
                 <button
                     type="button"

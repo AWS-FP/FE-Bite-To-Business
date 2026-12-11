@@ -2,7 +2,7 @@
 import { useTranslation } from 'react-i18next';
 
 // Dùng chung ở header, trang xác thực và các màn hình quản lý.
-export default function LanguageSwitcher({ vertical = false }: { vertical?: boolean }) {
+export default function LanguageSwitcher({ vertical = false, compact = false }: { vertical?: boolean; compact?: boolean }) {
     const { i18n } = useTranslation();
     const isEnglish = i18n.resolvedLanguage === 'en';
     // Several switchers can be on one page; SVG clipPath ids must be unique.
@@ -21,10 +21,10 @@ export default function LanguageSwitcher({ vertical = false }: { vertical?: bool
                 aria-label={isEnglish ? 'Language: English. Switch to Vietnamese' : 'Ngôn ngữ: Tiếng Việt. Chuyển sang tiếng Anh'}
                 title={isEnglish ? 'Chuyển sang tiếng Việt' : 'Switch to English'}
                 onClick={toggleLanguage}
-                className={`relative cursor-pointer overflow-hidden rounded-full border-2 border-black bg-[#c8102e] p-0 transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-yellow ${vertical ? 'h-[62px] w-8' : 'h-8 w-[62px]'}`}
+                className={`relative box-border shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-black bg-[#c8102e] p-0 transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-yellow ${vertical ? 'h-[62px] w-8' : compact ? 'h-8 w-[54px]' : 'h-8 w-[62px]'}`}
             >
                 <span aria-hidden="true" className={`absolute bg-[#1e3a8a] ${vertical ? 'inset-x-0 bottom-0 h-1/2' : 'inset-y-0 right-0 w-1/2'}`} />
-                <span aria-hidden="true" className={`absolute top-0.5 left-0.5 grid size-6 place-items-center rounded-full border border-black bg-white transition-transform duration-300 ease-in-out motion-reduce:transition-none ${isEnglish ? (vertical ? 'translate-y-[30px]' : 'translate-x-[30px]') : ''}`}>
+                <span aria-hidden="true" className={`absolute top-0.5 left-0.5 grid size-6 place-items-center rounded-full border border-black bg-white transition-transform duration-300 ease-in-out motion-reduce:transition-none ${isEnglish ? (vertical ? 'translate-y-[30px]' : compact ? 'translate-x-[22px]' : 'translate-x-[30px]') : ''}`}>
                     {isEnglish ? (
                         // Union Jack (60x30), cropped to its centre square to fit the round knob.
                         <svg viewBox="15 0 30 30" className="size-5 rounded-full" aria-hidden="true">

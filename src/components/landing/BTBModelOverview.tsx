@@ -1,51 +1,53 @@
-import { useTranslation } from 'react-i18next';
-
-const steps = ['select', 'quote', 'review', 'confirm', 'prepare', 'pay', 'deliver'] as const;
-const services = ['ecommerce', 'logistics', 'delivery'] as const;
+import { useId } from 'react';
+import { ROUTES } from '@/router/routes';
+import EditorialPhoto from './EditorialPhoto';
+import { IntroLink, IntroSection } from './IntroSections';
+import useIntroCopy from './useIntroCopy';
 
 export default function BTBModelOverview() {
-    const { t } = useTranslation('storefront');
-    const prefix = 'introPages.aboutV2.model';
+    const copy = useIntroCopy();
+    const pathId = useId();
+    const steps = [
+        [copy('Chọn mặt hàng', 'Choose products'), copy('Thêm sản phẩm cần mua vào giỏ và chọn số lượng theo quy cách bán.', 'Add the products you need and select quantities in their selling units.')],
+        [copy('Kiểm tra giá và thông tin', 'Check prices and details'), copy('Tạo báo giá từ giỏ hàng, kiểm tra đơn giá theo số lượng và bổ sung thông tin liên hệ.', 'Create a quote from the cart, check volume prices and add your contact details.')],
+        [copy('Chia gói giao hàng', 'Group items for delivery'), copy('Phân bổ đủ số lượng của từng mặt hàng vào các gói. Chọn địa chỉ và ngày nhận dự kiến cho mỗi gói.', 'Allocate every item to a package and select its address and requested delivery date.')],
+        [copy('Xem lại tổng tiền', 'Review the total'), copy('Kiểm tra tiền hàng, VAT, phí giao và mã ưu đãi nếu có trước khi xác nhận.', 'Check merchandise, VAT, shipping and any applicable coupons before confirming.')],
+        [copy('Đặt đơn và giữ hàng', 'Place the order and reserve stock'), copy('Hệ thống kiểm tra lại giá và tồn kho. Khi đủ hàng, đơn được tạo và lượng hàng được giữ trong thời hạn thanh toán.', 'The system rechecks prices and stock. When stock is available, the order is placed and items are reserved for the payment window.')],
+        [copy('Thanh toán theo thông tin đơn', 'Pay using the order details'), copy('Mở chi tiết đơn để chuyển khoản theo mã QR và xem trạng thái xác nhận thanh toán.', 'Open the order details to pay via the bank transfer QR code and check payment confirmation.')],
+        [copy('Theo dõi từng gói đến khi nhận', 'Track each package until delivery'), copy('Vào Đơn hàng để xem tiến độ chuẩn bị và giao nhận ở từng địa chỉ.', 'Open Orders to see preparation and delivery progress for each address.')],
+    ];
 
     return (
         <>
-            <section id="btb-purchase-flow" className="scroll-mt-32 bg-store-cream py-12 text-store-ink sm:py-16">
-                <div className="mx-auto grid max-w-[1320px] gap-8 px-4 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-14">
-                    <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-store-green">{t(`${prefix}.flowEyebrow`)}</p>
-                        <h2 className="mt-3 font-subheading text-3xl font-extrabold">{t(`${prefix}.flowTitle`)}</h2>
-                        <p className="mt-3 text-sm leading-relaxed text-store-muted">{t(`${prefix}.flowIntro`)}</p>
-                        <div className="mt-7 border-l-4 border-store-yellow pl-4">
-                            <h3 className="font-subheading text-lg font-bold text-store-green">{t(`${prefix}.stockTitle`)}</h3>
-                            <p className="mt-2 text-sm leading-relaxed text-store-muted">{t(`${prefix}.stockText`)}</p>
-                        </div>
-                    </div>
-                    <ol className="m-0 list-none divide-y divide-store-line border-y border-store-line p-0">
-                        {steps.map((step, index) => (
-                            <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-3 py-4">
-                                <span className="font-price text-xl font-bold tabular-nums text-store-green">{String(index + 1).padStart(2, '0')}</span>
-                                <div>
-                                    <p className="text-xs font-bold text-store-muted">{t(`${prefix}.steps.${step}.actor`)}</p>
-                                    <h3 className="mt-1 font-subheading text-lg font-bold">{t(`${prefix}.steps.${step}.title`)}</h3>
-                                    <p className="mt-1 text-sm leading-relaxed text-store-muted">{t(`${prefix}.steps.${step}.text`)}</p>
-                                </div>
+            <IntroSection id="btb-purchase-flow" label={copy('Hành trình mua hàng', 'Purchasing journey')} title={copy('Từ giỏ hàng đến lúc nhận hàng', 'From your cart to delivery')}
+                description={copy('Đi theo từng chặng để biết bạn cần làm gì và theo dõi đơn ở đâu.', 'Follow each stop to see what to do and where to track your order.')}>
+                <div className="intro-route">
+                    <svg className="intro-route__map" viewBox="0 0 1200 116" preserveAspectRatio="none" aria-hidden="true">
+                        <path id={pathId} d="M0 84 H86 C139 84 178 30 257 30 S352 84 429 84 S524 30 600 30 S695 84 771 84 S866 30 943 30 S1048 84 1114 84 H1200" />
+                        <circle className="intro-route__runner" r="5"><animateMotion dur="9s" repeatCount="indefinite"><mpath href={`#${pathId}`} /></animateMotion></circle>
+                    </svg>
+                    <ol className="intro-route__steps">
+                        {steps.map(([title, text], index) => (
+                            <li className="intro-route__step" key={title}>
+                                <span className="intro-route__stop">{String(index + 1).padStart(2, '0')}</span>
+                                <div><h3>{title}</h3><p>{text}</p></div>
                             </li>
                         ))}
                     </ol>
                 </div>
-            </section>
-            <section className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16">
-                <h2 className="font-subheading text-3xl font-extrabold">{t(`${prefix}.rolesTitle`)}</h2>
-                <p className="mt-3 max-w-2xl text-store-cream/85">{t(`${prefix}.rolesIntro`)}</p>
-                <div className="mt-7 grid gap-x-8 md:grid-cols-3">
-                    {services.map((id) => (
-                        <article key={id} className="border-t border-white/20 py-5">
-                            <h3 className="font-subheading text-xl font-bold text-store-yellow">{t(`${prefix}.roles.${id}.title`)}</h3>
-                            <p className="mt-2 text-sm leading-relaxed text-store-cream/85">{t(`${prefix}.roles.${id}.text`)}</p>
-                        </article>
-                    ))}
+            </IntroSection>
+            <IntroSection label={copy('Chuẩn bị và giao hàng', 'Picking and delivery')} title={copy('Theo dõi theo từng nơi nhận', 'Track each delivery address')} dark>
+                <div className="intro-split intro-split--wide">
+                    <div className="intro-split__image"><EditorialPhoto photo="model-warehouse" className="intro-photo" /></div>
+                    <div className="intro-split__copy">
+                        <p>{copy('Với đơn chia nhiều gói, tiến độ giao nằm ở từng gói. Bạn có thể xem địa chỉ, mặt hàng và trạng thái của từng nơi nhận trong chi tiết đơn.', 'For orders split into packages, each package has its own delivery status. Open the order to see its address, items and progress.')}</p>
+                        <div className="intro-actions">
+                            <IntroLink to={ROUTES.ORDERS}>{copy('Theo dõi đơn hàng', 'Track orders')}</IntroLink>
+                            <IntroLink to={ROUTES.DISTRIBUTION_NETWORK} secondary>{copy('Ước tính phí giao', 'Estimate delivery costs')}</IntroLink>
+                        </div>
+                    </div>
                 </div>
-            </section>
+            </IntroSection>
         </>
     );
 }

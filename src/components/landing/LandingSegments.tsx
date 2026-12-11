@@ -1,52 +1,40 @@
-import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { landingSegments } from '@/constants/landing/landingSegments';
-import EditorialPhoto from './EditorialPhoto';
-
-const tabs = ['business', 'shop', 'restaurant', 'distribution', 'household'] as const;
-const photos = ['market', 'vegetables', 'kitchen', 'warehouse', 'produce'] as const;
+import { ROUTES } from '@/router/routes';
+import EditorialPhoto, { type EditorialPhotoKey } from './EditorialPhoto';
+import { IntroLink, IntroSection } from './IntroSections';
+import useIntroCopy from './useIntroCopy';
 
 export default function LandingSegments() {
-    const { t } = useTranslation('storefront');
+    const copy = useIntroCopy();
     const [active, setActive] = useState(0);
-    const segment = landingSegments[active];
-    const photo = photos[active];
+    const segments: { name: string; photo: EditorialPhotoKey; text: string; to: string }[] = [
+        { name: copy('Doanh nghiệp / HTX', 'Businesses / cooperatives'), photo: 'landing-business', text: copy('Mua định kỳ cho nhiều chi nhánh? Gom hàng vào một đơn rồi chia gói theo từng nơi nhận.', 'Buying for several locations? Use one order and split it by delivery address.'), to: ROUTES.BTB_MODEL },
+        { name: copy('Cửa hàng', 'Shops'), photo: 'vegetables', text: copy('Khi bổ sung hàng lên kệ, tìm theo thương hiệu hoặc mã hàng để chọn đúng quy cách bán.', 'When restocking shelves, search by brand or SKU to find the right pack size.'), to: ROUTES.BRANDS },
+        { name: copy('Nhà hàng / Bếp ăn', 'Restaurants / kitchens'), photo: 'kitchen', text: copy('Chuẩn bị nguyên liệu theo số suất. Xem thành phần và khẩu phần trước khi chọn combo.', 'Plan ingredients by servings. Check the contents and serving count before choosing a bundle.'), to: `${ROUTES.HOME}#fb-combo-packages` },
+        { name: copy('Nhà phân phối', 'Distributors'), photo: 'landing-distribution', text: copy('Tra mã hàng, mức đặt tối thiểu và các bậc giá theo số lượng để lên kế hoạch nhập hàng.', 'Check SKUs, minimum quantities and volume tiers to plan your replenishment.'), to: ROUTES.CATALOG },
+        { name: copy('Cá nhân / Gia đình', 'Households'), photo: 'produce', text: copy('Tìm thực phẩm theo nhóm và xem quy cách để chọn lượng phù hợp cho bữa ăn.', 'Browse by food category and check pack sizes to buy what your household needs.'), to: `${ROUTES.HOME}#catalog-categories` },
+    ];
+    const current = segments[active];
 
     return (
-        <section id="segments" className="bg-store-cream py-12 text-store-ink sm:py-16">
-            <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-                <h2 className="font-subheading text-3xl font-extrabold">{t('landing.segments.title')}</h2>
-                <div role="group" aria-label={t('landing.segments.eyebrow')} className="mt-5 flex flex-wrap gap-2 border-b border-store-line pb-4">
-                    {tabs.map((tab, index) => (
-                        <button
-                            key={tab}
-                            type="button"
-                            aria-pressed={active === index}
-                            onClick={() => setActive(index)}
-                            className="cursor-pointer rounded-lg border border-store-line px-3 py-2 text-sm font-bold hover:bg-surface-green aria-pressed:border-store-green aria-pressed:bg-store-green aria-pressed:text-white"
-                        >
-                            {t(`landing.segments.${tab}Tab`)}
-                        </button>
+        <IntroSection label={copy('Dành cho mọi gian bếp', 'For every kitchen')} title={copy('Chọn cách mua phù hợp với bạn', 'Find the right way to shop')}>
+            <div role="group" aria-label={copy('Nhóm khách hàng', 'Customer groups')} className="intro-tabs">
+                {segments.map((segment, index) => (
+                    <button key={segment.photo} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>{segment.name}</button>
+                ))}
+            </div>
+            <div className="intro-split intro-split--segments">
+                <div className="intro-split__image"><EditorialPhoto photo={current.photo} alt="" className="intro-photo" /></div>
+                <div className="intro-segment-panels" aria-live="polite">
+                    {segments.map((segment, index) => (
+                        <div key={segment.photo} className="intro-split__copy" inert={index !== active}>
+                            <h3>{segment.name}</h3>
+                            <p>{segment.text}</p>
+                            <IntroLink to={segment.to}>{copy('Khám phá thêm', 'Explore more')}</IntroLink>
+                        </div>
                     ))}
                 </div>
-                <div className="mt-6 grid items-center gap-8 md:has-[>img]:grid-cols-2">
-                    <div className="max-w-2xl">
-                        <p className="text-sm font-bold text-store-green">{t(segment.audience)}</p>
-                        <h3 className="mt-2 font-subheading text-2xl font-bold">{t(segment.title)}</h3>
-                        <p className="mt-3 text-sm leading-relaxed text-store-muted">{t(segment.desc)}</p>
-                        <ul className="mt-4 list-none space-y-2 p-0">
-                            {[segment.b1, segment.b2, segment.b3].map((key) => (
-                                <li key={key} className="flex items-start gap-2 text-sm">
-                                    <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-store-green" />
-                                    {t(key)}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <EditorialPhoto photo={photo} alt={t('landing.segments.imageAlt', { title: t(segment.title) })} className="aspect-[5/3] w-full rounded-xl object-cover" />
-                </div>
             </div>
-        </section>
+        </IntroSection>
     );
 }

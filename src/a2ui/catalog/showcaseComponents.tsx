@@ -117,10 +117,10 @@ export const ProductShowcase = createComponentImplementation(
                                             )}
                                         </span>
                                         <span className="block space-y-1 p-2.5">
-                                            <span className="line-clamp-2 block text-xs font-bold leading-4">
+                                            <span className="line-clamp-2 text-xs font-bold leading-4">
                                                 {product.name}
                                             </span>
-                                            <Price product={product} />
+                                            <Price product={product} wrap />
                                         </span>
                                     </button>
                                 );

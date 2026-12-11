@@ -1,23 +1,27 @@
-import { useState } from 'react';
+import { useState, type ImgHTMLAttributes } from 'react';
 import { useCatalogQuery } from '@/hooks/customer/useCatalogQuery';
 import { getStorefrontMedia, type EditorialPhotoKey } from '@/services/customer/homeService';
 
-type Props = {
+export type { EditorialPhotoKey };
+
+type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'onError'> & {
     photo: EditorialPhotoKey;
-    alt?: string;
-    loading?: 'lazy' | 'eager';
-    className?: string;
 };
 
-export default function EditorialPhoto({ photo, alt = '', loading = 'lazy', className }: Props) {
+export default function EditorialPhoto({ photo, alt = '', loading = 'lazy', ...props }: Props) {
     const { data } = useCatalogQuery({
         queryKey: ['storefront-media'],
         queryFn: ({ signal }) => getStorefrontMedia(signal),
         staleTime: 300_000,
     });
     const src = data?.[photo];
-    const [failedUrl, setFailedUrl] = useState<string>();
-    if (!src || src === failedUrl) return null;
 
-    return <img src={src} alt={alt} loading={loading} decoding="async" className={className} onError={() => setFailedUrl(src)} />;
+    if (!src) return null;
+    return <Photo key={src} {...props} src={src} alt={alt} loading={loading} />;
+}
+
+function Photo(props: ImgHTMLAttributes<HTMLImageElement>) {
+    const [failed, setFailed] = useState(false);
+    if (failed) return null;
+    return <img {...props} onError={() => setFailed(true)} />;
 }

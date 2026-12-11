@@ -1,22 +1,27 @@
 import { useTranslation } from 'react-i18next';
+import EditorialPhoto from './EditorialPhoto';
+import { IntroSection } from './IntroSections';
+import useIntroCopy from './useIntroCopy';
 
-const areas = ['time', 'cost', 'delivery', 'finance'] as const;
+const benefits = ['time', 'cost', 'delivery', 'finance'] as const;
 
 export default function LandingImpact() {
     const { t } = useTranslation('storefront');
+    const copy = useIntroCopy();
 
     return (
-        <section className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16">
-            <h2 className="font-subheading text-3xl font-extrabold">{t('introPages.impact.title')}</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-store-cream/85">{t('introPages.impact.description')}</p>
-            <dl className="mt-7 grid gap-x-7 sm:grid-cols-2 lg:grid-cols-4">
-                {areas.map((area) => (
-                    <div key={area} className="border-t border-white/20 py-5">
-                        <dt className="font-subheading text-xl font-bold text-store-yellow">{t(`introPages.impact.${area}Heading`)}</dt>
-                        <dd className="mt-2 text-sm leading-relaxed text-store-cream/85">{t(`introPages.impact.${area}`)}</dd>
-                    </div>
+        <IntroSection label={copy('Giá trị mỗi ngày', 'Everyday benefits')} title={t('introPages.impact.title')} dark>
+            <div className="intro-feature-grid intro-feature-grid--four">
+                {benefits.map((benefit) => (
+                    <article key={benefit} className="intro-feature intro-feature--media">
+                        <EditorialPhoto photo={`impact-${benefit}`} className="intro-photo intro-impact-photo" />
+                        <div className="intro-feature__body">
+                            <h3>{t(`introPages.impact.${benefit}Heading`)}</h3>
+                            <p>{t(`introPages.impact.${benefit}`)}</p>
+                        </div>
+                    </article>
                 ))}
-            </dl>
-        </section>
+            </div>
+        </IntroSection>
     );
 }

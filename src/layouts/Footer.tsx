@@ -1,3 +1,4 @@
+import { FileText, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -8,26 +9,26 @@ import {
 import { ROUTES } from '../router/routes';
 import { env } from '../lib/env';
 
-export default function Footer() {
+export default function Footer({ showLogo = true }: { showLogo?: boolean }) {
     const { t } = useTranslation('storefront');
 
     return (
         <footer className="border-0 border-t border-solid border-white/10 bg-store-dark font-body text-store-placeholder">
             <div className="mx-auto max-w-[1440px] px-5 pt-14 pb-10">
-                <div className="grid gap-10 grid-cols-12">
+                <div className="grid grid-cols-2 gap-7 md:grid-cols-12 md:gap-10">
                     {/* Column 1: Logo & Certifications */}
-                    <div className="col-span-4">
+                    <div className="col-span-2 md:col-span-4">
                         <Link
                             to={ROUTES.HOME}
                             className="flex w-fit items-center gap-3 text-white no-underline"
                         >
-                            <img
+                            {showLogo && <img
                                 src="/images/storefront/brand-logo.png"
                                 alt="Bite to Business"
                                 width={92}
                                 height={62}
                                 className="block h-auto w-[92px] object-contain"
-                            />
+                            />}
                             <span className="brand-name flex flex-col text-[20px] leading-[1.1]">
                                 <span>Bite to</span>
                                 <span>Business</span>
@@ -51,16 +52,16 @@ export default function Footer() {
                         </div>
                         <div className="mt-5 flex flex-col items-start gap-3 text-xs">
                             <a href={`${env.apiBaseUrl.replace(/\/$/, '')}/api/catalog/price-list.pdf`} className="inline-flex items-center gap-2 text-store-cream no-underline hover:text-store-yellow">
-                                <img src="/images/storefront/file.svg" alt="" className="block shrink-0" /> {t('header.priceList')}
+                                <FileText size={20} className="shrink-0" aria-hidden="true" /> {t('header.priceList')}
                             </a>
                             <a href="/documents/TCVN11892-1_2017_916963.pdf" download="TCVN11892-1_2017_916963.pdf" className="inline-flex items-center gap-2 text-store-cream no-underline hover:text-store-yellow">
-                                <img src="/images/storefront/shield.svg" alt="" className="block shrink-0" /> {t('header.certifications')}
+                                <ShieldCheck size={20} className="shrink-0" aria-hidden="true" /> {t('header.certifications')}
                             </a>
                         </div>
                     </div>
 
                     {/* Column 2: Fresh Produce */}
-                    <div className="col-span-3">
+                    <div className="min-w-0 md:col-span-3">
                         <h3 className="m-0 font-subheading text-sm font-bold text-store-yellow">
                             {t('footer.freshHeading')}
                         </h3>
@@ -82,7 +83,7 @@ export default function Footer() {
                     </div>
 
                     {/* Column 3: Dry Goods, Dairy & Barista */}
-                    <div className="col-span-3">
+                    <div className="min-w-0 md:col-span-3">
                         <h3 className="m-0 font-subheading text-sm font-bold text-store-yellow">
                             {t('footer.dryHeading')}
                         </h3>
