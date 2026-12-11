@@ -4,6 +4,7 @@ import IntroHero from '@/components/landing/IntroHero';
 import { IntroLink } from '@/components/landing/IntroSections';
 import BTBModelOverview from '@/components/landing/BTBModelOverview';
 import useIntroCopy from '@/components/landing/useIntroCopy';
+import BTBAssistantSection from '@/components/landing/BTBAssistantSection';
 
 export default function BTBModelPage() {
     const copy = useIntroCopy();
@@ -24,6 +25,7 @@ export default function BTBModelPage() {
                 }
             />
             <BTBModelOverview />
+            <BTBAssistantSection context="model" />
         </BTBInfoLayout>
     );
 }

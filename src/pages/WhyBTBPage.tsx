@@ -4,6 +4,7 @@ import IntroHero from '@/components/landing/IntroHero';
 import { IntroLink } from '@/components/landing/IntroSections';
 import BTBWhyChoose from '@/components/landing/BTBWhyChoose';
 import useIntroCopy from '@/components/landing/useIntroCopy';
+import BTBAssistantSection from '@/components/landing/BTBAssistantSection';
 
 export default function WhyBTBPage() {
     const copy = useIntroCopy();
@@ -24,6 +25,7 @@ export default function WhyBTBPage() {
                 }
             />
             <BTBWhyChoose />
+            <BTBAssistantSection context="why" />
         </BTBInfoLayout>
     );
 }

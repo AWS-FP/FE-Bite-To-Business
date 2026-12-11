@@ -83,13 +83,14 @@ export const useCartStore = create<CartStoreState>()(persist((set) => ({
                 return {
                     items: state.items.map((i) =>
                         i.id === newItem.id
-                            ? { ...item, quantity: snap(i.quantity + quantity, rules) }
+                            ? { ...item, selected: newItem.selected ?? true, quantity: snap(i.quantity + quantity, rules) }
                             : i
                     ),
                 }
             }
             return {
-                items: [{ ...newItem, quantity: snap(quantity, rules) }, ...state.items],
+                // Món vừa thêm được chọn sẵn để tổng tạm tính và nút tiếp tục dùng ngay.
+                items: [{ ...newItem, selected: newItem.selected ?? true, quantity: snap(quantity, rules) }, ...state.items],
             }
         })
         return null
@@ -160,7 +161,19 @@ export const useCartStore = create<CartStoreState>()(persist((set) => ({
     },
 }))
 
-/** Each account has its own browser cart. An overlapping guest line carries its exact quantity. */
+/**
+ * Guest + account quantities of the same SKU, rounded down onto the MOQ/step grid (never above what was
+ * added) and capped by stock, using the guest line's newer rules.
+ */
+function combined(saved: CartItem, guest: CartItem) {
+    const rules = cartRules({ ...guest, maxQuantity: guest.maxQuantity ?? saved.maxQuantity })
+    const total = round(saved.quantity + guest.quantity)
+    const down = round(rules.min + Math.floor(round((total - rules.min) / rules.step)) * rules.step)
+    // Not enough stock even for the MOQ: keep the MOQ so the cart can warn instead of hiding the line.
+    return rules.cap == null || rules.cap < rules.min ? down : Math.min(down, rules.cap)
+}
+
+/** Each account has its own browser cart. A guest line already in the account cart adds to its quantity. */
 export function switchCartOwner(userId: string | null, mergeGuest = false) {
     const key = userId ? `bitetobusiness.cart.${userId}` : guestKey
     const previous = useCartStore.persist.getOptions().name
@@ -173,7 +186,10 @@ export function switchCartOwner(userId: string | null, mergeGuest = false) {
     void useCartStore.persist.rehydrate()
     if (guest.length) {
         const merged = new Map(useCartStore.getState().items.map(item => [item.id, item]))
-        for (const item of guest) merged.set(item.id, item)
+        for (const item of guest) {
+            const saved = merged.get(item.id)
+            merged.set(item.id, saved ? { ...saved, ...item, quantity: combined(saved, item) } : item)
+        }
         useCartStore.setState({ items: [...merged.values()] })
         useCartStore.persist.getOptions().storage?.removeItem(guestKey)
     }

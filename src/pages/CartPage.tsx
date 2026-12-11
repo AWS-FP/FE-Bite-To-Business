@@ -321,8 +321,9 @@ export default function CartPage() {
         }
         if (code === 'QUOTE_REVISION_CONFLICT' && quote) {
             try {
-                setQuote(await getQuote(quote.id));
-                setPackages(await getQuotePackages(quote.id));
+                const [latest, saved] = await Promise.all([getQuote(quote.id), getQuotePackages(quote.id)]);
+                setQuote(latest);
+                setPackages(saved);
             } catch {
                 // Giữ thông báo xung đột; khách có thể tải lại trang.
             }
@@ -417,14 +418,18 @@ export default function CartPage() {
         setMessage('');
         try {
             let draft = await createQuoteFromCart(lines);
-            if (!draft.contactName) {
-                draft = await saveQuoteContact(draft.id, {
-                    name: `${session.user.firstName} ${session.user.lastName}`.trim(),
-                    phone: session.user.phone,
-                    email: session.user.email,
-                });
-            }
-            const savedPackages = await getQuotePackages(draft.id);
+            // Lưu liên hệ và tải kiện hàng cùng lúc thay vì lần lượt.
+            const [contacted, savedPackages] = await Promise.all([
+                draft.contactName
+                    ? Promise.resolve(draft)
+                    : saveQuoteContact(draft.id, {
+                          name: `${session.user.firstName} ${session.user.lastName}`.trim(),
+                          phone: session.user.phone,
+                          email: session.user.email,
+                      }),
+                getQuotePackages(draft.id),
+            ]);
+            draft = contacted;
             setQuote(draft);
             setPackages(savedPackages);
             setStep(targetStep);
@@ -516,10 +521,10 @@ export default function CartPage() {
             if (editingPackageId) await updateQuotePackage(quote.id, editingPackageId, payload);
             else await addQuotePackage(quote.id, payload);
             const before = new Set(packages.map((item) => item.id));
-            const saved = await getQuotePackages(quote.id);
+            const [saved, latest] = await Promise.all([getQuotePackages(quote.id), getQuote(quote.id)]);
             setPackages(saved);
             setFocusPackageId(editingPackageId ?? saved.find((item) => !before.has(item.id))?.id ?? null);
-            setQuote(await getQuote(quote.id));
+            setQuote(latest);
             setQuantities({});
             setParcel(emptyParcel);
             setNotice(editingPackageId ? 'notices.packageUpdated' : 'notices.packageAdded');
@@ -546,8 +551,9 @@ export default function CartPage() {
         try {
             await deleteQuotePackage(quote.id, packageId);
             if (editingPackageId === packageId) cancelPackageEdit();
-            setPackages(await getQuotePackages(quote.id));
-            setQuote(await getQuote(quote.id));
+            const [saved, latest] = await Promise.all([getQuotePackages(quote.id), getQuote(quote.id)]);
+            setPackages(saved);
+            setQuote(latest);
         } catch (error) {
             setMessage(errorMessage(error, t('errors.fallback')));
         } finally {
@@ -606,7 +612,7 @@ export default function CartPage() {
     return (
         <div className="min-h-screen bg-store-cream text-store-ink">
             <Header />
-            <main id="main-content" className="mx-auto min-h-[60vh] max-w-[1440px] px-8 py-10">
+            <main id="main-content" className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10">
                 <div>
                     <h1 className="m-0 font-subheading text-3xl font-bold sm:text-4xl">{t('title')}</h1>
                     <p className="mb-0 mt-3 text-store-muted">{t('subtitle')}</p>
@@ -614,7 +620,7 @@ export default function CartPage() {
                 {reorderQuoteId && <div className="mb-5 mt-5 rounded-xl border border-store-green/25 bg-surface-green p-4 text-sm text-store-green" role="status">
                     <strong>{t('reorder.title')}</strong> — {t('reorder.summary')}
                 </div>}
-                {reorderLoading && <div aria-busy="true" className="my-5 space-y-5"><div className="grid grid-cols-4 gap-3">{Array.from({length:4},(_,i)=><Skeleton key={i} className="h-14 w-full rounded-xl"/>)}</div><div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6"><div className="rounded-2xl border bg-white p-6"><Skeleton className="mb-4 h-6 w-40"/><ListSkeleton image lines={3}/></div><div className="space-y-4 rounded-2xl border bg-white p-6"><Skeleton className="h-6 w-40"/><Skeleton className="h-4 w-full"/><Skeleton className="h-4 w-full"/><Skeleton className="h-11 w-full"/></div></div></div>}
+                {reorderLoading && <div aria-busy="true" className="my-5 space-y-5"><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({length:4},(_,i)=><Skeleton key={i} className="h-14 w-full rounded-xl"/>)}</div><div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"><div className="rounded-2xl border bg-white p-6"><Skeleton className="mb-4 h-6 w-40"/><ListSkeleton image lines={3}/></div><div className="space-y-4 rounded-2xl border bg-white p-6"><Skeleton className="h-6 w-40"/><Skeleton className="h-4 w-full"/><Skeleton className="h-4 w-full"/><Skeleton className="h-11 w-full"/></div></div></div>}
                 {quoteClosed && (
                     <div role="status" className="my-5 rounded-xl border border-black bg-white p-5">
                         <p className="m-0 font-semibold">{t('reorder.closedTitle')}</p>
@@ -665,8 +671,14 @@ export default function CartPage() {
                         {displayMessage(notice)}
                     </p>
                 )}
-                {!reorderLoading && !quoteClosed && (!reorderQuoteId || quote) && <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
-                    <div className="min-w-0 space-y-5">
+                {!reorderLoading && !quoteClosed && (!reorderQuoteId || quote) && <div className="relative grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                    {/* Đang gọi server: thanh chạy trên cùng + làm mờ nội dung, để khách biết trang không bị treo. */}
+                    {busy && (
+                        <div role="progressbar" aria-label={t('processing')} className="absolute inset-x-0 -top-3 h-1 overflow-hidden rounded-full bg-store-green/15">
+                            <div className="quote-progress-bar h-full w-1/3 animate-[quote-progress_1.1s_ease-in-out_infinite] rounded-full bg-store-green" />
+                        </div>
+                    )}
+                    <div aria-busy={busy} className={`min-w-0 space-y-5 transition-opacity duration-200 ${busy ? 'pointer-events-none opacity-60' : ''}`}>
                         {step === 0 && (reorderQuoteId && quote ? (
                             <section className="rounded-2xl border border-store-ink/20 bg-white p-6">
                                 <h2 className="m-0 font-subheading text-xl font-bold">{t('reorder.cartTitle')}</h2>
@@ -718,7 +730,7 @@ export default function CartPage() {
                                                     className="flex items-start justify-between gap-4 py-4"
                                                 >
                                                     <div className="min-w-0">
-                                                        <strong>{productName(item)}</strong>
+                                                        <strong className="block break-words leading-snug">{productName(item)}</strong>
                                                         <p className="mb-0 mt-1 flex flex-wrap items-center gap-x-2 text-sm text-store-muted">
                                                             <span>
                                                                 {Number(item.quantity)}{' '}
@@ -801,22 +813,26 @@ export default function CartPage() {
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="mt-5 grid grid-cols-2 gap-3">
-                                        {quote.items.map((item) => (
-                                            <div
-                                                key={item.id}
-                                                className="rounded-xl bg-store-cream p-4"
-                                            >
-                                                <strong>{productName(item)}</strong>
-                                                <p className="mb-0 mt-1 text-sm text-store-muted">
-                                                    {t('allocated', {
-                                                        allocated: allocated(item.id),
-                                                        total: Number(item.quantity),
-                                                        unit: item.unitCode,
-                                                    })}
-                                                </p>
-                                            </div>
-                                        ))}
+                                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                                        {quote.items.map((item) => {
+                                            const done = allocated(item.id);
+                                            const total = Number(item.quantity);
+                                            const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+                                            return (
+                                                <div
+                                                    key={item.id}
+                                                    className="min-w-0 rounded-xl bg-store-cream p-4"
+                                                >
+                                                    <strong className="block break-words leading-snug">{productName(item)}</strong>
+                                                    <p className={`mb-0 mt-1 text-sm ${percent === 100 ? 'font-semibold text-store-green' : 'text-store-muted'}`}>
+                                                        {t('allocated', { allocated: done, total, unit: item.unitCode })}
+                                                    </p>
+                                                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
+                                                        <div className="h-full rounded-full bg-store-green transition-[width] duration-300" style={{ width: `${percent}%` }} />
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 </section>
                                 {packages.map((item, index) => (
@@ -826,27 +842,26 @@ export default function CartPage() {
                                         ref={item.id === focusPackageId ? scrollToPackage : undefined}
                                         className="rounded-2xl border border-store-ink/20 bg-white p-6"
                                     >
-                                        <div className="flex items-start justify-between gap-4">
-                                            <div>
+                                        <div className="flex flex-wrap items-start justify-between gap-4">
+                                            <div className="min-w-0 flex-1">
                                                 <p className="m-0 text-xs font-bold uppercase tracking-widest text-store-green">
                                                     {t('packageNumber', {
                                                         number: String(index + 1).padStart(2, '0'),
                                                     })}
                                                 </p>
-                                                <h3 className="mb-1 mt-2 font-subheading text-xl font-bold">
+                                                <h3 className="mb-1 mt-2 break-words font-subheading text-xl font-bold leading-snug">
                                                     {item.name}
                                                 </h3>
-                                                <p className="my-1 text-sm">
-                                                    {item.recipientName} · {item.recipientPhone}
-                                                </p>
-                                                <p className="my-1 text-sm text-store-muted">
-                                                    {item.address}
-                                                </p>
-                                                <p className="my-1 text-sm text-store-muted">
-                                                    {item.deliveryDate}
-                                                </p>
+                                                <dl className="m-0 mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+                                                    <dt className="text-store-muted">{t('form.recipient')}</dt>
+                                                    <dd className="m-0 break-words">{item.recipientName} · {item.recipientPhone}</dd>
+                                                    <dt className="text-store-muted">{t('form.address')}</dt>
+                                                    <dd className="m-0 break-words">{item.address}</dd>
+                                                    <dt className="text-store-muted">{t('form.date')}</dt>
+                                                    <dd className="m-0">{item.deliveryDate}</dd>
+                                                </dl>
                                             </div>
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex shrink-0 items-center gap-2">
                                             <button type="button" disabled={busy}
                                                 onClick={() => editPackage(item)}
                                                 className="inline-flex items-center gap-2 rounded-lg border border-store-ink/20 px-3 py-2 text-sm font-bold text-store-green hover:bg-store-cream">
@@ -864,18 +879,19 @@ export default function CartPage() {
                                             </div>
                                         </div>
                                         <div className="mt-4 border-t border-store-ink/10 pt-3 text-sm">
-                                            {item.items.map((line) => (
-                                                <p className="my-1" key={line.quoteItemId}>
-                                                    {(() => {
-                                                        const product = quote.items.find(
-                                                            (product) =>
-                                                                product.id === line.quoteItemId,
-                                                        );
-                                                        return product ? productName(product) : '';
-                                                    })()}{' '}
-                                                    × {Number(line.quantity)}
-                                                </p>
-                                            ))}
+                                            <ul className="m-0 list-none space-y-1.5 p-0">
+                                                {item.items.map((line) => {
+                                                    const product = quote.items.find((row) => row.id === line.quoteItemId);
+                                                    return (
+                                                        <li key={line.quoteItemId} className="flex items-baseline justify-between gap-4">
+                                                            <span className="min-w-0 break-words">{product ? productName(product) : ''}</span>
+                                                            <span className="shrink-0 font-semibold tabular-nums">
+                                                                × {Number(line.quantity)} {product?.unitCode ?? ''}
+                                                            </span>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
                                             <p className="mb-0 mt-3 font-bold text-store-green">
                                                 {t('estimatedShipping')}{' '}
                                                 {formatCurrencyVnd(Number(item.shippingFee))}
@@ -948,7 +964,7 @@ export default function CartPage() {
                             <QuoteReview quote={quote} packages={packages} totals={visibleTotals} />
                         )}
                     </div>
-                    <aside className="sticky top-36 rounded-2xl border border-store-ink/20 bg-white p-6">
+                    <aside className="rounded-2xl border border-store-ink/20 bg-white p-6 lg:sticky lg:top-36">
                         <h2 className="mb-5 mt-0 font-subheading text-xl font-bold">
                             {t('summary')}
                         </h2>
@@ -961,8 +977,8 @@ export default function CartPage() {
                             ) : (
                                 rows.map(([name, amount]) => (
                                     <div key={name} className="flex justify-between gap-3">
-                                        <span className="text-store-muted">{name}</span>
-                                        <strong>
+                                        <span className="min-w-0 text-store-muted">{name}</span>
+                                        <strong className="shrink-0 whitespace-nowrap">
                                             {amount < 0 ? '- ' : ''}
                                             {formatCurrencyVnd(Math.abs(Number(amount)))}
                                         </strong>

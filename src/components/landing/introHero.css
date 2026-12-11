@@ -123,6 +123,12 @@
 .intro-feature--media .intro-impact-photo { aspect-ratio: 5 / 2; }
 .intro-feature__body { padding: 1.15rem; }
 .intro-feature__body p:last-child { padding-bottom: 0; }
+.intro-reading-list, .intro-faq { max-width: 52rem; border-top: 1px solid var(--intro-line); }
+.intro-reading-list { margin: 0 0 1.4rem; }
+.intro-reading-list > div, .intro-faq > details { padding-block: 1rem; border-bottom: 1px solid var(--intro-line); }
+.intro-reading-list dt, .intro-faq summary { font-weight: 750; }
+.intro-reading-list dd, .intro-faq p { margin: .35rem 0 0; color: var(--intro-muted); line-height: 1.65; }
+.intro-faq summary { cursor: pointer; }
 .intro-split {
     display: grid;
     align-items: stretch;
