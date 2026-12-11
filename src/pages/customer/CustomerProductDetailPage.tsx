@@ -8,6 +8,7 @@ import StorefrontLayout from '@/layouts/StorefrontLayout';
 import ComboIngredients from '@/components/customer/product-detail/ComboIngredients';
 import CustomerProductInfo from '@/components/customer/product-detail/CustomerProductInfo';
 import CustomerProductPurchase from '@/components/customer/product-detail/CustomerProductPurchase';
+import ProductBuyingInsights from '@/components/customer/product-detail/ProductBuyingInsights';
 import CustomerProductReviews from '@/components/customer/product-detail/CustomerProductReviews';
 import CustomerRelatedProducts from '@/components/customer/product-detail/CustomerRelatedProducts';
 import { useProductDetail } from '@/hooks/customer/useProductDetail';
@@ -132,6 +133,12 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
                                     description={description}
                                     category={category}
                                     packageSpec={spec}
+                                    english={english}
+                                />
+                                <ProductBuyingInsights
+                                    product={product}
+                                    pricing={pricing}
+                                    name={name}
                                     english={english}
                                 />
                                 {product.unitCode === 'COMBO' && (
