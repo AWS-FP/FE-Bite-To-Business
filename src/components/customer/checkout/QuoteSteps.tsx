@@ -11,7 +11,10 @@ export default function QuoteSteps({ step, busy, onSelectStep }: QuoteStepsProps
     const { t } = useTranslation('quote');
     const steps = [t('steps.cart'), t('steps.pricing'), t('steps.delivery'), t('steps.review')];
     return (
-        <nav aria-label={t('steps.navigation')} className="my-8 grid grid-cols-4 gap-3">
+        <nav
+            aria-label={t('steps.navigation')}
+            className="my-6 grid grid-cols-2 gap-3 sm:my-8 md:grid-cols-4"
+        >
             {steps.map((label, index) => {
                 const active = index === step;
                 const buttonColor = active
@@ -26,14 +29,14 @@ export default function QuoteSteps({ step, busy, onSelectStep }: QuoteStepsProps
                         disabled={index > step || busy}
                         onClick={() => onSelectStep(index)}
                         aria-current={active ? 'step' : undefined}
-                        className={`flex items-center gap-3 rounded-xl border px-4 py-4 text-left ${buttonColor} disabled:opacity-60`}
+                        className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors sm:px-4 sm:py-4 ${buttonColor} disabled:opacity-60`}
                     >
                         <span
                             className={`grid size-9 shrink-0 place-items-center rounded-full border font-bold ${circleColor}`}
                         >
                             {index < step ? <Check size={17} /> : `0${index + 1}`}
                         </span>
-                        <span className="font-bold">{label}</span>
+                        <span className="min-w-0 font-bold leading-tight">{label}</span>
                     </button>
                 );
             })}

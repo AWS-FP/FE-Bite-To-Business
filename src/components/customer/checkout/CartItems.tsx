@@ -45,14 +45,14 @@ export default function CartItems({ items }: CartItemsProps) {
                 items.map((item) => (
                     <article
                         key={item.id}
-                        className="flex items-center gap-4 border-b border-store-ink/10 p-5 last:border-b-0"
+                        className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-store-ink/10 p-4 last:border-b-0 sm:flex-nowrap sm:p-5"
                     >
                         <input type="checkbox" className="size-5 shrink-0 cursor-pointer accent-store-green" checked={item.selected === true} onChange={(event) => setSelected(item.id, event.target.checked)} aria-label={t('selectProduct', { name: (english ? item.nameEn : item.nameVi) || item.name })} />
                         <Link
                             to={productPath(item.id)}
                             tabIndex={-1}
                             aria-hidden="true"
-                            className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-store-cream text-store-green"
+                            className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-store-cream text-store-green sm:size-20"
                         >
                             {item.imageUrl ? (
                                 <img
@@ -64,8 +64,8 @@ export default function CartItems({ items }: CartItemsProps) {
                                 <ImageIcon size={26} />
                             )}
                         </Link>
-                        <div className="min-w-0 flex-1">
-                            <h3 className="m-0 font-bold">
+                        <div className="min-w-0 flex-1 basis-40">
+                            <h3 className="m-0 break-words font-bold leading-snug">
                                 <Link
                                     to={productPath(item.id)}
                                     className="text-store-ink no-underline hover:text-store-green hover:underline"
@@ -91,12 +91,14 @@ export default function CartItems({ items }: CartItemsProps) {
                                 );
                             })()}
                         </div>
+                        {/* Màn hẹp: cụm số lượng + thành tiền + xóa xuống dòng riêng, không ép tên sản phẩm. */}
+                        <div className="ml-auto flex items-center gap-3 sm:ml-0 sm:gap-4">
                         {/* At the MOQ "-" is disabled; the trash button at the end removes the line. */}
                         <CartQuantityControl
                             item={item}
                             label={(english ? item.nameEn : item.nameVi) || item.name}
                         />
-                        <strong className="min-w-28 text-right">
+                        <strong className="min-w-24 whitespace-nowrap text-right tabular-nums sm:min-w-28">
                             {formatCurrencyVnd(item.unitPrice * item.quantity)}
                         </strong>
                         <button
@@ -109,6 +111,7 @@ export default function CartItems({ items }: CartItemsProps) {
                         >
                             <Trash2 size={18} />
                         </button>
+                        </div>
                     </article>
                 ))
             )}

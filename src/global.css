@@ -461,3 +461,12 @@ body::-webkit-scrollbar,
         display: none;
     }
 }
+
+/* Thanh tiến trình trang báo giá khi đang gọi server (CartPage). */
+@keyframes quote-progress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .quote-progress-bar { animation: none !important; width: 100% !important; opacity: 0.6; }
+}
