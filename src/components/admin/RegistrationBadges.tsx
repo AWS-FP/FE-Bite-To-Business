@@ -1,4 +1,5 @@
-﻿import { useTranslation } from 'react-i18next';
+﻿import StatusBadge from '@/components/common/StatusBadge';
+import { useTranslation } from 'react-i18next';
 import type { RegistrationStatus } from '@/types/admin/auth';
 import type { RegistrationResponse } from '@/types/admin/registration';
 import AdminIcon from './AdminIcon';
@@ -6,30 +7,7 @@ import AdminIcon from './AdminIcon';
 export function ReviewBadge({ status }: { status: RegistrationStatus }) {
     const { t } = useTranslation('admin');
 
-    if (status === 'PENDING' || status === 'AWAITING_ACTIVATION') {
-        return (
-            <span className="inline-flex items-center gap-[5px] rounded-[3px] border border-black bg-store-cream px-[7px] py-[5px] text-[11px] leading-[15px] font-semibold whitespace-nowrap">
-                <span className="size-[4px] rounded-full bg-black" aria-hidden="true" />
-                {t(`status.${status}`)}
-            </span>
-        );
-    }
-
-    if (status === 'APPROVED') {
-        return (
-            <span className="inline-flex items-center gap-[5px] rounded-[3px] border border-black bg-surface-green px-[7px] py-[5px] text-[11px] leading-[15px] font-semibold whitespace-nowrap">
-                <span className="size-[4px] rounded-full bg-black" aria-hidden="true" />
-                {t('status.APPROVED')}
-            </span>
-        );
-    }
-
-    return (
-        <span className="inline-flex items-center gap-[5px] rounded-[3px] border border-black bg-surface-pink px-[7px] py-[5px] text-[11px] leading-[15px] font-semibold whitespace-nowrap">
-            <span className="size-[4px] rounded-full bg-black" aria-hidden="true" />
-            {t('status.REJECTED')}
-        </span>
-    );
+    return <StatusBadge status={status}>{t(`status.${status}`)}</StatusBadge>;
 }
 
 export function ActivationBadge({ registration }: { registration: RegistrationResponse }) {
@@ -37,46 +15,42 @@ export function ActivationBadge({ registration }: { registration: RegistrationRe
 
     if (registration.activatedAt) {
         return (
-            <span className="inline-flex items-center gap-1 rounded-[3px] border border-black bg-surface-green px-[7px] py-[5px] text-[11px] leading-[16.5px] whitespace-nowrap">
+            <StatusBadge tone="success">
                 <AdminIcon name="activated" />
                 {t('activation.active')}
-            </span>
+            </StatusBadge>
         );
     }
 
     if (registration.status !== 'AWAITING_ACTIVATION') {
-        return (
-            <span className="inline-flex items-center gap-1 text-[11px] leading-[16.5px] whitespace-nowrap">
-                {t('activation.inactive')}
-            </span>
-        );
+        return <StatusBadge tone="neutral">{t('activation.inactive')}</StatusBadge>;
     }
 
     if (registration.otpDeliveryState === 'QUEUED') {
-        return <span className="text-[11px]">{t('activation.otpSending')}</span>;
+        return <StatusBadge tone="info">{t('activation.otpSending')}</StatusBadge>;
     }
 
     if (registration.otpDeliveryState === 'UNCONFIRMED') {
-        return <span className="text-[11px]">{t('activation.otpUnconfirmed')}</span>;
+        return <StatusBadge tone="warning">{t('activation.otpUnconfirmed')}</StatusBadge>;
     }
 
     if (registration.otpDeliveryState === 'VERIFIED') {
-        return <span className="text-[11px]">{t('activation.otpVerified')}</span>;
+        return <StatusBadge tone="success">{t('activation.otpVerified')}</StatusBadge>;
     }
 
     if (registration.otpSentAt) {
         return (
-            <span className="inline-flex items-center gap-1 text-[11px] leading-[16.5px] whitespace-nowrap">
+            <StatusBadge tone="warning">
                 <AdminIcon name="waiting" />
                 {t('activation.waiting')}
-            </span>
+            </StatusBadge>
         );
     }
 
     return (
-        <span className="inline-flex items-center gap-1 rounded-[3px] border border-black bg-surface-pink px-[7px] py-[5px] text-[11px] leading-[16.5px] whitespace-nowrap">
+        <StatusBadge tone="danger">
             <AdminIcon name="otp-failed" />
             {t('activation.otpFailed')}
-        </span>
+        </StatusBadge>
     );
 }

@@ -56,7 +56,8 @@
             "amount": "Amount",
             "reference": "Reference",
             "empty": "No matching records.",
-            "customers": "Orders and receipts by customer",
+            "customers": "Orders with refund requests by customer",
+        "requestedOrders": "Orders with refund requests",
             "customer": "Customer",
             "previous": "Previous",
             "next": "Next"

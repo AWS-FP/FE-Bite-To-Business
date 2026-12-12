@@ -48,7 +48,7 @@ const unitWords: Record<StorageLanguage, Record<ShelfLifeUnit, [string, string]>
 /** "3 tháng kể từ ngày sản xuất" / "3 months from the manufacturing date": dòng hạn sử dụng hiện cho khách. */
 export function shelfLifeText(value: number, unit: ShelfLifeUnit, lang: StorageLanguage) {
     const word = unitWords[lang][unit][value === 1 ? 0 : 1];
-    return lang === 'vi' ? `${value} ${word} kể từ ngày sản xuất` : `${value} ${word} from the manufacturing date`;
+    return lang === 'vi' ? `${value} ${word} kể từ ngày sản xuất của lô` : `${value} ${word} from the lot manufacturing date`;
 }
 
 export function shelfLifeUnitLabel(unit: ShelfLifeUnit, lang: StorageLanguage) {
@@ -69,7 +69,7 @@ export function warehouseProductValues(product: WarehouseProductDetail): Record<
     const values = Object.fromEntries([
         'nameVi', 'nameEn', 'sku', 'origin', 'descriptionVi', 'descriptionEn', 'note',
         'specVi', 'specEn', 'unit', 'minOrder', 'vat', 'price', 'netWeight', 'tareWeight',
-        'length', 'width', 'height', 'storageVi', 'storageEn',
+        'complianceVi', 'complianceEn', 'originDetailVi', 'originDetailEn', 'length', 'width', 'height', 'storageVi', 'storageEn',
     ].map(key => [key, stringValue(product[key as keyof WarehouseProductDetail] as string | number | null)]));
     const vi = splitStorage(product.storageVi, 'vi');
     const en = splitStorage(product.storageEn, 'en');

@@ -139,17 +139,34 @@ export function Tiers({ product, limit }: { product: A2uiProduct; limit?: number
     );
 }
 
-/** Nút thêm vào giỏ; tắt khi hết hàng hoặc chưa có giá. */
+/** Nút thêm vào giỏ; tắt khi hết hàng hoặc chưa có giá. {@code iconOnly}: nút tròn chỉ có dấu +, cho thẻ hẹp. */
 export function AddButton({
     context,
     product,
+    iconOnly = false,
 }: {
     context: ComponentContext;
     product: A2uiProduct;
+    iconOnly?: boolean;
 }) {
     const disabled = !inStock(product) || !product.priceAvailable;
     const { i18n } = useTranslation();
     const en = i18n.resolvedLanguage?.startsWith('en');
+    if (iconOnly) {
+        const label = en ? `Add ${product.name} to cart` : `Thêm ${product.name} vào giỏ`;
+        return (
+            <button
+                type="button"
+                disabled={disabled}
+                onClick={() => addToCart(context, product)}
+                aria-label={label}
+                title={en ? 'Add to cart' : 'Thêm vào giỏ'}
+                className="grid size-9 shrink-0 place-items-center rounded-full border-0 bg-store-green text-white transition-colors hover:bg-store-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-green disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                <Plus size={16} aria-hidden="true" />
+            </button>
+        );
+    }
     return (
         <button
             type="button"

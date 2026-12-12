@@ -5,7 +5,7 @@ export interface CreateProductRequest {
     notifyByEmail: boolean;
 }
 
-export type ProductRequestStatus = 'PENDING' | 'REVIEWING' | 'ADDED' | 'REJECTED';
+export type ProductRequestStatus = 'PENDING' | 'ADDED' | 'REJECTED';
 
 /** Yêu cầu khách đã gửi, kèm phản hồi mới nhất của Logistics. */
 export interface MyProductRequest {

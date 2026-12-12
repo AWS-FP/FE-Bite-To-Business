@@ -26,7 +26,7 @@ export function useProductRequests(page: number, keyword: string, status: string
     });
 }
 
-export function useLogisticsList<T>(path: string, keyword = '', status = '', pageSize = 10) {
+export function useLogisticsList<T>(path: string, keyword = '', status = '', pageSize = 10, allPages = false) {
     const { tr } = useLogisticsText();
     const [items, setItems] = useState<T[]>([]);
     const [loading, setLoading] = useState(true);
@@ -51,7 +51,19 @@ export function useLogisticsList<T>(path: string, keyword = '', status = '', pag
                 signal: controller.signal,
             });
             if (requestId !== state.id) return;
-            setItems(result.data.data.content);
+            const {content, totalPages: count} = result.data.data;
+            const rows = [...content];
+            if (allPages) {
+                for (let next = 1; next < count; next++) {
+                    const response = await http.get<ApiResponse<Page<T>>>(path, {
+                        params: {size: pageSize, page: next, ...(keyword ? {keyword} : {}), ...(status ? {status} : {})},
+                        signal: controller.signal,
+                    });
+                    if (requestId !== state.id) return;
+                    rows.push(...response.data.data.content);
+                }
+            }
+            setItems(rows);
             setTotalPages(result.data.data.totalPages);
         } catch {
             if (requestId !== state.id) return;
@@ -63,7 +75,7 @@ export function useLogisticsList<T>(path: string, keyword = '', status = '', pag
                 setLoading(false);
             }
         }
-    }, [path, page, keyword, status, pageSize]);
+    }, [path, page, keyword, status, pageSize, allPages]);
     useEffect(() => {
         const state = requests.current;
         let cancelled = false;

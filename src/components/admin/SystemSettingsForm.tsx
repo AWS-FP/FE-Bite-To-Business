@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -77,9 +78,9 @@ export default function SystemSettingsForm({ storageKey }: { storageKey: string 
                         <h2>{t('system.settings.title')}</h2>
                         <p>{t('system.settings.description')}</p>
                     </div>
-                    <span className="system-badge system-badge-yellow">
+                    <StatusBadge tone="warning">
                         {t('system.settings.draft')}
-                    </span>
+                    </StatusBadge>
                 </header>
                 <div className="system-form-body">
                     <div className="system-notice">

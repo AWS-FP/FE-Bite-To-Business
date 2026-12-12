@@ -50,8 +50,8 @@ export async function runAgent(
         runId: string;
         messages: AgentMessage[];
         state?: AgentState;
-        /** chat: trả lời kèm khối nhỏ; page: AI ghép cả trang. */
-        mode?: 'chat' | 'page';
+        /** chat: trả lời kèm khối nhỏ; page: AI ghép cả trang; moments: các khối nhỏ trên trang chủ. */
+        mode?: 'chat' | 'page' | 'moments';
         stablePage?: StablePage;
     },
     onEvent: (event: AgentEvent) => void,

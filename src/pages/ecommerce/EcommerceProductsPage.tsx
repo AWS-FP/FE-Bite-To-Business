@@ -1,3 +1,4 @@
+import { readSellingSpec } from '@/utils/logistics/warehouseProductForm';
 import Button from '@/components/common/Button';
 import SearchInput from '@/components/common/SearchInput';
 import { ExecutiveTableSkeleton } from '@/components/ecommerce/ExecutiveSkeletons';
@@ -88,7 +89,7 @@ export default function EcommerceProductsPage() {
                     </p>
                 )}
                 {products.isLoading ? (
-                    <ExecutiveTableSkeleton cells={["product", "text", "double", "double", "double", "text", "badge", "action"]} count={5} tableClass="w-full min-w-[1080px] border-collapse text-left text-sm" cellClass={executiveUi.td} />
+                    <ExecutiveTableSkeleton cells={["product", "text", "double", "double", "double", "text", "text", "badge", "action"]} count={5} tableClass="w-full min-w-[1080px] border-collapse text-left text-sm" cellClass={executiveUi.td} />
                 ) : products.isError ? (
                     <div className="p-5">
                         <ExecutiveError
@@ -115,7 +116,8 @@ export default function EcommerceProductsPage() {
                                         tr('Thương hiệu / danh mục', 'Brand / category'),
                                         tr('Giá niêm yết / Sale', 'List / sale'),
                                         tr('Đơn vị / MOQ', 'Unit / MOQ'),
-                                        'VAT',
+                                        tr('Quy cách bán','Selling spec'),
+                                'VAT',
                                         tr('Trạng thái', 'Status'),
                                         tr('Thao tác', 'Action'),
                                     ].map((h) => (
@@ -193,7 +195,8 @@ export default function EcommerceProductsPage() {
                                                 MOQ {p.minOrderQuantity}
                                             </span>
                                         </td>
-                                        <td className={executiveUi.td}>
+                                        <td className={executiveUi.td}>{tr(readSellingSpec(p.technicalVi ?? null), readSellingSpec(p.technicalEn ?? null)) || readSellingSpec(p.technicalVi ?? null) || readSellingSpec(p.technicalEn ?? null) || '—'}</td>
+                                    <td className={executiveUi.td}>
                                             {p.vatRate == null ? '—' : `${p.vatRate}%`}
                                         </td>
                                         <td className={executiveUi.td}>

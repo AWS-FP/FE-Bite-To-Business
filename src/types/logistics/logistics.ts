@@ -51,4 +51,4 @@ export interface ReceiveInput {
 
 export interface Stock { productId: string; sku: string; name: string; unit: string; imageUrl: string | null; onHand: number; reserved: number; available: number; productStatus: string; active: boolean }
 
-export interface WarehouseProductRequest { id: string; productName: string; customerNote: string | null; status: string; createdAt: string; referenceUrl?: string | null }
+export interface WarehouseProductRequest { contactEmail?: string | null; id: string; productName: string; customerNote: string | null; status: string; createdAt: string; referenceUrl?: string | null }

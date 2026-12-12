@@ -10,8 +10,8 @@ export function ExecutiveHeading({ number, eyebrow, title, description, action }
 }) {
     return <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#39614a]">
-                <span className="grid h-7 w-7 place-items-center rounded border border-[#a2b9aa] bg-[#e7f1e5] tracking-normal">{number}</span>{eyebrow}
+            <div className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-black">
+                <span className="grid size-[25px] place-items-center rounded-[3px] border border-black bg-store-cream tracking-normal">{number}</span>{eyebrow}
             </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-[#143d2e] sm:text-[36px]">{title}</h1>
             <p className="mt-2 text-sm leading-6 text-[#697870]">{description}</p>

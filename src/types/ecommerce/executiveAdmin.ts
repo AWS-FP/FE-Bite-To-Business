@@ -18,6 +18,8 @@ export type AdminProduct = {
     imageUrl: string | null;
     vatRate: number | null;
     origin: string | null;
+    technicalVi?: string | null;
+    technicalEn?: string | null;
     packageSpecVi: string | null;
     packageSpecEn: string | null;
     descriptionVi: string | null;

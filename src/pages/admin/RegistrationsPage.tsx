@@ -89,6 +89,7 @@ export default function RegistrationsPage() {
                 title={t('navigation.registrations')}
             >
                 <AdminButton
+                    tone="primary"
                     icon="refresh"
                     busy={registrationQuery.isFetching || statsQuery.isFetching}
                     onClick={handleRefresh}
@@ -121,13 +122,7 @@ export default function RegistrationsPage() {
                             className="flex flex-wrap items-center gap-[9px] font-subheading text-[18px] leading-[27px] font-bold"
                         >
                             {t('list.title')}
-                            <span className="rounded-[2px] border border-black bg-store-mint px-[7px] py-0.5 text-[11px] leading-[17px] font-semibold">
-                                {registrationQuery.data
-                                    ? t('list.count', {
-                                          count: registrationQuery.data.totalElements,
-                                      })
-                                    : '—'}
-                            </span>
+
                         </h2>
                     </div>
                 </div>

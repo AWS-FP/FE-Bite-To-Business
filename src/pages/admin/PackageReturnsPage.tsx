@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import Button from '@/components/common/Button';
 import ListSkeleton from '@/components/common/ListSkeleton';
 import { useEffect, useState } from 'react';
@@ -144,7 +145,7 @@ export default function PackageReturnsPage() {
                                             <strong className="block truncate text-sm">{item.packageName}</strong>
                                             <span className="block text-xs text-store-muted">{item.companyName || item.contactName} · {time(item.createdAt)}</span>
                                         </span>
-                                        <span className="shrink-0 text-xs font-bold">{STATUS_LABEL[item.status]}</span>
+                                        <StatusBadge status={item.status}>{STATUS_LABEL[item.status]}</StatusBadge>
                                     </button>
                                 </li>
                             ))}

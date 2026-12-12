@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import Button from '@/components/common/Button';
 import { useEffect, type ReactNode } from 'react';
 
@@ -95,16 +96,7 @@ export function Metric({
 }
 
 export function StatusPill({ status }: { status: string }) {
-    const colors: Record<string, string> = {
-        active: 'bg-green-100 text-green-800',
-        scheduled: 'bg-blue-100 text-blue-800',
-        draft: 'bg-slate-100 text-slate-600',
-        hidden: 'bg-orange-100 text-orange-800',
-        paused: 'bg-amber-100 text-amber-800',
-        ended: 'bg-gray-100 text-gray-600',
-        exhausted: 'bg-rose-100 text-rose-800',
-        'out-of-stock': 'bg-rose-100 text-rose-800',
-    };
+
     const labels: Record<string, string> = {
         active: 'Đang hoạt động',
         scheduled: 'Sắp diễn ra',
@@ -116,11 +108,7 @@ export function StatusPill({ status }: { status: string }) {
         'out-of-stock': 'Hết hàng',
     };
     return (
-        <span
-            className={`inline-flex w-fit items-center rounded-[5px] px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap ${colors[status] ?? 'bg-slate-100 text-slate-600'}`}
-        >
-            {labels[status] ?? status}
-        </span>
+        <StatusBadge status={status}>{labels[status] ?? status}</StatusBadge>
     );
 }
 

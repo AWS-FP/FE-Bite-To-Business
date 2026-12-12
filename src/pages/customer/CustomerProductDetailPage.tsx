@@ -1,3 +1,4 @@
+import ProductDiscovery from '@/components/customer/product-detail/ProductDiscovery';
 import AiPageSlot from '@/components/assistant/AiPageSlot';
 import ProductDetailSkeleton from '@/components/customer/product-detail/ProductDetailSkeleton';
 import { useEffect, useRef, useState } from 'react';
@@ -12,6 +13,7 @@ import ProductBuyingInsights from '@/components/customer/product-detail/ProductB
 import CustomerProductReviews from '@/components/customer/product-detail/CustomerProductReviews';
 import CustomerRelatedProducts from '@/components/customer/product-detail/CustomerRelatedProducts';
 import { useProductDetail } from '@/hooks/customer/useProductDetail';
+import { useCompanionSignals } from '@/components/assistant/companion/companionSignals';
 import { ROUTES } from '@/router/routes';
 import PageNav from '@/components/common/PageNav';
 
@@ -25,6 +27,18 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
     const english = i18n.resolvedLanguage?.startsWith('en') ?? false;
     const tr = (key: string) => t(`productDetail.${key}`);
     const { product, pricing, loading, failed } = useProductDetail(productId);
+    // Ghi nhớ trong phiên món vừa xem để popup gợi ý biết khách đang cân nhắc những gì (CompanionNudge).
+    useEffect(() => {
+        if (!product) return;
+        useCompanionSignals.getState().recordView({
+            id: product.id,
+            name: {
+                vi: product.nameVi || product.nameEn || product.sku,
+                en: product.nameEn || product.nameVi || product.sku,
+            },
+            categoryId: product.categoryId ?? null,
+        });
+    }, [product]);
     const [headerHeight, setHeaderHeight] = useState(180);
     const [stickyFits, setStickyFits] = useState(false);
     const purchaseRef = useRef<HTMLDivElement>(null);
@@ -65,6 +79,9 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
         ? (english ? product.nameEn || product.nameVi : product.nameVi || product.nameEn) ||
           product.sku
         : '';
+    useEffect(() => {
+        if (name) document.title = name + ' | Bite to Business';
+    }, [name, english]);
     const description = product
         ? ((english
               ? product.descriptionEn || product.descriptionVi
@@ -181,6 +198,7 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
                                 />
                             </div>
                         )}
+                    <ProductDiscovery categoryId={product.categoryId} brandId={product.brandId} english={english} />
                     </>
                 )}
             </div>
