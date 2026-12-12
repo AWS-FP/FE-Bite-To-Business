@@ -95,6 +95,24 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
     const [tiers, setTiers] = useState<
         { min: string; max: string; price: string; unlimited: boolean }[]
     >(() => product?.tiers.map(t => ({ min: String(t.min), max: t.max == null ? '' : String(t.max), price: String(t.price), unlimited: t.max == null })) ?? []);
+    const [pendingHelper, setPendingHelper] = useState('');
+    const [suggestedSku, setSuggestedSku] = useState<{sku:string; rule:string} | null>(null);
+    async function suggestSku() {
+        setPendingHelper('sku');
+        setSuggestedSku(null);
+        setError('');
+        try {
+            const response = await http.post('/api/logistics/products/suggest-sku', {
+                name: values.nameVi?.trim() || values.nameEn?.trim(),
+                brand: brands.find(b => b.id === values.brand)?.name,
+                category: categoryName(categories), origin: values.origin, unit: values.unit,
+                spec: values.sellingSpecVi || values.specVi || values.sellingSpecEn || values.specEn,
+            });
+            setSuggestedSku(response.data.data);
+        } catch {
+            setError(english ? 'AI unavailable. Enter a SKU manually.' : 'Chưa lấy được gợi ý AI. Bạn có thể nhập SKU thủ công.');
+        } finally { setPendingHelper(''); }
+    }
     // Bảng dinh dưỡng (bắt buộc): lượng tham chiếu + các dòng VI/EN đồng bộ.
     const [nutrition, setNutrition] = useState<{ basis: string; rows: NutritionRow[] }>(() => ({
         basis: product ? product.nutritionBasis ?? '' : '100g',
@@ -285,14 +303,14 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         if ((FREE_TEXT_FIELDS[index] ?? []).some((key) => (!editing || values[key] !== initialValues[key]) && countWords(values[key]) > MAX_TEXT_WORDS))
             return tr('Mỗi ô mô tả, ghi chú hoặc bảo quản tối đa 150 chữ.');
         if (index === 0) {
-            if (!hasValue('sku') || ['nameVi','nameEn','category','origin','distributor','brand','descriptionVi','descriptionEn'].some(missing))
+            if (['nameVi','nameEn','category','origin','distributor','brand','descriptionVi','descriptionEn'].some(missing))
                 return tr(
-                    'Vui lòng nhập tên, SKU, danh mục, thương hiệu, xuất xứ, nhà phân phối và mô tả (tiếng Việt và tiếng Anh).',
+                    english ? 'Enter names, category, brand, origin, distributor and both descriptions.' : 'Vui lòng nhập tên, danh mục, thương hiệu, xuất xứ, nhà phân phối và mô tả (tiếng Việt và tiếng Anh).',
                 );
             if (
                 values.nameVi.trim().length > 200 ||
                 values.nameEn.trim().length > 200 ||
-                values.sku.trim().length > 60
+                (values.sku?.trim().length ?? 0) > 60
             )
                 return tr('Tên sản phẩm tối đa 200 ký tự và SKU tối đa 60 ký tự.');
             if (
@@ -303,6 +321,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 return tr('Ảnh phải là JPG, PNG hoặc WebP và không vượt quá 5 MB.');
         }
         if (index === 1) {
+            if (!hasValue('sku')) return english ? 'Enter or generate a SKU.' : 'Vui lòng nhập hoặc tạo mã SKU.';
             const shelfAmount = Number(values.shelfLifeValue);
             if (values.shelfLifeValue?.trim() && (!Number.isInteger(shelfAmount) || shelfAmount < 1 || shelfAmount > 3650))
                 return tr('Hạn sử dụng phải là số nguyên từ 1 đến 3650.');
@@ -408,7 +427,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
     }
 
     function go(next: number) {
-        if (busy) return;
+        if (busy || pendingHelper) return;
         for (let i = 0; i < Math.min(next, 3); i++) {
             const problem = validate(i);
             if (problem) {
@@ -637,6 +656,22 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             </div>
         );
     }
+    function skuField() {
+        return (<div className="space-y-2">
+                            {field('sku', step === 0 ? (english ? 'SKU · can be added in step 2' : 'SKU · có thể nhập ở bước 2') : tr('Mã SKU *'))}
+                            <button type="button" className="font-semibold text-sm text-store-green underline disabled:opacity-50" disabled={!!pendingHelper || !(values.nameVi?.trim() || values.nameEn?.trim())} onClick={suggestSku}>
+                                {pendingHelper === 'sku' ? '…' : english ? 'Suggest SKU with AI' : 'Gợi ý SKU bằng AI'}
+                            </button>
+                            {suggestedSku && <div className="rounded-lg bg-surface-green p-3 text-sm">
+                                {english ? suggestedSku.rule : suggestedSku.rule.split('-').map(token => ({
+                                    BRAND:'Thương hiệu', PRODUCT:'Sản phẩm', PACK:'Quy cách', CATEGORY:'Danh mục', ORIGIN:'Xuất xứ',
+                                } as Record<string,string>)[token]).join(' · ')}
+                                <strong className="block break-all my-1">{suggestedSku.sku}</strong>
+                                <Button type="button" onClick={() => { setValues(prev => ({...prev, sku: suggestedSku.sku})); setSuggestedSku(null); }}>{english ? 'Apply' : 'Áp dụng'}</Button>
+                            </div>}
+                        </div>);
+    }
+
     function categoryOptions(items: HomeCategory[], depth = 0): ReactNode[] {
         return items.flatMap((category) => [
             <option key={category.id} value={category.id} disabled={depth === 0}>
@@ -875,7 +910,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                 <div className="grid grid-cols-2 gap-4">
                                     {field('nameVi', tr('Tên sản phẩm · Tiếng Việt *'))}
                                     {field('nameEn', tr('Tên sản phẩm · Tiếng Anh *'))}
-                                    {field('sku', tr('Mã SKU *'))}
+                                    {skuField()}
                                     <div className="block text-sm font-semibold">
                                         {requiredLabel(tr('Danh mục con *'))}{' '}
                                         <Select
@@ -1025,6 +1060,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                         )}
                         {step === 1 && (
                             <div className="mt-5 space-y-6">
+                        {skuField()}
                                 <div className="grid grid-cols-2 gap-4">
                                     {field('specVi', tr('Quy cách đóng gói · Tiếng Việt *'), {
                                         placeholder: tr('Ví dụ: Bao 10kg'),
@@ -1437,7 +1473,8 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                             {step < 3 ? (
                                 <Button
                                     type="button"
-                                    onClick={() => go(step + 1)}
+                                    disabled={busy || !!pendingHelper}
+                            onClick={() => go(step + 1)}
                                     variant="secondary" size="lg"
                                 >
                                     {tr('Tiếp tục') + ' '}

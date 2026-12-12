@@ -389,7 +389,7 @@ body::-webkit-scrollbar,
 }
 
 .btb-fan .btb-fan-card:hover,
-.btb-fan .btb-fan-card:focus-visible {
+.btb-fan .btb-fan-card:focus-within {
     transform: translate3d(var(--x, 0), -12px, 80px) rotateY(0deg) rotateZ(0deg);
     box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
     z-index: 10;

@@ -3,6 +3,7 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { History, RotateCcw, ShoppingCart } from 'lucide-react';
 import { formatCurrencyVnd } from '@/constants/customer/homeData';
+import CustomerFavoriteButton from '@/components/customer/CustomerFavoriteButton';
 import { useCartStore } from '@/store/customer/cartStore';
 import {
     inStock,
@@ -84,6 +85,7 @@ export const ReorderList = createComponentImplementation(ReorderListApi, ({ prop
                                 </p>
                             )}
                         </div>
+                        <CustomerFavoriteButton productId={item.productId} className="relative" />
                         <button
                             type="button"
                             disabled={!canAdd}
