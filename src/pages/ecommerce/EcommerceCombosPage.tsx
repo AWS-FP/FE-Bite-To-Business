@@ -66,6 +66,8 @@ export default function EcommerceCombosPage() {
     const [open, setOpen] = useState(false);
     const [editId, setEditId] = useState<string | null>(null);
     const [translationSession, setTranslationSession] = useState(0);
+    const [step, setStep] = useState(0);
+    const steps = [tr('Thông tin chung', 'Basics'), tr('Chi tiết sản phẩm','Product details'), tr('Hình ảnh','Image'), tr('Thành phần và giá','Products & pricing')];
     const [form, setForm] = useState(emptyForm);
     const [items, setItems] = useState<SelectedIngredient[]>([]);
     const [feedback, setFeedback] = useState({ message: '', error: false });
@@ -99,6 +101,7 @@ export default function EcommerceCombosPage() {
         setFeedback({ message: text, error });
     }
     function showEditor() {
+        setStep(0);
         setOpen(true);
         window.requestAnimationFrame(() =>
             editor.current?.scrollIntoView({
@@ -266,6 +269,20 @@ export default function EcommerceCombosPage() {
     function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         if (busy) return;
+        const invalid = e.currentTarget.querySelector<HTMLElement>(':invalid:not(fieldset)');
+        if (invalid) {
+            const panel = invalid.closest<HTMLElement>('[data-step]');
+            if (panel) setStep(Number(panel.dataset.step));
+            const formElement = e.currentTarget;
+            window.requestAnimationFrame(() => formElement.reportValidity());
+            return;
+        }
+        if (!form.categoryId || !form.nameVi.trim() || !form.nameEn.trim()) {
+            setStep(0);
+            message(tr('Nhập tên và chọn danh mục combo.', 'Enter names and select a category.'), true);
+            return;
+        }
+        if (step < 3) { setStep(step+1); return; }
         const valid =
             items.length > 0 &&
             items.every((item) => {
@@ -399,9 +416,17 @@ export default function EcommerceCombosPage() {
                             'Save a draft, then publish after reviewing its details.',
                         )}
                     >
-                        <form onSubmit={submit} className="space-y-5 p-5">
+                        <form noValidate onSubmit={submit} className="space-y-5 p-5">
                             <fieldset disabled={busy} className="min-w-0 space-y-5 border-0 p-0">
-                                <div className="grid min-w-0 gap-4 md:grid-cols-2">
+                                <nav className="grid grid-cols-2 gap-3 rounded-xl border-2 border-black bg-white p-5 lg:grid-cols-4">
+                        {steps.map((label,index) => <button key={label} type="button" aria-current={step===index ? 'step' : undefined}
+                            className="flex items-center gap-3 rounded-lg border border-store-line px-3 py-3 text-left text-xs font-semibold hover:bg-store-cream aria-[current=step]:border-black aria-[current=step]:bg-store-yellow"
+                            onClick={() => setStep(index)}>
+                            <span className={`grid size-8 shrink-0 place-items-center rounded-full border border-black text-xs font-bold ${index<step?'bg-store-green text-white':'bg-white'}`}>{index<step ? '✓' : '0'+(index+1)}</span>{label}
+                        </button>)}
+                    </nav>
+                    <div data-step="0" hidden={step!==0}>
+                    <div className="grid min-w-0 gap-4 md:grid-cols-2">
                                     {(['nameVi', 'nameEn'] as const).map((key) => (
                                         <ExecutiveTranslatedField key={key}
                                             label={key === 'nameVi' ? tr('Tên tiếng Việt', 'Vietnamese name') : tr('Tên tiếng Anh', 'English name')}
@@ -490,7 +515,9 @@ export default function EcommerceCombosPage() {
                                             session={`${editId ?? 'new'}:${translationSession}:description`} multiline disabled={busy} onChange={(value) => update(key, value)} />
                                     ))}
                                 </div>
-                                <section className="space-y-4 rounded-xl border border-store-green/20 p-4">
+                                </div>
+                    <div data-step="1" hidden={step!==1}>
+                    <section className="space-y-4 rounded-xl border border-store-green/20 p-4">
                                     <h3 className="font-bold text-store-dark">{tr('Thông tin kỹ thuật và nguồn gốc', 'Technical and sourcing details')}</h3>
                                     <p className="text-xs text-store-muted">{tr('Chỉ nhập thông tin đã xác nhận; để trống nếu chưa biết.', 'Enter verified information only; leave unknown values blank.')}</p>
                                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -526,7 +553,9 @@ export default function EcommerceCombosPage() {
                                         ))}
                                     </div>
                                 </section>
-                                <div className="grid items-start gap-4 rounded-xl border border-[#d9e5dc] p-4 sm:grid-cols-[240px_minmax(0,1fr)]">
+                                </div>
+                    <div data-step="2" hidden={step!==2}>
+                    <div className="grid items-start gap-4 rounded-xl border border-[#d9e5dc] p-4 sm:grid-cols-[240px_minmax(0,1fr)]">
                                     <div className="grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-store-cream">
                                         {form.imageUrl ? (
                                             <img
@@ -584,14 +613,19 @@ export default function EcommerceCombosPage() {
                                         )}
                                     </div>
                                 </div>
-                                <ComboIngredientPicker
+                                </div>
+                    <div data-step="3" className="space-y-5" hidden={step!==3}>
+                    <ComboIngredientPicker
                                     items={items}
                                     onChange={setItems}
                                     disabled={busy}
                                 />
                                 <section className="rounded-xl border border-store-green/20 bg-[#f0f5f1] p-4">
                                     <h3 className="m-0 text-sm font-bold text-store-dark">
-                                        {tr('So sánh giá', 'Price comparison')}
+                                        {tr('So sánh giá', 'Price comparison')} · {tr(form.nameVi, form.nameEn)}
+                                <button type="button" className="ml-3 text-xs text-store-green underline" onClick={()=>setStep(0)}>
+                                    {tr('Sửa giá combo','Edit combo price')}
+                                </button>
                                     </h3>
                                     <div className="mt-3 grid gap-3 sm:grid-cols-3">
                                         <div>
@@ -629,6 +663,9 @@ export default function EcommerceCombosPage() {
                                                 {savings == null
                                                     ? '—'
                                                     : formatCurrencyVnd(Math.abs(savings))}
+                                        {savings != null && separatePrice != null && separatePrice > 0 && (
+                                            <span className="ml-2 text-sm">({(100*Math.abs(savings)/separatePrice).toFixed(1)}%)</span>
+                                        )}
                                             </p>
                                         </div>
                                     </div>
@@ -655,11 +692,6 @@ export default function EcommerceCombosPage() {
                                         </p>
                                     )}
                                 </section>
-                                <div className="rounded-xl bg-[#f2f6f2] p-3 text-xs text-store-muted">
-                                    {tr(
-                                        'Combo đã xuất bản chỉ hiển thị thông tin. Chưa nhận đơn mua combo.',
-                                        'Published combos are available for browsing only; combo ordering is not enabled.',
-                                    )}
                                 </div>
                                 {feedback.message && (
                                     <ExecutiveFeedback
@@ -678,14 +710,15 @@ export default function EcommerceCombosPage() {
                                     >
                                         {tr('Hủy', 'Cancel')}
                                     </Button>
-                                    <Button
+                                    {step>0 && <Button type="button" variant="outline" onClick={()=>setStep(step-1)}>{tr('Quay lại','Back')}</Button>}
+                        {step<3 ? <Button type="button" key="next" variant="secondary" onClick={()=>setStep(step+1)}>{tr('Tiếp tục','Next')}</Button> : <Button
                                         type="submit"
                                         disabled={!items.length || busy}
                                         variant="secondary"
                                     >
                                         <Save size={16} />
                                         {tr('Lưu bản nháp', 'Save draft')}
-                                    </Button>
+                                    </Button>}
                                 </div>
                             </fieldset>
                         </form>

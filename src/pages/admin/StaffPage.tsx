@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import Select from '@/components/common/Select';
 import SearchInput from '@/components/common/SearchInput';
 import TableSkeleton from '@/components/common/TableSkeleton';
@@ -114,10 +115,7 @@ export default function StaffPage() {
                                 : '—'}
                         </span>
                     </div>
-                    <p className="staff-department-summary">
-                        <StaffIcon name="staff" />
-                        {t('staff.departmentCount')}
-                    </p>
+
                 </header>
                 <div className="staff-filters">
                     <form onSubmit={handleSearch} className="staff-search">
@@ -219,25 +217,18 @@ export default function StaffPage() {
                                             <td>{staff.email}</td>
                                             <td>{staff.phone.replace(/^\+84/, '0')}</td>
                                             <td>
-                                                <span
-                                                    className="staff-role-badge"
-                                                    data-role={staff.role}
-                                                >
+                                                <StatusBadge status={staff.role}>
                                                     {t(`staff.departments.${staff.role}`)}
-                                                </span>
+                                                </StatusBadge>
                                             </td>
                                             <td>
-                                                <span
-                                                    className="staff-status-badge"
-                                                    data-banned={staff.banned}
-                                                >
-                                                    <span aria-hidden="true">●</span>
+                                                <StatusBadge status={staff.banned ? 'BANNED' : 'ACTIVE'}>
                                                     {t(
                                                         staff.banned
                                                             ? 'staff.banned'
                                                             : 'staff.active',
                                                     )}
-                                                </span>
+                                                </StatusBadge>
                                             </td>
                                             <td>
                                                 {registrationDate(

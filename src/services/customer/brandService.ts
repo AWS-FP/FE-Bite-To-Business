@@ -5,6 +5,11 @@ import { getCatalogBrands } from '@/services/customer/catalogReadService';
 import type { CatalogBrand, CatalogProduct } from '@/types/customer/catalog';
 import type { CustomerBrand } from '@/types/customer/brand';
 
+export async function getPopularSearches(signal?: AbortSignal) {
+    const response = await publicHttp.get<ApiResponse<string[]>>('/api/catalog/brands/popular-searches', {signal});
+    return response.data.data;
+}
+
 export async function getBrandDirectory(signal?: AbortSignal): Promise<CustomerBrand[]> {
     try {
         const response = await publicHttp.get<ApiResponse<CustomerBrand[]>>(

@@ -10,7 +10,6 @@ interface AdminSidebarProps {
     openPaymentReviews?: number;
     systemPath: string;
     revenuePath: string;
-    pendingCount?: number;
     isCollapsed: boolean;
     onToggleCollapse: () => void;
 }
@@ -23,7 +22,6 @@ export default function AdminSidebar({
     openPaymentReviews,
     systemPath,
     revenuePath,
-    pendingCount,
     isCollapsed,
     onToggleCollapse,
 }: AdminSidebarProps) {
@@ -49,11 +47,7 @@ export default function AdminSidebar({
                                     height={18}
                                 />
                             ),
-                            count: pendingCount,
-                            ariaLabel:
-                                pendingCount !== undefined
-                                    ? t('sidebar.pendingRegistrations', { count: pendingCount })
-                                    : t('navigation.registrations'),
+                            ariaLabel: t('navigation.registrations'),
                         },
                         {
                             path: staffPath,

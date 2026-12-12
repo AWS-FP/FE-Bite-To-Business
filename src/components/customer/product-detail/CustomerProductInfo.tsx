@@ -182,15 +182,13 @@ export default function CustomerProductInfo({
         {
             key: 'safety',
             icon: ShieldCheck,
-            text: safetyText,
+            text: [safetyText, translatedText(details?.complianceVatContentEn, details?.complianceVatContentVi)].filter(Boolean).join('\n'),
             facts: [],
         },
         {
             key: 'origin',
             icon: Leaf,
-            text: product.unitCode === 'COMBO'
-                ? translatedText(details?.originContentEn, details?.originContentVi) || originText
-                : originText,
+            text: translatedText(details?.originContentEn, details?.originContentVi) || originText,
             facts: [],
         },
     ];

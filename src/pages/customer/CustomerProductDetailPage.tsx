@@ -1,3 +1,4 @@
+import ProductDiscovery from '@/components/customer/product-detail/ProductDiscovery';
 import AiPageSlot from '@/components/assistant/AiPageSlot';
 import ProductDetailSkeleton from '@/components/customer/product-detail/ProductDetailSkeleton';
 import { useEffect, useRef, useState } from 'react';
@@ -78,6 +79,9 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
         ? (english ? product.nameEn || product.nameVi : product.nameVi || product.nameEn) ||
           product.sku
         : '';
+    useEffect(() => {
+        if (name) document.title = name + ' | Bite to Business';
+    }, [name, english]);
     const description = product
         ? ((english
               ? product.descriptionEn || product.descriptionVi
@@ -194,6 +198,7 @@ function CustomerProductDetailContent({ productId }: { productId?: string }) {
                                 />
                             </div>
                         )}
+                    <ProductDiscovery categoryId={product.categoryId} brandId={product.brandId} english={english} />
                     </>
                 )}
             </div>

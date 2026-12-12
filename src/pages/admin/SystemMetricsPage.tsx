@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import Skeleton from '@/components/common/Skeleton';
 import { useEffect } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -230,9 +231,7 @@ function SystemMetricsContent({ tab }: { tab: string }) {
                                         <Server size={18} />
                                         {t('system.sources.api')}
                                     </span>
-                                    <span
-                                        className={`system-badge ${health.isSuccess ? 'system-badge-green' : ''}`}
-                                    >
+                                    <StatusBadge tone={health.isSuccess ? 'success' : health.isPending ? 'warning' : 'danger'}>
                                         {t(
                                             health.isPending
                                                 ? 'system.status.checking'
@@ -240,16 +239,14 @@ function SystemMetricsContent({ tab }: { tab: string }) {
                                                   ? 'system.status.unreachable'
                                                   : 'system.status.responding',
                                         )}
-                                    </span>
+                                    </StatusBadge>
                                 </li>
                                 <li>
                                     <span>
                                         <FileText size={18} />
                                         {t('system.sources.accounts')}
                                     </span>
-                                    <span
-                                        className={`system-badge ${registrations.isSuccess ? 'system-badge-green' : ''}`}
-                                    >
+                                    <StatusBadge tone={registrations.isSuccess ? 'success' : registrations.isPending ? 'warning' : 'danger'}>
                                         {t(
                                             registrations.isSuccess
                                                 ? 'system.status.available'
@@ -257,16 +254,16 @@ function SystemMetricsContent({ tab }: { tab: string }) {
                                                   ? 'system.status.checking'
                                                   : 'system.status.unavailable',
                                         )}
-                                    </span>
+                                    </StatusBadge>
                                 </li>
                                 <li>
                                     <span>
                                         <Wallet size={18} />
                                         {t('system.sources.payments')}
                                     </span>
-                                    <span className="system-badge">
+                                    <StatusBadge>
                                         {t('system.status.notConnected')}
-                                    </span>
+                                    </StatusBadge>
                                 </li>
                             </ul>
                         </section>

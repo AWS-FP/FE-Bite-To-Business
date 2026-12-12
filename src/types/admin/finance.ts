@@ -40,11 +40,7 @@ export type FinanceTransaction = {
 export type FinanceCustomer = {
     customerId: string;
     name: string;
-    orders: number;
-    completedOrders: number;
-    collected: number;
-    refunded: number;
-    netCollected: number;
+    refundRequestedOrders: number;
 };
 export type FinancePage<T> = {
     content: T[];

@@ -29,6 +29,10 @@ export interface WarehouseProductDetail extends WarehouseProductOption {
     length: number | null;
     width: number | null;
     height: number | null;
+    complianceVi: string | null;
+    complianceEn: string | null;
+    originDetailVi: string | null;
+    originDetailEn: string | null;
     technicalVi: string | null;
     technicalEn: string | null;
     storageVi: string | null;

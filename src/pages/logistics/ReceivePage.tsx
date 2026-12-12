@@ -18,7 +18,7 @@ export default function ReceivePage() {
     const { i18n } = useTranslation();
     const [search, setSearch] = useState('');
     const [keyword, setKeyword] = useState('');
-    const data = useLogisticsList<Stock>('/api/logistics/inventory', keyword, '', 30);
+    const data = useLogisticsList<Stock>('/api/logistics/inventory', keyword, '', 100, true);
     const action = useLogisticsActions(data.refresh);
     const [productId, setProductId] = useState('');
     const [quantity, setQuantity] = useState('');
@@ -96,10 +96,7 @@ export default function ReceivePage() {
                             label={tr('Tìm sản phẩm')} placeholder={tr('Nhập tên sản phẩm hoặc mã SKU')}
                             onChange={value => { setSearch(value); setProductId(''); changed(); }} />
                     </div>
-                    {!data.loading && !data.error && search.trim() === keyword && data.totalPages > 1 && (
-                        <p className="text-xs text-store-muted">{tr('Nhập tên cụ thể hoặc mã SKU để thu hẹp kết quả tìm kiếm.')}</p>
-                    )}
-                    <ListStatus
+                <ListStatus
                         loading={false}
                         error={data.loading ? '' : data.error}
                         empty={!data.loading && data.items.length === 0}

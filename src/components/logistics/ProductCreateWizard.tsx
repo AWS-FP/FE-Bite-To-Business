@@ -92,11 +92,29 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
     useEffect(() => {
         if (cropUrl) return () => URL.revokeObjectURL(cropUrl);
     }, [cropUrl]);
-    const [tiers, setTiers] = useState<
+    const [tierInputs, setTiers] = useState<
         { min: string; max: string; price: string; unlimited: boolean }[]
     >(() => product?.tiers.map(t => ({ min: String(t.min), max: t.max == null ? '' : String(t.max), price: String(t.price), unlimited: t.max == null })) ?? []);
+    const tiers = tierInputs.map((tier, index) => index ? tier : { ...tier, min: values.minOrder || '' });
+    const [addingBrand, setAddingBrand] = useState(false);
+    const [brandName, setBrandName] = useState('');
     const [pendingHelper, setPendingHelper] = useState('');
     const [suggestedSku, setSuggestedSku] = useState<{sku:string; rule:string} | null>(null);
+    async function addBrand() {
+        if (!brandName.trim() || pendingHelper) return;
+        setPendingHelper('brand');
+        setError('');
+        try {
+            const result = await http.post('/api/logistics/products/brands', { name: brandName.trim() });
+            const id = result.data.data.id;
+            await queryClient.invalidateQueries({ queryKey: ['ecom','brands'] });
+            setValues(prev => ({ ...prev, brand: id }));
+            setAddingBrand(false);
+            setBrandName('');
+        } catch {
+            setError(english ? 'Could not add brand.' : 'Không thể thêm thương hiệu.');
+        } finally { setPendingHelper(''); }
+    }
     async function suggestSku() {
         setPendingHelper('sku');
         setSuggestedSku(null);
@@ -410,7 +428,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                     (tier.unlimited && i !== sorted.length - 1) ||
                     !Number.isFinite(low) ||
                     !/^\d{1,9}(?:\.\d{1,3})?$/.test(tier.min) ||
-                    low <= 0 ||
+                    low < min ||
                     !Number.isFinite(tierPrice) ||
                     !Number.isInteger(tierPrice) ||
                     tierPrice < 0 ||
@@ -481,7 +499,11 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
             height: optionalNumber('height'),
             technicalVi: sellingSpec.vi,
             technicalEn: sellingSpec.en,
-            storageVi: storageText('vi'),
+            complianceVi: values.complianceVi?.trim() || null,
+                complianceEn: values.complianceEn?.trim() || null,
+                originDetailVi: values.originDetailVi?.trim() || null,
+                originDetailEn: values.originDetailEn?.trim() || null,
+                storageVi: storageText('vi'),
             storageEn: storageText('en'),
             shelfLifeValue: values.shelfLifeValue?.trim() ? Number(values.shelfLifeValue) : null,
             shelfLifeUnit: values.shelfLifeValue?.trim() ? values.shelfLifeUnit || 'MONTH' : null,
@@ -584,7 +606,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 </div>
                 {options?.area ? (
                     <>
-                        <textarea {...props} className={`${inputClass} resize-none`} rows={3} />
+                        <textarea {...props} maxLength={/^(compliance|originDetail)/.test(key) ? 3000 : undefined} className={`${inputClass} resize-none`} rows={3} />
                         <span
                             className={`mt-1 block text-right text-xs font-normal ${countWords(values[key]) > MAX_TEXT_WORDS ? 'text-red-600' : 'text-store-muted'}`}
                         >
@@ -795,7 +817,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
         {
             label: tr('Thể tích (cm³)'),
             hintId: 'spec-hint-volume',
-            hint: tr('Đơn vị cm³ (1 ml = 1 cm³). Nhập xong kích thước thì bấm "Tính từ kích thước".'),
+            hint: tr('Đơn vị cm³ (1 ml = 1 cm³).'),
             input: (
                 <div className="flex gap-2">
                     {numberCell('volume', tr('Thể tích (cm³)'), tr('Ví dụ: 500'))}
@@ -930,20 +952,27 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                         {requiredLabel(tr('Thương hiệu *'))}{' '}
                                         <Select
                                             value={values.brand || ''}
-                                            onValueChange={(value) =>
-                                                setValues({ ...values, brand: value })
-                                            }
+                                            onValueChange={value => {
+                                    setAddingBrand(value === '__add');
+                                    if (value !== '__add') setValues({ ...values, brand: value });
+                                }}
                                             className="mt-2"
                                             searchable
                                             ariaLabel={tr('Thương hiệu *')}
                                         >
                                             <option value="">{tr('Chọn thương hiệu')}</option>
-                                            {brands.map((brand) => (
+                                            <option data-pinned value="__add">{english ? '+ Add brand' : '+ Thêm thương hiệu'}</option>
+                                {brands.map((brand) => (
                                                 <option key={brand.id} value={brand.id}>
                                                     {brand.name}
                                                 </option>
                                             ))}
                                         </Select>
+                            {addingBrand && <div className="mt-2 flex flex-wrap gap-2">
+                                <input className={inputClass} maxLength={150} value={brandName} placeholder={english ? 'New brand' : 'Tên thương hiệu mới'} onChange={ev => setBrandName(ev.target.value)} />
+                                <Button type="button" disabled={!brandName.trim() || !!pendingHelper} onClick={addBrand}>{english ? 'Add and select' : 'Thêm và chọn'}</Button>
+                                <Button type="button" variant="outline" onClick={() => setAddingBrand(false)}>{english ? 'Cancel' : 'Hủy'}</Button>
+                            </div>}
                                     </div>
                                     <div className="block text-sm font-semibold">
                                         {requiredLabel(tr('Xuất xứ *'))}{' '}
@@ -1120,7 +1149,13 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                     </div>
                                 </div>
                                 <div className="space-y-5 border-t border-store-line pt-5">
-                                    {[['storage', tr('Bảo quản và sơ chế')]].map(([key, label]) => (
+                                    {[['originDetail', english ? 'Origin details' : 'Chi tiết nguồn gốc'], ['compliance', english ? 'Food safety & VAT' : 'An toàn thực phẩm và VAT']].map(([key,label]) => (
+                                <div key={key} className="grid gap-4 md:grid-cols-2">
+                                    {field(key+'Vi', label+' · VI', {area:true})}
+                                    {field(key+'En', label+' · EN', {area:true})}
+                                </div>
+                            ))}
+                            {[['storage', tr('Bảo quản và sơ chế')]].map(([key, label]) => (
                                         <div key={key} className="grid grid-cols-2 gap-4">
                                             {field(`${key}Vi`, `${label} · ${tr('Tiếng Việt')} *`, {
                                                 area: true,
@@ -1162,7 +1197,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                 ))}
                                             </select>
                                         </label>
-                                        <span className="pb-3 text-sm font-semibold text-store-ink">{tr('kể từ ngày sản xuất')}</span>
+                                        <span className="pb-3 text-sm font-semibold text-store-ink">{english ? 'from the lot manufacturing date' : 'kể từ ngày sản xuất của lô'}</span>
                                     </div>
                                     {!values.shelfLifeValue?.trim() && values.shelfLifeVi?.trim() && !shelfLifeChanged() && (
                                         <p className="text-xs text-store-muted">{tr('Hạn sử dụng đang lưu')}: {values.shelfLifeVi}</p>
@@ -1282,7 +1317,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                     {field('price', tr('Giá niêm yết (đ) *'), { type: 'number' })}
                                 </div>
                                 <div className="flex items-center justify-between border-t border-store-line pt-5">
-                                    <h3 className="font-semibold">{tr('Bậc giá sỉ')}</h3>
+                                    <h3 className="font-semibold">{tr('Bậc giá sỉ')} · MOQ {values.minOrder}</h3>
                                     <Button
                                         type="button"
                                         disabled={
@@ -1315,7 +1350,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                                     type="number"
                                                     min={key === 'price' ? '0' : '0.001'}
                                                     step={key === 'price' ? '1' : '0.001'}
-                                                    disabled={key === 'max' && tier.unlimited}
+                                                    disabled={(key === 'min' && index === 0) || (key === 'max' && tier.unlimited)}
                                                     placeholder={
                                                         key === 'max' && tier.unlimited
                                                             ? tr('Không giới hạn')
@@ -1416,7 +1451,9 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                         {values.origin || tr('Chưa nhập')}
                                     </p>
                                     <p className="mt-1 text-store-muted">
-                                        {tr('Bảo quản:') + ' '}
+                                        {(values.originDetailVi || values.originDetailEn) && <span className="block break-words">{english ? 'Origin: ' : 'Nguồn gốc: '}{(english ? values.originDetailEn : values.originDetailVi) || values.originDetailVi || values.originDetailEn}</span>}
+                                {(values.complianceVi || values.complianceEn) && <span className="block break-words">{english ? 'Food safety & VAT: ' : 'An toàn thực phẩm và VAT: '}{(english ? values.complianceEn : values.complianceVi) || values.complianceVi || values.complianceEn}</span>}
+                                {tr('Bảo quản:') + ' '}
                                         {storageText(staffLang) || tr('Chưa nhập')}
                                     </p>
                                     <p className="mt-1 text-store-muted">

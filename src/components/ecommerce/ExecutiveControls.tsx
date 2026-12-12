@@ -21,9 +21,7 @@ export function ExecutivePagination({
 
 export function ExecutiveBadge({ status, label }: { status: string; label?: string }) {
     const safe = (status ?? '').toUpperCase();
-    const warm = ['PENDING_APPROVAL', 'PENDING', 'DRAFT', 'REVIEWING'].includes(safe);
-    const good = ['PUBLISHED', 'APPROVED', 'VISIBLE', 'COMPLETED', 'ADDED', 'ACTIVE', 'ENABLED'].includes(safe);
-    return <StatusBadge tone={good ? 'success' : warm ? 'warning' : 'neutral'} className="tracking-wide">{label ?? safe.replace(/_/g, ' ')}</StatusBadge>;
+    return <StatusBadge status={safe} className="tracking-wide">{label ?? safe.replace(/_/g, ' ')}</StatusBadge>;
 }
 
 export function ExecutiveFeedback({ message, error }: { message?: string; error?: boolean }) {

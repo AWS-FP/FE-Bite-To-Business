@@ -10,7 +10,6 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher';
 import WorkspaceAccountMenu from '@/components/common/WorkspaceAccountMenu';
 import LogoutConfirmation from '@/components/common/LogoutConfirmation';
 import { useExecutiveText } from '@/hooks/ecommerce/useExecutiveText';
-import EcommerceWorkspaceSearch from '@/components/ecommerce/EcommerceWorkspaceSearch';
 import '@/components/logistics/logistics.css';
 import ExecutiveConfirmationProvider from '@/components/ecommerce/ExecutiveConfirmationProvider';
 
@@ -73,7 +72,6 @@ function EcommerceWorkspace() {
                         <div><div className="lg-topbar-eyebrow">{tr('KHÔNG GIAN QUẢN TRỊ', 'OPERATIONS WORKSPACE')}</div><div className="lg-topbar-script">{tr('Góc kinh doanh.', 'Commerce desk.')}</div></div>
                     </div>
                     <div className="lg-topbar-actions">
-                        <EcommerceWorkspaceSearch />
                         <LanguageSwitcher />
                         <WorkspaceAccountMenu user={user} roleLabel={tr('Nhân viên E-commerce', 'E-commerce executive')} />
                         <button type="button" className="lg-logout" onClick={() => setConfirmLogout(true)}><LogOut size={16} />{tr('Đăng xuất', 'Sign out')}</button>

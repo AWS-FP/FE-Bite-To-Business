@@ -1,12 +1,13 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import { RotateCcw } from 'lucide-react';
 import type { usePackageReturn } from '@/hooks/customer/usePackageReturn';
 import type { CustomerOrderPackage } from '@/types/customer/order';
 
-const STATUS: Record<CustomerOrderPackage['deliveryStatus'], { label: string; className: string }> = {
-    WAITING: { label: 'Chờ giao', className: 'bg-store-cream text-store-ink border-store-ink/30' },
-    IN_DELIVERY: { label: 'Đang giao', className: 'bg-store-yellow text-store-ink border-store-ink' },
-    DELIVERED: { label: 'Đã giao', className: 'bg-store-green text-white border-store-green' },
-    CANCELLED: { label: 'Đã hủy', className: 'bg-red-50 text-red-700 border-red-200' },
+const STATUS: Record<CustomerOrderPackage['deliveryStatus'], { label: string }> = {
+    WAITING: { label: 'Chờ giao' },
+    IN_DELIVERY: { label: 'Đang giao' },
+    DELIVERED: { label: 'Đã giao' },
+    CANCELLED: { label: 'Đã hủy' },
 };
 
 const RETURN_LABEL = {
@@ -36,7 +37,7 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                     <div key={pack.packageId} className="border-t py-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="m-0 font-bold">{pack.packageName}</p>
-                            <span className={`rounded-full border px-3 py-0.5 text-xs font-bold ${status.className}`}>{status.label}</span>
+                            <StatusBadge status={pack.deliveryStatus}>{status.label}</StatusBadge>
                         </div>
                         <p className="my-1">{pack.deliveryAddress}</p>
                         <p className="m-0 text-xs text-store-muted">
@@ -44,7 +45,7 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                             {pack.recipientName ? ` · ${pack.recipientName}` : ''}
                             {pack.deliveredAt ? ` · Giao lúc ${new Date(pack.deliveredAt).toLocaleString('vi-VN')}` : ''}
                         </p>
-                        {pack.returnStatus && <p className="mb-0 mt-2 text-xs font-semibold text-store-green">{RETURN_LABEL[pack.returnStatus]}</p>}
+                        {pack.returnStatus && <StatusBadge className="mt-2" status={pack.returnStatus}>{RETURN_LABEL[pack.returnStatus]}</StatusBadge>}
                         {pack.returnable && !formOpen && (
                             <button type="button" onClick={() => r.open(pack.packageId)} className="mt-2 inline-flex items-center gap-1.5 rounded border border-store-ink px-3 py-1.5 text-xs font-bold hover:bg-store-cream">
                                 <RotateCcw size={14} aria-hidden="true" /> Trả hàng

@@ -145,6 +145,7 @@
     font-variant-numeric: tabular-nums;
 }
 .finance-chart {
+    overflow-x: auto;
     height: 360px;
     min-width: 0;
     padding: 18px 8px 12px;

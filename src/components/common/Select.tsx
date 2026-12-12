@@ -11,6 +11,7 @@ type OptionProps = {
     children?: ReactNode;
     disabled?: boolean;
     'data-search'?: string;
+    'data-pinned'?: boolean;
 };
 type SelectProps = {
     label?: string;
@@ -66,6 +67,7 @@ export default function Select({
         .map((node) => ({
             value: String(node.props.value ?? optionText(node.props.children)),
             label: optionText(node.props.children),
+            pinned: node.props['data-pinned'],
             searchText: String(node.props['data-search'] ?? ''),
             disabled: Boolean(node.props.disabled),
         }));
@@ -84,7 +86,7 @@ export default function Select({
         searchable && term
             ? options.filter(
                   (option) =>
-                      option.value &&
+                      option.pinned || option.value &&
                       normalizeSearch(`${option.label} ${option.searchText}`).includes(term),
               )
             : options;

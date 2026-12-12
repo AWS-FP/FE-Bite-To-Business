@@ -61,7 +61,7 @@ export function volumeFromDimensions(length?: string, width?: string, height?: s
 export const MAX_TEXT_WORDS = 150;
 export const FREE_TEXT_FIELDS: Record<number, string[]> = {
     0: ['descriptionVi', 'descriptionEn', 'note'],
-    1: ['storageVi', 'storageEn'],
+    1: ['storageVi', 'storageEn', 'originDetailVi', 'originDetailEn', 'complianceVi', 'complianceEn'],
 };
 export function countWords(text: string | undefined): number {
     return text?.trim() ? text.trim().split(/\s+/).length : 0;
