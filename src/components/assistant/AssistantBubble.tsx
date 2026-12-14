@@ -37,6 +37,8 @@ export default function AssistantBubble() {
     const location = useLocation();
     const { i18n } = useTranslation();
     const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'vi';
+    const title = locale === 'en' ? 'Shopping assistant' : 'Trợ lý mua hàng';
+    const newChat = locale === 'en' ? 'New chat' : 'Cuộc trò chuyện mới';
     const { entries, busy, open, pendingPage, pendingRoute, setOpen, send, reset } =
         useAssistantStore();
     const [text, setText] = useState('');
@@ -125,17 +127,23 @@ export default function AssistantBubble() {
                               },
                           })
                 }
-                title={role === 'CUSTOMER' ? undefined : 'Đăng nhập để dùng trợ lý AI'}
+                title={
+                    role === 'CUSTOMER'
+                        ? undefined
+                        : locale === 'en'
+                          ? 'Sign in to chat'
+                          : 'Đăng nhập để dùng trợ lý AI'
+                }
                 className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border-2 border-solid border-store-ink bg-store-yellow px-4 py-3 text-sm font-bold text-store-ink shadow-[0_6px_20px_rgba(0,0,0,0.35)] hover:brightness-95"
             >
-                <Sparkles size={18} aria-hidden="true" /> Trợ lý mua hàng
+                <Sparkles size={18} aria-hidden="true" /> {title}
             </button>
         );
     }
 
     return (
         <section
-            aria-label="Trợ lý mua hàng"
+            aria-label={title}
             className="assistant-panel fixed inset-x-2 bottom-2 z-50 flex h-[min(680px,calc(100dvh-1rem))] flex-col overflow-hidden rounded-xl border border-store-line bg-white shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5"
             style={
                 {
@@ -170,18 +178,18 @@ export default function AssistantBubble() {
             <header className="flex items-center justify-between gap-2 bg-store-green px-4 py-3 text-white">
                 <div>
                     <p className="flex items-center gap-2 text-sm font-bold">
-                        <Sparkles size={16} aria-hidden="true" /> Trợ lý mua hàng
+                        <Sparkles size={16} aria-hidden="true" /> {title}
                     </p>
                 </div>
                 <div className="flex items-center gap-1">
                     <button
                         type="button"
                         onClick={reset}
-                        title="Cuộc trò chuyện mới"
+                        title={newChat}
                         className="rounded border-0 bg-transparent p-1.5 text-white hover:bg-white/10"
                     >
                         <RotateCcw size={16} aria-hidden="true" />
-                        <span className="sr-only">Cuộc trò chuyện mới</span>
+                        <span className="sr-only">{newChat}</span>
                     </button>
                     <button
                         type="button"
@@ -189,7 +197,7 @@ export default function AssistantBubble() {
                         className="rounded border-0 bg-transparent p-1.5 text-white hover:bg-white/10"
                     >
                         <X size={18} aria-hidden="true" />
-                        <span className="sr-only">Đóng</span>
+                        <span className="sr-only">{locale === 'en' ? 'Close' : 'Đóng'}</span>
                     </button>
                 </div>
             </header>
@@ -211,8 +219,8 @@ export default function AssistantBubble() {
                         className="inline-flex items-center gap-2 text-xs text-store-muted"
                         role="status"
                     >
-                        <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Đang tìm
-                        kiếm…
+                        <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                        {locale === 'en' ? 'Searching…' : 'Đang tìm kiếm…'}
                     </p>
                 )}
             </div>
@@ -223,7 +231,11 @@ export default function AssistantBubble() {
                         value={text}
                         onChange={(event) => setText(event.target.value)}
                         maxLength={1000}
-                        placeholder="Hỏi về sản phẩm, giá sỉ, tồn kho…"
+                        placeholder={
+                            locale === 'en'
+                                ? 'Ask about products, wholesale prices, stock…'
+                                : 'Hỏi về sản phẩm, giá sỉ, tồn kho…'
+                        }
                         className="min-w-0 flex-1 rounded border border-store-line bg-white px-3 py-2 text-sm text-store-ink outline-none focus:border-store-green"
                     />
                     <button
@@ -232,7 +244,7 @@ export default function AssistantBubble() {
                         className="rounded bg-store-green px-3 text-white disabled:opacity-40"
                     >
                         <Send size={16} aria-hidden="true" />
-                        <span className="sr-only">Gửi</span>
+                        <span className="sr-only">{locale === 'en' ? 'Send' : 'Gửi'}</span>
                     </button>
                 </div>
                 <label className="mt-1 flex items-center gap-1 text-[11px] text-store-muted">
@@ -267,7 +279,7 @@ function Entry({ entry }: { entry: ChatEntry }) {
         <div className="space-y-2">
             {entry.text && (
                 <p
-                    className={`max-w-[90%] rounded-lg px-3 py-2 text-sm ${entry.error ? 'bg-red-50 text-red-800' : 'bg-white text-black shadow-sm'}`}
+                    className={`max-w-[90%] whitespace-pre-line break-words rounded-lg px-3 py-2 text-sm ${entry.error ? 'bg-red-50 text-red-800' : 'bg-white text-black shadow-sm'}`}
                 >
                     {entry.text}
                 </p>

@@ -16,12 +16,10 @@ export function newConversation() {
 }
 
 export function chatHistory(entries: ChatEntry[]): AgentMessage[] {
-    const messages: AgentMessage[] = [];
-    for (const { role, text, error } of entries) {
-        if (role === 'system' || !text || error) continue;
-        messages.push({ role, content: role === 'assistant' ? text.slice(0, 4000) : text });
-    }
-    return messages.slice(-10);
+    return entries
+        .filter((entry) => entry.role === 'user' && entry.text && !entry.error)
+        .slice(-4)
+        .map((entry) => ({ role: 'user', content: entry.text! }));
 }
 
 // BE kiểm tra tồn kho. Chỉ giỏ trên trình duyệt biết khách đã thêm bao nhiêu.
