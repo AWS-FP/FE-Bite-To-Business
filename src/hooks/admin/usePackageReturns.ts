@@ -20,10 +20,12 @@ export function usePackageReturns() {
     const decide = useMutation({
         mutationFn: (input: { id: string; accept: boolean; note?: string }) =>
             input.accept ? acceptPackageReturn(input.id) : rejectPackageReturn(input.id, input.note ?? ''),
-        onSuccess: (_, input) => {
+        onSuccess: (result, input) => {
             setFeedback({
                 message: input.accept
-                    ? 'Đã chấp nhận trả hàng: hàng đã được nhập lại kho và khách sẽ nhận email.'
+                    ? result.kind === 'OVERDUE'
+                        ? 'Đã nhập lại kho hàng của kiện quá hạn giao. Bước tiếp theo: chuyển khoản hoàn tiền cho khách.'
+                        : 'Đã chấp nhận trả hàng: hàng đã được nhập lại kho và khách sẽ nhận email.'
                     : 'Đã từ chối yêu cầu trả hàng và báo cho khách.',
                 error: false,
             });

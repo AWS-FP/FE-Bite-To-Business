@@ -5,3 +5,6 @@ export interface PackageReturnRequest {
     accountNumber: string;
     accountName: string;
 }
+
+/** Tài khoản nhận tiền hoàn cho kiện quá hạn giao. */
+export type RefundAccountRequest = Omit<PackageReturnRequest, 'reason'>;
