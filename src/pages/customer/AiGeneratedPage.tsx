@@ -16,7 +16,7 @@ import {
 import { useAuthStore } from '@/store/admin/authStore';
 
 const DEFAULT_PROMPT = 'Gợi ý trang mua sắm phù hợp với tôi';
-const CACHE_PREFIX = 'btb.aiPage:catalog10:';
+const CACHE_PREFIX = 'btb.aiPage:catalog11:';
 const CACHE_MS = 30 * 60 * 1000;
 
 type View = {

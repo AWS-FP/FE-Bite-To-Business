@@ -19,6 +19,8 @@ export type A2uiProduct = {
     saleActive: boolean;
     minOrderQuantity: number;
     quantityStep: number;
+    /** Quantity explicitly mentioned for this selling unit. Preview only. */
+    previewQuantity?: number;
     priceTiers: { minQuantity: number; maxQuantity: number | null; unitPrice: number }[];
     inventoryAvailable: boolean;
     availableQuantity?: number | null;
