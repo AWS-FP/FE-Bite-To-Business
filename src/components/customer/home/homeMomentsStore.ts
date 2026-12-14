@@ -91,10 +91,12 @@ export const useHomeMoments = create<MomentsState>((set, get) => ({
         if (current.key === key && current.status !== 'idle') return;
         abort?.abort();
         abort = null;
+        const dismissed = current.key === key ? current.dismissed : {};
         const cached = readCache(key);
         if (cached) {
             set({
                 key,
+                dismissed,
                 status: 'done',
                 moments: applyAll(cached.moments),
                 captions: cached.captions,
@@ -103,12 +105,14 @@ export const useHomeMoments = create<MomentsState>((set, get) => ({
         }
         const controller = new AbortController();
         abort = controller;
-        set({ key, status: 'loading', moments: {}, captions: {} });
+        set({ key, dismissed, status: 'loading', moments: {}, captions: {} });
         const started = performance.now();
         let raw: RawMoment[] = [];
         let captions: Partial<Record<MomentSlot, Caption>> = {};
         const onEvent = (event: AgentEvent) => {
-            if (controller.signal.aborted || event.type !== 'CUSTOM') return;
+            if (controller.signal.aborted) return;
+            if (event.type === 'RUN_ERROR') throw new Error(event.message);
+            if (event.type !== 'CUSTOM') return;
             if (event.name === 'home_moment') {
                 // Mỗi khối đến riêng, khối nào có dữ liệu trước hiện trước.
                 const item = event.value as RawMoment;
