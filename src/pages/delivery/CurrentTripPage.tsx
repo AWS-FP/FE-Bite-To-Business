@@ -1,3 +1,4 @@
+import { displayReference } from '@/utils/orderReference';
 import { RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/common/Button';
@@ -73,6 +74,7 @@ export default function CurrentTripPage() {
                                     <tr key={parcel.packageId} className="border-t border-store-line/70 hover:bg-store-cream/50">
                                         <td className={td}>
                                             <p className="m-0 font-semibold">{parcel.packageName}</p>
+                                            <span className="font-mono text-xs text-store-green">{displayReference(parcel.packageNumber, 'PKG')}</span>
                                             {parcel.customerName && <p className="m-0 text-xs text-store-muted">{parcel.customerName}</p>}
                                             {parcel.note && <p className="m-0 mt-1 text-xs text-store-muted">{vi ? 'Ghi chú' : 'Note'}: {parcel.note}</p>}
                                         </td>
@@ -126,7 +128,10 @@ export default function CurrentTripPage() {
                                 {ready.content.flatMap((order) => order.packages.map((parcel, index) => (
                                     <tr key={parcel.id} className={`${index === 0 ? 'border-t border-store-line/70' : ''} hover:bg-store-cream/50`}>
                                         <td className={`${td} font-semibold`}>{index === 0 ? order.customerName : ''}</td>
-                                        <td className={td}>{parcel.name}</td>
+                                        <td className={td}>
+                                            <p className="m-0 font-semibold">{parcel.name}</p>
+                                            <span className="font-mono text-xs text-store-green">{displayReference(parcel.number, 'PKG')}</span>
+                                        </td>
                                         <td className={`${td} max-w-[320px]`}>{parcel.address}</td>
                                         <td className={`${td} text-right`}>
                                             <Button type="button" variant="primary" disabled={!!claiming || loading} onClick={() => void receive(parcel.id)}>

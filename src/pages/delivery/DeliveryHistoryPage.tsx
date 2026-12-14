@@ -1,3 +1,4 @@
+import { displayReference } from '@/utils/orderReference';
 import { RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/common/Button';
@@ -68,6 +69,7 @@ export default function DeliveryHistoryPage() {
                                         <td className={`${td} whitespace-nowrap`}>{deliveredAt(parcel.deliveredAt, vi)}</td>
                                         <td className={td}>
                                             <p className="m-0 font-semibold">{parcel.packageName}</p>
+                                            <span className="font-mono text-xs text-store-green">{displayReference(parcel.packageNumber, 'PKG')}</span>
                                             {parcel.customerName && <p className="m-0 text-xs text-store-muted">{parcel.customerName}</p>}
                                         </td>
                                         <td className={td}>
