@@ -113,7 +113,10 @@ export default function DistributionExplorer({
         let disposed = false;
         let map: Map | undefined;
         let observer: ResizeObserver | undefined;
-        let timeout: number | undefined;
+        // Tính cả thời gian tải SDK để khung không chờ mãi nếu mạng chậm.
+        const timeout = window.setTimeout(() => {
+            if (!disposed) setMapError(true);
+        }, 20000);
         loadVietMap()
             .then((vietmap) => {
                 if (disposed || !mapContainer.current) return;
@@ -141,11 +144,9 @@ export default function DistributionExplorer({
                     .addTo(map);
                 observer = new ResizeObserver(() => map?.resize());
                 observer.observe(mapContainer.current);
-                timeout = window.setTimeout(() => {
-                    if (!disposed) setMapError(true);
-                }, 20000);
             })
             .catch(() => {
+                window.clearTimeout(timeout);
                 if (!disposed) setMapError(true);
             });
         return () => {
@@ -376,7 +377,7 @@ export default function DistributionExplorer({
             className="mt-6 grid items-stretch gap-4 lg:grid-cols-[minmax(300px,2fr)_minmax(0,3fr)]"
             aria-label={t('distribution.estimateTitle')}
         >
-            <div className="min-w-0 rounded-xl bg-store-cream p-4 text-store-ink sm:p-6">
+            <div className="min-w-0 rounded-xl border-2 border-solid border-store-ink bg-store-cream p-4 text-store-ink sm:p-6">
                 <div className="mb-5 flex items-center gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-store-yellow">
                         <Truck size={22} />
@@ -543,17 +544,24 @@ export default function DistributionExplorer({
                     )}
                 </p>
             </div>
-            <div className="relative min-h-[420px] overflow-hidden rounded-xl bg-store-cream lg:min-h-[620px]">
+            <div className="relative isolate min-h-[420px] min-w-0 overflow-hidden rounded-xl border-2 border-solid border-store-ink bg-store-cream lg:min-h-[620px]">
                 {/* VietMap gắn CSS .vietmapgl-map { position: relative } lúc chạy, đè lên "absolute" của Tailwind
                     nếu đặt cùng một thẻ (khung cao 0px, bản đồ bị cắt mất). Lớp ngoài giữ vị trí, lớp trong để
                     thư viện vẽ bản đồ và cao 100%. */}
-                <div className="absolute inset-0">
+                <div className="absolute inset-0 z-0">
                     <div
                         ref={mapContainer}
                         className="h-full w-full"
                         aria-label={t('distribution.mapLabel')}
                     />
                 </div>
+                {tileKey && !mapReady && !mapError && (
+                    <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status">
+                        <span className="rounded-lg bg-white px-4 py-3 font-semibold text-store-ink shadow-sm">
+                            {t('distribution.mapLoading')}
+                        </span>
+                    </div>
+                )}
                 {(!tileKey || mapError) && (
                     <div
                         className="absolute inset-0 grid place-items-center bg-store-cream p-6 text-center text-store-ink"

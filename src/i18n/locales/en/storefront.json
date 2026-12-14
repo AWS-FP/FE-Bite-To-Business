@@ -182,6 +182,7 @@
         "resetBearing": "Reset bearing to north",
         "originMarker": "Starting point",
         "deliveryMarker": "Delivery location, drag to adjust",
+        "mapLoading": "Loading map…",
         "mapNotConfigured": "Vietmap has not been configured.",
         "mapUnavailable": "The Vietmap map could not be loaded.",
         "branch": "{{name}} branch",
