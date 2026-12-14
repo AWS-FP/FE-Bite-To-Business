@@ -26,7 +26,11 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     );
 }
 
-/** Form khách đã gửi, kèm nút chấp nhận (nhập lại kho + email cho khách) hoặc từ chối. */
+/**
+ * Chi tiết một yêu cầu, hai loại:
+ * - RETURN (khách trả hàng): chấp nhận (nhập lại kho + email cho khách) hoặc từ chối.
+ * - OVERDUE (kiện quá hạn giao, hệ thống tạo): nhập lại kho rồi hoàn đủ tiền, không có từ chối.
+ */
 function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
     item: PackageReturn;
     busy: boolean;
@@ -37,11 +41,12 @@ function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
 }) {
     const [rejecting, setRejecting] = useState(false);
     const [note, setNote] = useState('');
+    const overdue = item.kind === 'OVERDUE';
     return (
         <section className="rounded-[3px] border border-black bg-white p-6" aria-labelledby="return-detail-title">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-store-muted">Yêu cầu trả hàng</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-store-muted">{overdue ? 'Kiện quá hạn giao' : 'Yêu cầu trả hàng'}</p>
                     <h2 id="return-detail-title" className="mt-1 text-xl font-bold">{item.packageName}</h2>
                 </div>
                 <AdminButton onClick={onClose}>Đóng</AdminButton>
@@ -53,13 +58,13 @@ function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
                 <Row label="Liên hệ">{item.contactPhone} · {item.contactEmail}</Row>
                 <Row label="Mã giao dịch">{item.paymentNumber ?? '—'}</Row>
                 <Row label="Địa chỉ giao">{item.deliveryAddress}</Row>
-                <Row label="Ngày giao">{item.deliveryDate} · giao lúc {time(item.deliveredAt)}</Row>
-                <Row label="Gửi yêu cầu lúc">{time(item.createdAt)}</Row>
-                <Row label="Lý do trả hàng"><span className="whitespace-pre-wrap">{item.reason}</span></Row>
-                <Row label="Tiền hàng của kiện"><strong>{item.packageAmount == null ? 'Cần đối soát' : money(item.packageAmount)}</strong></Row>
-                <Row label="Phí trả hàng (2%)">{item.returnFee == null ? 'Cần đối soát' : money(item.returnFee)}</Row>
-                <Row label="Tiền dự kiến hoàn"><strong>{item.refundAmount == null ? 'Cần đối soát' : money(item.refundAmount)}</strong></Row>
-                <Row label="Hoàn tiền về">{item.recipientBank} · {item.recipientAccount} · {item.recipientName}</Row>
+                <Row label="Ngày giao">{item.deliveryDate} · {overdue ? 'chưa giao' : `giao lúc ${time(item.deliveredAt)}`}</Row>
+                <Row label={overdue ? 'Hệ thống tạo lúc' : 'Gửi yêu cầu lúc'}>{time(item.createdAt)}</Row>
+                <Row label={overdue ? 'Lý do' : 'Lý do trả hàng'}><span className="whitespace-pre-wrap">{item.reason}</span></Row>
+                <Row label={overdue ? 'Khách đã trả cho kiện' : 'Tiền hàng của kiện'}><strong>{item.packageAmount == null ? 'Cần đối soát' : money(item.packageAmount)}</strong></Row>
+                <Row label={overdue ? 'Phí' : 'Phí trả hàng (2%)'}>{overdue ? 'Không thu (lỗi giao hàng)' : item.returnFee == null ? 'Cần đối soát' : money(item.returnFee)}</Row>
+                <Row label={overdue ? 'Tiền hoàn (cả phí ship)' : 'Tiền dự kiến hoàn'}><strong>{item.refundAmount == null ? 'Cần đối soát' : money(item.refundAmount)}</strong></Row>
+                <Row label="Hoàn tiền về">{item.recipientAccount ? `${item.recipientBank} · ${item.recipientAccount} · ${item.recipientName}` : 'Khách chưa nhập tài khoản'}</Row>
                 {item.reviewNote && <Row label="Lý do từ chối">{item.reviewNote}</Row>}
                 {item.reviewedAt && <Row label="Xử lý lúc">{time(item.reviewedAt)}</Row>}
                 {item.refundedAt && <Row label="Hoàn tiền lúc">{time(item.refundedAt)}</Row>}
@@ -68,13 +73,17 @@ function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
             {item.status === 'REQUESTED' && !rejecting && (
                 <div className="mt-5 flex flex-wrap gap-3">
                     <Button type="button" disabled={busy} onClick={onAccept} variant="primary">
-                        {busy ? 'Đang xử lý...' : 'Chấp nhận trả hàng'}
+                        {busy ? 'Đang xử lý...' : overdue ? 'Nhập lại kho' : 'Chấp nhận trả hàng'}
                     </Button>
-                    <Button type="button" disabled={busy} onClick={() => setRejecting(true)} variant="dangerOutline">
-                        Từ chối
-                    </Button>
+                    {!overdue && (
+                        <Button type="button" disabled={busy} onClick={() => setRejecting(true)} variant="dangerOutline">
+                            Từ chối
+                        </Button>
+                    )}
                     <p className="m-0 w-full text-xs text-store-muted">
-                        Xác nhận sẽ nhập lại hàng của kiện vào kho và gửi email cho khách. Tiền hàng chuyển khoản thủ công vào tài khoản ở trên.
+                        {overdue
+                            ? 'Kiện chưa rời kho: bấm để trả phần hàng đang giữ cho kiện về tồn kho bán được. Khách đã nhận email xin lỗi; sau đó chuyển khoản hoàn tiền thủ công.'
+                            : 'Xác nhận sẽ nhập lại hàng của kiện vào kho và gửi email cho khách. Tiền hàng chuyển khoản thủ công vào tài khoản ở trên.'}
                     </p>
                 </div>
             )}
@@ -94,8 +103,12 @@ function ReturnDetail({ item, busy, onAccept, onReject, onRefund, onClose }: {
             )}
             {item.status === 'ACCEPTED' && !item.refundedAt && item.refundAmount != null && (
                 <div className="mt-5 space-y-3">
-                    <p className="text-sm">Sau khi chuyển khoản thủ công, bấm nút bên dưới để ghi nhận khoản tiền đã hoàn.</p>
-                    <Button type="button" onClick={onRefund} disabled={busy} variant="primary">{busy ? 'Đang ghi nhận...' : 'Đã hoàn tiền'}</Button>
+                    <p className="text-sm">
+                        {item.recipientAccount
+                            ? 'Sau khi chuyển khoản thủ công, bấm nút bên dưới để ghi nhận khoản tiền đã hoàn.'
+                            : 'Khách chưa nhập tài khoản nhận tiền ở trang đơn hàng. Có thể liên hệ khách theo thông tin ở trên.'}
+                    </p>
+                    <Button type="button" onClick={onRefund} disabled={busy || !item.recipientAccount} variant="primary">{busy ? 'Đang ghi nhận...' : 'Đã hoàn tiền'}</Button>
                 </div>
             )}
         </section>
@@ -106,14 +119,14 @@ export default function PackageReturnsPage() {
     const r = usePackageReturns();
 
     useEffect(() => {
-        document.title = 'Yêu cầu trả hàng | Bite to Business';
+        document.title = 'Trả hàng & hoàn tiền | Bite to Business';
     }, []);
 
     return (
         <>
             <AdminPageHeader
                 eyebrow="PACKAGE RETURNS"
-                title="Yêu cầu trả hàng"
+                title="Trả hàng & hoàn tiền"
             >
                 <AdminButton icon="refresh" busy={r.list.isFetching} onClick={() => void r.list.refetch()}>Làm mới</AdminButton>
             </AdminPageHeader>
@@ -143,6 +156,7 @@ export default function PackageReturnsPage() {
                                     <button type="button" onClick={() => r.setSelectedId(item.id)} className={`flex w-full items-start justify-between gap-3 bg-transparent px-6 py-4 text-left hover:bg-surface-soft ${r.selected?.id === item.id ? 'bg-surface-soft' : ''}`}>
                                         <span className="min-w-0">
                                             <strong className="block truncate text-sm">{item.packageName}</strong>
+                                            {item.kind === 'OVERDUE' && <span className="mt-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">Quá hạn giao</span>}
                                             <span className="block text-xs text-store-muted">{item.companyName || item.contactName} · {time(item.createdAt)}</span>
                                         </span>
                                         <StatusBadge status={item.status}>{STATUS_LABEL[item.status]}</StatusBadge>

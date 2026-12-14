@@ -534,15 +534,15 @@ export default function DistributionExplorer({
                     )}{' '}
                     <ArrowRight size={18} />
                 </button>
-                <p className="m-0 mt-2 text-xs text-store-muted">
-                    {t(
-                        onAddressSelected || backToPackage
-                            ? 'distribution.useAddressHintBackToPackage'
-                            : cartCount > 0
-                              ? 'distribution.useAddressHintQuote'
-                              : 'distribution.useAddressHintCatalog',
-                    )}
-                </p>
+                {!onAddressSelected && !backToPackage && (
+                    <p className="m-0 mt-2 text-xs text-store-muted">
+                        {t(
+                            cartCount > 0
+                                ? 'distribution.useAddressHintQuote'
+                                : 'distribution.useAddressHintCatalog',
+                        )}
+                    </p>
+                )}
             </div>
             <div className="relative isolate min-h-[420px] min-w-0 overflow-hidden rounded-xl border-2 border-solid border-store-ink bg-store-cream lg:min-h-[620px]">
                 {/* VietMap gắn CSS .vietmapgl-map { position: relative } lúc chạy, đè lên "absolute" của Tailwind
