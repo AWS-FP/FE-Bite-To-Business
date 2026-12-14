@@ -1,4 +1,4 @@
-import type { AgentEvent } from './agentClient';
+import { agentEventSchema, type AgentEvent } from './agentEvents';
 
 // SSE tách các sự kiện bằng dòng trống. Một gói mạng có thể cắt giữa một chữ tiếng Việt.
 export async function readAgentStream(
@@ -36,7 +36,8 @@ function parseEvent(block: string): AgentEvent | undefined {
         .join('\n');
     if (!data) return;
     try {
-        return JSON.parse(data) as AgentEvent;
+        const event = agentEventSchema.safeParse(JSON.parse(data));
+        return event.success ? event.data : undefined;
     } catch {
         // Chỉ bỏ qua JSON hỏng. Lỗi khi xử lý sự kiện phải được báo cho nơi gọi.
         return;

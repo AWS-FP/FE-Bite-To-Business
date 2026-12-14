@@ -1,3 +1,4 @@
+import type { AgentEvent } from './agentEvents';
 import { readAgentStream } from './agentStream';
 import { env } from '@/lib/env';
 import { personalizationEnabled } from '../telemetry/interactionTracker';
@@ -18,15 +19,7 @@ export type AgentState = {
     currentProductId?: string;
 };
 
-export type AgentEvent =
-    | { type: 'RUN_STARTED'; runId: string }
-    | { type: 'TEXT_MESSAGE_START'; messageId: string }
-    | { type: 'TEXT_MESSAGE_CONTENT'; messageId: string; delta: string }
-    | { type: 'TEXT_MESSAGE_END'; messageId: string }
-    | { type: 'CUSTOM'; name: string; value: unknown }
-    | { type: 'STATE_SNAPSHOT'; snapshot: AgentState }
-    | { type: 'RUN_FINISHED'; runId: string }
-    | { type: 'RUN_ERROR'; code: string; message: string };
+export type { AgentEvent } from './agentEvents';
 
 export type AgentMessage = { role: 'user' | 'assistant'; content: string };
 
