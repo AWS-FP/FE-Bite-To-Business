@@ -5,6 +5,7 @@ import { isAxiosError } from 'axios';
 import { useLocation, useParams } from 'react-router-dom';
 import StorefrontLayout from '@/layouts/StorefrontLayout';
 import OrderStatusBadge from '@/components/customer/order/OrderStatusBadge';
+import OrderReference from '@/components/customer/order/OrderReference';
 import { paymentStatusLabel } from '@/utils/orderStatus';
 import { ROUTES } from '@/router/routes';
 import { useAuthStore } from '@/store/admin/authStore';
@@ -199,10 +200,10 @@ export default function OrderStatusPage() {
                                 <h1 className="m-0 font-heading text-4xl">
                                     Đơn hàng của {customerName}
                                 </h1>
-                                <p className="text-xs text-store-muted">
-                                    Tạo lúc{' '}
-                                    {new Date(detail.order.createdAt).toLocaleString('vi-VN')}
-                                </p>
+                                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-store-muted">
+                                    <OrderReference key={detail.order.orderId} number={detail.order.orderNumber} />
+                                    <span>Tạo lúc {new Date(detail.order.createdAt).toLocaleString('vi-VN')}</span>
+                                </div>
                             </div>
                             <OrderStatusBadge
                                 status={detail.order.status}

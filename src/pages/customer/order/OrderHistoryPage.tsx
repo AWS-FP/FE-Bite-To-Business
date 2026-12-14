@@ -7,6 +7,8 @@ import { ROUTES } from '@/router/routes';
 import { useCustomerOrders } from '@/hooks/customer/useCustomerOrders';
 import type { CustomerOrderGroup } from '@/types/customer/order';
 import PageNav from '@/components/common/PageNav';
+import Pagination from '@/components/common/Pagination';
+import OrderReference from '@/components/customer/order/OrderReference';
 import { RotateCcw } from 'lucide-react';
 import { useReorderOrder } from '@/hooks/customer/useReorderOrder';
 
@@ -95,8 +97,9 @@ function OrderList({ group, empty }: { group: CustomerOrderGroup; empty: string 
                         >
                             <div className="flex flex-wrap justify-between gap-4">
                                 <div>
-                                    <h2 className="m-0 text-lg font-extrabold">
-                                        #{order.orderNumber}
+                                    <h2 className="m-0 flex flex-wrap items-center gap-2 text-lg font-extrabold">
+                                        Đơn hàng
+                                        <OrderReference number={order.orderNumber} />
                                     </h2>
                                     <p className="mt-1 text-xs text-store-muted">
                                         {new Date(order.createdAt).toLocaleString('vi-VN')}
@@ -131,26 +134,9 @@ function OrderList({ group, empty }: { group: CustomerOrderGroup; empty: string 
                     ))}
             </div>
             {orders && orders.totalPages > 1 && (
-                <div className="mt-6 flex items-center justify-between text-xs">
-                    <button
-                        type="button"
-                        disabled={page === 0}
-                        onClick={() => goToPage(page - 1)}
-                        className="rounded border px-4 py-2 disabled:opacity-40"
-                    >
-                        Trang trước
-                    </button>
-                    <span>
-                        Trang {page + 1} / {orders.totalPages} · {orders.totalElements} đơn
-                    </span>
-                    <button
-                        type="button"
-                        disabled={page + 1 >= orders.totalPages}
-                        onClick={() => goToPage(page + 1)}
-                        className="rounded border px-4 py-2 disabled:opacity-40"
-                    >
-                        Trang sau
-                    </button>
+                <div className="mt-6 text-center">
+                    <p className="m-0 text-sm text-store-muted">{orders.totalElements} đơn hàng</p>
+                    <Pagination page={page} totalPages={orders.totalPages} loading={loading} onPageChange={goToPage} />
                 </div>
             )}
         </>

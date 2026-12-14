@@ -1,3 +1,4 @@
+import { displayReference } from '@/utils/orderReference';
 import StatusBadge from '@/components/common/StatusBadge';
 import { RotateCcw } from 'lucide-react';
 import type { usePackageReturn } from '@/hooks/customer/usePackageReturn';
@@ -42,7 +43,12 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                 return (
                     <div key={pack.packageId} className="border-t py-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="m-0 font-bold">{pack.packageName}</p>
+                            <p className="m-0 flex flex-wrap items-center gap-2 font-bold">
+                                {pack.packageName}
+                                <span className="rounded-md bg-surface-green px-2 py-1 font-mono text-xs text-store-green">
+                                    {displayReference(pack.packageNumber, 'PKG')}
+                                </span>
+                            </p>
                             <StatusBadge status={pack.deliveryStatus}>{status.label}</StatusBadge>
                         </div>
                         <p className="my-1">{pack.deliveryAddress}</p>

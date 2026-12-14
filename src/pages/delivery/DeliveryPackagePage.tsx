@@ -1,3 +1,4 @@
+import { displayReference } from '@/utils/orderReference';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -59,6 +60,8 @@ export default function DeliveryPackagePage() {
                 <div className="grid gap-6 lg:grid-cols-[minmax(300px,1fr)_2fr]">
                     <DeliverySection title={vi ? 'Thông tin giao hàng' : 'Delivery info'}>
                         <dl className="m-0">
+                            <Row label={vi ? 'Mã đơn hàng' : 'Order number'}>{displayReference(parcel.orderNumber, 'ORD')}</Row>
+                            <Row label={vi ? 'Mã kiện' : 'Package number'}>{displayReference(parcel.packageNumber, 'PKG')}</Row>
                             <Row label={vi ? 'Người nhận' : 'Recipient'}><strong>{parcel.recipientName || '—'}</strong></Row>
                             <Row label={vi ? 'Số điện thoại' : 'Phone'}>
                                 {parcel.recipientPhone ? <a className="text-store-green" href={`tel:${parcel.recipientPhone}`}>{parcel.recipientPhone}</a> : '—'}
