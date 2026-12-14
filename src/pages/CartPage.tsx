@@ -1139,8 +1139,8 @@ export default function CartPage() {
             </main>
             <Footer />
             {mapOpen && (
-                <div role="dialog" aria-modal="true" aria-labelledby="delivery-map-title" className="fixed inset-0 z-[100] overflow-y-auto bg-store-cream text-store-ink">
-                    <div className="mx-auto max-w-[1440px] px-8 py-8">
+                <div role="dialog" aria-modal="true" aria-labelledby="delivery-map-title" className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-store-green text-store-cream">
+                    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">
                         <button type="button" className={secondary} onClick={() => setMapOpen(false)}>
                             <ArrowLeft size={17} /> {t('back')}
                         </button>
