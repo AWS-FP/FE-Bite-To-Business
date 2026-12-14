@@ -1,4 +1,4 @@
-import { MessageProcessor, type ActionPayload } from '@a2ui/web_core/v0_9';
+import { A2uiMessageListSchema, MessageProcessor, type ActionPayload } from '@a2ui/web_core/v0_9';
 import type { ReactComponentImplementation } from '@a2ui/react/v0_9';
 import { ALLOWED_ACTIONS, btbCatalog, BTB_CATALOG_ID } from '../catalog/btbCatalog';
 import type { A2uiProduct } from '../catalog/productTypes';
@@ -13,11 +13,6 @@ export type ActionHandler = (action: ActionPayload, product: A2uiProduct | null)
 
 let actionHandler: ActionHandler | null = null;
 let processor: MessageProcessor<ReactComponentImplementation> | null = null;
-/** Data model gốc của từng surface, để action tìm lại sản phẩm thật (giá/MOQ/tồn) mà không tin context. */
-const surfaceData = new Map<string, unknown>();
-/** Message updateComponents gần nhất của từng surface, dùng cho cây widget. */
-const surfaceTrees = new Map<string, unknown>();
-
 export function setA2uiActionHandler(handler: ActionHandler | null) {
     actionHandler = handler;
 }
@@ -46,35 +41,111 @@ export function getProcessor() {
     return processor;
 }
 
-/** Đưa message A2UI vào processor; message sai catalog/schema bị bỏ để không làm vỡ giao diện. */
-export function applyA2ui(messages: unknown[]): string | undefined {
-    let surfaceId: string | undefined;
-    for (const message of messages) {
-        try {
-            const create = (message as { createSurface?: { surfaceId: string; catalogId: string } })
-                .createSurface;
-            if (create && create.catalogId !== BTB_CATALOG_ID) continue;
-            if (create && getProcessor().model.surfacesMap.has(create.surfaceId)) {
-                surfaceId = create.surfaceId;
-                continue;
+// Development diagnostics store operation names only. Surface disposal releases the trace.
+const traces = new WeakMap<object, string[]>();
+
+export function getMessageTrace(surfaceId: string): readonly string[] {
+    const surface = getSurface(surfaceId);
+    return surface ? (traces.get(surface) ?? []) : [];
+}
+
+// Validate the whole batch before touching an active surface. The SDK owns the
+// data model and component map, including incremental updates and deletions.
+function validateBatch(messages: unknown[]) {
+    const batch = A2uiMessageListSchema.parse(messages);
+    const active = new Set(getProcessor().model.surfacesMap.keys());
+    for (const message of batch) {
+        const operation =
+            'createSurface' in message
+                ? message.createSurface
+                : 'updateComponents' in message
+                  ? message.updateComponents
+                  : 'updateDataModel' in message
+                    ? message.updateDataModel
+                    : message.deleteSurface;
+        const id = operation.surfaceId;
+        if (message.version !== 'v0.9' || !/^(chat|page)-[a-z0-9-]{1,40}$/.test(id))
+            throw new Error('Invalid protocol version or surface ID');
+        if ('createSurface' in message) {
+            const create = message.createSurface;
+            if (
+                create.catalogId !== BTB_CATALOG_ID ||
+                create.sendDataModel !== undefined ||
+                create.theme !== undefined
+            )
+                throw new Error('Unsupported catalog or surface options');
+            active.add(id);
+            continue;
+        }
+        if (!active.has(id)) throw new Error('Unknown surface');
+        if ('deleteSurface' in message) active.delete(id);
+        if ('updateDataModel' in message) {
+            const path = message.updateDataModel.path ?? '/';
+            if (
+                !/^(?:\/|(?:\/[A-Za-z0-9_-]+)+)$/.test(path) ||
+                path
+                    .split('/')
+                    .some((key) => ['__proto__', 'prototype', 'constructor'].includes(key))
+            )
+                throw new Error('Invalid data path');
+        }
+        if ('updateComponents' in message) {
+            const nodes = message.updateComponents.components;
+            const ids = new Set<string>();
+            if (nodes.length > (id.startsWith('chat-') ? 25 : 45))
+                throw new Error('Too many components');
+            for (const node of nodes) {
+                if (
+                    typeof node.id !== 'string' ||
+                    !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(node.id) ||
+                    ids.has(node.id) ||
+                    !btbCatalog.components.has(node.component)
+                )
+                    throw new Error('Invalid component or duplicate ID');
+                ids.add(node.id);
             }
-            getProcessor().processMessages(message as never);
-            surfaceId = create?.surfaceId ?? surfaceId;
-            const data = (
-                message as {
-                    updateDataModel?: { surfaceId: string; path?: string; value?: unknown };
-                }
-            ).updateDataModel;
-            if (data && (!data.path || data.path === '/'))
-                surfaceData.set(data.surfaceId, data.value);
-            const tree = (message as { updateComponents?: { surfaceId: string } }).updateComponents;
-            if (tree) surfaceTrees.set(tree.surfaceId, message);
-        } catch (error) {
-            console.warn('A2UI message rejected', error);
-            trackEvent('a2ui_rejected', { value: { reason: String(error).slice(0, 200) } });
         }
     }
-    return surfaceId;
+    return batch;
+}
+
+export function applyA2ui(messages: unknown[]): string | undefined {
+    let surfaceId: string | undefined;
+    const created: string[] = [];
+    try {
+        for (const message of validateBatch(messages)) {
+            if ('createSurface' in message) {
+                surfaceId = message.createSurface.surfaceId;
+                // Rehydrating the same saved conversation can replay a creation.
+                if (getSurface(surfaceId)) continue;
+                created.push(surfaceId);
+            } else if ('updateComponents' in message) {
+                surfaceId = message.updateComponents.surfaceId;
+            } else if ('updateDataModel' in message) {
+                surfaceId = message.updateDataModel.surfaceId;
+            } else if (message.deleteSurface.surfaceId === surfaceId) surfaceId = undefined;
+            getProcessor().processMessages(message);
+            if (import.meta.env.DEV && surfaceId) {
+                const surface = getSurface(surfaceId);
+                const operation = Object.keys(message).find((key) => key !== 'version');
+                if (surface && operation) {
+                    const recent = traces.get(surface) ?? [];
+                    traces.set(surface, [...recent.slice(-15), operation]);
+                }
+            }
+        }
+        return surfaceId;
+    } catch {
+        created.forEach(disposeSurface);
+        trackEvent('a2ui_rejected', { value: { reason: 'Invalid A2UI batch' } });
+        return undefined;
+    }
+}
+
+export function disposeSurface(surfaceId?: string) {
+    if (surfaceId && getSurface(surfaceId)) {
+        getProcessor().processMessages({ version: 'v0.9', deleteSurface: { surfaceId } });
+    }
 }
 
 export function getSurface(surfaceId: string | undefined) {
@@ -82,19 +153,23 @@ export function getSurface(surfaceId: string | undefined) {
 }
 
 export function getSurfaceTree(surfaceId: string | undefined) {
-    return surfaceId ? surfaceTrees.get(surfaceId) : undefined;
+    const surface = getSurface(surfaceId);
+    if (!surface) return undefined;
+    const components = Array.from(surface.componentsModel.values, (node) => ({
+        ...node.properties,
+        id: node.id,
+        component: node.type,
+    }));
+    return { updateComponents: { surfaceId, components } };
 }
 
-/** Loại widget (ProductGrid, ProductTable…) của component vừa phát action, tra từ cây updateComponents. */
-function componentType(surfaceId: string, componentId: string): string | undefined {
-    const tree = surfaceTrees.get(surfaceId) as
-        { updateComponents?: { components?: { id: string; component: string }[] } } | undefined;
-    return tree?.updateComponents?.components?.find((node) => node.id === componentId)?.component;
+function componentType(surfaceId: string, componentId: string) {
+    return getSurface(surfaceId)?.componentsModel.get(componentId)?.type;
 }
 
 function findProduct(surfaceId: string, productId: unknown): A2uiProduct | null {
     if (typeof productId !== 'string') return null;
-    const stack: unknown[] = [surfaceData.get(surfaceId)];
+    const stack: unknown[] = [getSurface(surfaceId)?.dataModel.get('/')];
     while (stack.length) {
         const value = stack.pop();
         if (Array.isArray(value)) stack.push(...value);

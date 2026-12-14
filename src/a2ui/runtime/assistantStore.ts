@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { useAuthStore } from '@/store/admin/authStore';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { applyA2ui } from './a2uiRuntime';
+import { applyA2ui, disposeSurface } from './a2uiRuntime';
 import { addProductToCart } from './cartBridge';
 import { newConversation, chatHistory, applyQuickOrder } from './chatSession';
 import { AgentHttpError, runAgent, type AgentEvent, type AgentState } from '../client/agentClient';
@@ -125,12 +125,14 @@ export const useAssistantStore = create<AssistantState>()(
             dismissWidget: (slot) =>
                 set((state) => {
                     const next = { ...state.pageWidgets };
+                    disposeSurface(next[slot]?.surfaceId);
                     delete next[slot];
                     return { pageWidgets: next };
                 }),
             setOpen: (open) => set({ open }),
             reset: () => {
                 activeRequest?.abort();
+                disposeConversation(get());
                 set(newConversation());
             },
             note: (text) =>
@@ -276,12 +278,18 @@ export const useAssistantStore = create<AssistantState>()(
     ),
 );
 
+function disposeConversation(chat: AssistantState) {
+    chat.entries.forEach((entry) => disposeSurface(entry.surfaceId));
+    Object.values(chat.pageWidgets).forEach((widget) => disposeSurface(widget.surfaceId));
+}
+
 function syncChatOwner(auth: ReturnType<typeof useAuthStore.getState>) {
     if (auth.restoring) return;
     const owner = auth.session?.user.id ?? null;
     const chat = useAssistantStore.getState();
     if (owner !== chat.owner || (!owner && chat.entries.length > 0)) {
         activeRequest?.abort();
+        disposeConversation(chat);
         useAssistantStore.setState({ ...newConversation(), owner, open: false });
     }
 }
