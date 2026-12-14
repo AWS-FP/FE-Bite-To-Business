@@ -37,7 +37,10 @@ function inServiceArea(city: 'hcm', lng: number, lat: number) {
     return lng >= minLng && lng <= maxLng && lat >= minLat && lat <= maxLat;
 }
 
-export default function DistributionExplorer({ onAddressSelected, formOwner }: { onAddressSelected?: () => void; formOwner?: string } = {}) {
+export default function DistributionExplorer({
+    onAddressSelected,
+    formOwner,
+}: { onAddressSelected?: () => void; formOwner?: string } = {}) {
     const navigate = useNavigate();
     // Opened from the delivery-package form on /quotes: go straight back to that step.
     const [searchParams] = useSearchParams();
@@ -93,8 +96,11 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
             }
             if (addressResult.status === 'rejected') setError('distribution.errors.reverse');
             if (routeResult.status === 'rejected') {
-                const unreachable = isAxiosError(routeResult.reason) && routeResult.reason.response?.status === 422;
-                setError(unreachable ? 'distribution.errors.unreachable' : 'distribution.errors.route');
+                const unreachable =
+                    isAxiosError(routeResult.reason) && routeResult.reason.response?.status === 422;
+                setError(
+                    unreachable ? 'distribution.errors.unreachable' : 'distribution.errors.route',
+                );
                 if (unreachable) setQuery('');
             }
             setLoading(false);
@@ -422,9 +428,7 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                     </button>
                 </div>
                 {mode === 'map' && (
-                    <p className="m-0 mb-3 text-sm text-store-muted">
-                        {t('distribution.mapHelp')}
-                    </p>
+                    <p className="m-0 mb-3 text-sm text-store-muted">{t('distribution.mapHelp')}</p>
                 )}
                 <label
                     htmlFor="delivery-address-search"
@@ -540,11 +544,16 @@ export default function DistributionExplorer({ onAddressSelected, formOwner }: {
                 </p>
             </div>
             <div className="relative min-h-[420px] overflow-hidden rounded-xl bg-store-cream lg:min-h-[620px]">
-                <div
-                    ref={mapContainer}
-                    className="absolute inset-0"
-                    aria-label={t('distribution.mapLabel')}
-                />
+                {/* VietMap gắn CSS .vietmapgl-map { position: relative } lúc chạy, đè lên "absolute" của Tailwind
+                    nếu đặt cùng một thẻ (khung cao 0px, bản đồ bị cắt mất). Lớp ngoài giữ vị trí, lớp trong để
+                    thư viện vẽ bản đồ và cao 100%. */}
+                <div className="absolute inset-0">
+                    <div
+                        ref={mapContainer}
+                        className="h-full w-full"
+                        aria-label={t('distribution.mapLabel')}
+                    />
+                </div>
                 {(!tileKey || mapError) && (
                     <div
                         className="absolute inset-0 grid place-items-center bg-store-cream p-6 text-center text-store-ink"

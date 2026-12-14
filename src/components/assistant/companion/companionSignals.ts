@@ -25,14 +25,15 @@ type SignalsState = {
     turnOff: () => void;
 };
 
-const KEY = 'btb.companion';
+let owner = useCartStore.persist.getOptions().name;
+const storageKey = () => 'btb.companion.' + owner;
 const MAX_VIEWS = 20;
 
 type Saved = Pick<SignalsState, 'views' | 'adds' | 'shown' | 'snoozed' | 'lastShownAt' | 'off'>;
 
 function load(): Saved {
     try {
-        const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Saved | null;
+        const saved = JSON.parse(sessionStorage.getItem(storageKey()) ?? 'null') as Saved | null;
         if (saved) return saved;
     } catch {
         /* storage bị chặn: bắt đầu trống */
@@ -62,7 +63,7 @@ useCompanionSignals.subscribe((state) => {
     try {
         const { views, adds, shown, snoozed, lastShownAt, off } = state;
         sessionStorage.setItem(
-            KEY,
+            storageKey(),
             JSON.stringify({ views, adds, shown, snoozed, lastShownAt, off }),
         );
     } catch {
@@ -72,7 +73,6 @@ useCompanionSignals.subscribe((state) => {
 
 // Món mới vào giỏ: đúng một id mới trong một lần đổi (đổi chủ giỏ khi đăng nhập/gộp giỏ thì bỏ qua).
 let known = new Set(useCartStore.getState().items.map((item) => item.id));
-let owner = useCartStore.persist.getOptions().name;
 let ownerChangedAt = 0;
 useCartStore.subscribe((state) => {
     const ids = new Set(state.items.map((item) => item.id));
@@ -81,6 +81,7 @@ useCartStore.subscribe((state) => {
     const currentOwner = useCartStore.persist.getOptions().name;
     if (currentOwner !== owner) {
         owner = currentOwner;
+        useCompanionSignals.setState(load());
         ownerChangedAt = Date.now();
         return;
     }

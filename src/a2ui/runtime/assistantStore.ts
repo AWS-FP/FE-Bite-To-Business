@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/admin/authStore';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { applyA2ui } from './a2uiRuntime';
 import { addProductToCart } from './cartBridge';
-import type { A2uiProduct } from '../catalog/productTypes';
+import { newConversation, chatHistory, applyQuickOrder } from './chatSession';
 import { AgentHttpError, runAgent, type AgentEvent, type AgentState } from '../client/agentClient';
 import { trackEvent } from '../telemetry/interactionTracker';
 import { safeAssistantText } from './assistantText';
@@ -47,7 +47,65 @@ type AssistantState = {
 };
 
 const newId = () => crypto.randomUUID();
+let activeRequest: AbortController | undefined;
 
+function errorMessage(error: unknown, locale: 'vi' | 'en') {
+    const vi = locale === 'vi';
+    if (!(error instanceof AgentHttpError))
+        return vi
+            ? 'Phản hồi bị gián đoạn. Hãy kiểm tra kết nối.'
+            : 'Response interrupted. Check your connection.';
+    switch (error.status) {
+        case 400:
+            return vi
+                ? 'Nội dung hoặc trạng thái chat không hợp lệ. Hãy thử tạo cuộc trò chuyện mới.'
+                : 'Invalid chat request. Try starting a new conversation.';
+        case 401:
+            return vi
+                ? 'Phiên đăng nhập có thể đã hết hạn. Hãy đăng nhập lại.'
+                : 'Please sign in again.';
+        case 403:
+            return vi
+                ? 'Trợ lý mua hàng chỉ dành cho khách hàng.'
+                : 'Only customers can use the shopping assistant.';
+        case 429:
+            if (error.code === 'AI_RATE_LIMIT_EXCEEDED')
+                return vi
+                    ? 'Bạn đã hết lượt hỏi AI trong giờ này. Vui lòng thử lại sau.'
+                    : 'Hourly AI limit reached. Please try again later.';
+            return vi
+                ? 'Trợ lý đang bận. Vui lòng thử lại sau.'
+                : 'The assistant is busy. Please try again later.';
+        default:
+            return (
+                (vi ? 'Trợ lý chưa thể phản hồi' : 'Assistant unavailable') +
+                ' (' +
+                error.status +
+                ').'
+            );
+    }
+}
+
+function readWidget(data: unknown) {
+    const { slot, messages } = (data ?? {}) as { slot?: unknown; messages?: unknown };
+    if (typeof slot !== 'string' || !/^[a-z]{1,20}$/.test(slot) || !Array.isArray(messages)) return;
+    const surfaceId = applyA2ui(messages);
+    if (surfaceId) return { slot, widget: { surfaceId, a2ui: messages, at: Date.now() } };
+}
+
+function readPage(data: unknown): AssistantState['pendingPage'] {
+    const { prompt, subject, view } = (data ?? {}) as {
+        prompt?: unknown;
+        subject?: unknown;
+        view?: unknown;
+    };
+    if (typeof prompt !== 'string' || !prompt.trim()) return null;
+    return {
+        prompt,
+        subject: typeof subject === 'string' ? subject : undefined,
+        view: view === 'table' ? 'table' : undefined,
+    };
+}
 /** Trang đang mở khi khách gửi câu hỏi: trợ lý dùng để hiểu "món này" và gắn khối gợi ý lên đúng trang. */
 function currentPage(): Pick<AgentState, 'currentPage' | 'currentProductId'> {
     const path = typeof window === 'undefined' ? '' : window.location.pathname;
@@ -62,14 +120,8 @@ export const useAssistantStore = create<AssistantState>()(
     persist(
         (set, get) => ({
             owner: null,
-            threadId: newId(),
-            entries: [],
-            agentState: {},
-            busy: false,
+            ...newConversation(),
             open: false,
-            pendingPage: null,
-            pendingRoute: null,
-            pageWidgets: {},
             dismissWidget: (slot) =>
                 set((state) => {
                     const next = { ...state.pageWidgets };
@@ -77,16 +129,10 @@ export const useAssistantStore = create<AssistantState>()(
                     return { pageWidgets: next };
                 }),
             setOpen: (open) => set({ open }),
-            reset: () =>
-                set({
-                    threadId: newId(),
-                    entries: [],
-                    agentState: {},
-                    busy: false,
-                    pendingPage: null,
-                    pendingRoute: null,
-                    pageWidgets: {},
-                }),
+            reset: () => {
+                activeRequest?.abort();
+                set(newConversation());
+            },
             note: (text) =>
                 set((state) => ({
                     entries: [...state.entries, { id: newId(), role: 'system', text }],
@@ -98,15 +144,10 @@ export const useAssistantStore = create<AssistantState>()(
                 const userEntry: ChatEntry = { id: newId(), role: 'user', text: content };
                 set((state) => ({ entries: [...state.entries, userEntry], busy: true }));
                 trackEvent('assistant_prompt', { value: { length: content.length } });
-                const history = get()
-                    .entries.filter(
-                        (entry) => entry.role !== 'system' && entry.text && !entry.error,
-                    )
-                    .slice(-10)
-                    .map((entry) => ({
-                        role: entry.role as 'user' | 'assistant',
-                        content: entry.text!,
-                    }));
+                const controller = new AbortController();
+                activeRequest = controller;
+                const history = chatHistory(get().entries);
+                let cartResult = '';
                 const reply: ChatEntry = { id: newId(), role: 'assistant' };
                 const started = performance.now();
                 let firstSurfaceMs: number | null = null;
@@ -114,94 +155,70 @@ export const useAssistantStore = create<AssistantState>()(
                 const push = (patch: Partial<ChatEntry>) =>
                     set((state) => {
                         if (state.threadId !== threadId) return state;
-                        const exists = state.entries.some((entry) => entry.id === reply.id);
-                        const next = { ...reply, ...patch };
-                        Object.assign(reply, patch);
-                        return {
-                            entries: exists
-                                ? state.entries.map((entry) =>
-                                      entry.id === reply.id ? next : entry,
-                                  )
-                                : [...state.entries, next],
-                        };
+                        const entries = [...state.entries];
+                        const index = entries.findIndex((entry) => entry.id === reply.id);
+                        if (index < 0) entries.push({ ...reply, ...patch });
+                        else entries[index] = { ...entries[index], ...patch };
+                        return { entries };
                     });
                 const onEvent = (event: AgentEvent) => {
                     if (get().threadId !== threadId) return;
-                    if (event.type === 'CUSTOM' && event.name === 'quick_order') {
-                        // Đặt nhanh: BE đã chọn sản phẩm và số lượng đúng MOQ/bước/tồn; giỏ kiểm lại một lần nữa.
-                        const value = event.value as {
-                            items?: { product?: A2uiProduct; quantity?: number }[];
-                        };
-                        let added = 0;
-                        for (const item of value?.items ?? []) {
-                            if (
-                                item?.product?.productId &&
-                                !addProductToCart(item.product, Number(item.quantity))
-                            )
-                                added++;
-                        }
-                        if (added) set({ pendingRoute: 'cart' });
-                    } else if (event.type === 'CUSTOM' && event.name === 'page_widget') {
-                        const value = event.value as { slot?: unknown; messages?: unknown };
-                        if (
-                            typeof value?.slot === 'string' &&
-                            /^[a-z]{1,20}$/.test(value.slot) &&
-                            Array.isArray(value.messages)
-                        ) {
-                            const surfaceId = applyA2ui(value.messages);
-                            if (surfaceId) {
-                                const slot = value.slot;
-                                const a2ui = value.messages;
-                                set((state) => ({
-                                    pageWidgets: {
-                                        ...state.pageWidgets,
-                                        [slot]: { surfaceId, a2ui, at: Date.now() },
+                    if (event.type === 'CUSTOM') {
+                        switch (event.name) {
+                            case 'quick_order': {
+                                if (cartResult) return;
+                                const result = applyQuickOrder(
+                                    event.value,
+                                    locale,
+                                    addProductToCart,
+                                );
+                                cartResult = '\n\n' + result.message;
+                                if (result.added) set({ pendingRoute: 'cart' });
+                                push({
+                                    text: safeAssistantText(rawResponseText, locale) + cartResult,
+                                });
+                                return;
+                            }
+                            case 'page_widget': {
+                                const data = readWidget(event.value);
+                                if (data)
+                                    set((state) => ({
+                                        pageWidgets: {
+                                            ...state.pageWidgets,
+                                            [data.slot]: data.widget,
+                                        },
+                                    }));
+                                return;
+                            }
+                            case 'open_ai_page': {
+                                const pendingPage = readPage(event.value);
+                                if (pendingPage) set({ pendingPage });
+                                return;
+                            }
+                            case 'a2ui': {
+                                if (!Array.isArray(event.value)) return;
+                                const surfaceId = applyA2ui(event.value);
+                                if (!surfaceId) return;
+                                firstSurfaceMs ??= Math.round(performance.now() - started);
+                                push({ surfaceId, a2ui: event.value });
+                                trackEvent('a2ui_render', {
+                                    surfaceId,
+                                    value: {
+                                        ms: firstSurfaceMs,
+                                        components: componentTypes(event.value),
                                     },
-                                }));
+                                });
                             }
                         }
-                    } else if (event.type === 'CUSTOM' && event.name === 'open_ai_page') {
-                        const value = event.value as {
-                            prompt?: unknown;
-                            subject?: unknown;
-                            view?: unknown;
-                        };
-                        if (typeof value?.prompt === 'string' && value.prompt.trim()) {
-                            set({
-                                pendingPage: {
-                                    prompt: value.prompt,
-                                    subject:
-                                        typeof value.subject === 'string'
-                                            ? value.subject
-                                            : undefined,
-                                    view: value.view === 'table' ? 'table' : undefined,
-                                },
-                            });
-                        }
-                    } else if (event.type === 'TEXT_MESSAGE_CONTENT') {
+                        return;
+                    }
+                    if (event.type === 'TEXT_MESSAGE_CONTENT') {
                         rawResponseText += event.delta;
-                        push({ text: safeAssistantText(rawResponseText, locale) });
-                    } else if (
-                        event.type === 'CUSTOM' &&
-                        event.name === 'a2ui' &&
-                        Array.isArray(event.value)
-                    ) {
-                        const surfaceId = applyA2ui(event.value);
-                        if (surfaceId) {
-                            firstSurfaceMs ??= Math.round(performance.now() - started);
-                            push({ surfaceId, a2ui: event.value });
-                            trackEvent('a2ui_render', {
-                                surfaceId,
-                                value: {
-                                    ms: firstSurfaceMs,
-                                    components: componentTypes(event.value),
-                                },
-                            });
-                        }
+                        push({ text: safeAssistantText(rawResponseText, locale) + cartResult });
                     } else if (event.type === 'STATE_SNAPSHOT') {
                         set({ agentState: event.snapshot });
                     } else if (event.type === 'RUN_ERROR') {
-                        push({ text: event.message, error: true });
+                        push({ text: event.message + cartResult, error: true });
                     }
                 };
                 try {
@@ -213,30 +230,13 @@ export const useAssistantStore = create<AssistantState>()(
                             state: { ...get().agentState, locale, ...currentPage() },
                         },
                         onEvent,
+                        controller.signal,
                     );
                 } catch (error) {
-                    const status = error instanceof AgentHttpError ? error.status : 0;
-                    push({
-                        error: true,
-                        text:
-                            status === 429
-                                ? error instanceof AgentHttpError &&
-                                  error.code === 'AI_RATE_LIMIT_EXCEEDED'
-                                    ? 'Bạn đã dùng hết 50 lượt hỏi AI trong một giờ. Vui lòng thử lại sau.'
-                                    : 'Trợ lý đang nhận quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.'
-                                : status === 401
-                                  ? 'Phiên đăng nhập có thể đã hết hạn. Bạn hãy đăng nhập lại rồi thử nhé.'
-                                  : status === 403
-                                    ? 'Trợ lý mua hàng chỉ dành cho khách hàng.'
-                                    : status === 400
-                                      ? 'Không thể xử lý nội dung hoặc trạng thái cuộc trò chuyện. Hãy tạo cuộc trò chuyện mới rồi thử lại.'
-                                      : status >= 500
-                                        ? `Máy chủ trợ lý đang gặp lỗi (${status}). Vui lòng thử lại sau.`
-                                        : status === 0
-                                          ? 'Không kết nối được đến trợ lý. Hãy kiểm tra kết nối hoặc máy chủ BE.'
-                                          : `Trợ lý chưa thể phản hồi (mã ${status}). Vui lòng thử lại.`,
-                    });
+                    if (!controller.signal.aborted)
+                        push({ error: true, text: errorMessage(error, locale) + cartResult });
                 } finally {
+                    if (activeRequest === controller) activeRequest = undefined;
                     if (get().threadId === threadId) set({ busy: false });
                 }
             },
@@ -281,15 +281,8 @@ function syncChatOwner(auth: ReturnType<typeof useAuthStore.getState>) {
     const owner = auth.session?.user.id ?? null;
     const chat = useAssistantStore.getState();
     if (owner !== chat.owner || (!owner && chat.entries.length > 0)) {
-        useAssistantStore.setState({
-            owner,
-            threadId: newId(),
-            entries: [],
-            agentState: {},
-            busy: false,
-            open: false,
-            pendingPage: null,
-        });
+        activeRequest?.abort();
+        useAssistantStore.setState({ ...newConversation(), owner, open: false });
     }
 }
 

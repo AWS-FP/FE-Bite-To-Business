@@ -1,3 +1,4 @@
+import { readAgentStream } from './agentStream';
 import { env } from '@/lib/env';
 import { personalizationEnabled } from '../telemetry/interactionTracker';
 import type { StablePage } from '../runtime/stablePage';
@@ -82,37 +83,7 @@ export async function runAgent(
         }
         throw new AgentHttpError(response.status, code);
     }
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        // Một chunk có thể chứa nửa event hoặc nhiều event; event SSE kết thúc bằng dòng trống.
-        let boundary = buffer.search(/\r?\n\r?\n/);
-        while (boundary >= 0) {
-            const block = buffer.slice(0, boundary);
-            buffer = buffer.slice(boundary).replace(/^\r?\n\r?\n/, '');
-            emit(block, onEvent);
-            boundary = buffer.search(/\r?\n\r?\n/);
-        }
-    }
-    if (buffer.trim()) emit(buffer, onEvent);
-}
-
-function emit(block: string, onEvent: (event: AgentEvent) => void) {
-    const data = block
-        .split(/\r?\n/)
-        .filter((line) => line.startsWith('data:'))
-        .map((line) => line.slice(5).trimStart())
-        .join('\n');
-    if (!data) return;
-    try {
-        onEvent(JSON.parse(data) as AgentEvent);
-    } catch {
-        // Bỏ qua event hỏng; runtime vẫn giữ surface hợp lệ gần nhất.
-    }
+    await readAgentStream(response.body, onEvent);
 }
 
 function clean(state: Omit<AgentState, 'lastIntents'>) {

@@ -45,7 +45,7 @@ import {
     volumeFromDimensions,
 } from '@/utils/logistics/productCreateForm';
 import type { Lang, Suggestion } from '@/utils/logistics/productCreateForm';
-
+import { formTiers, validTiers, type TierInput } from '@/utils/logistics/wholesaleTiers';
 type Props = {
     request?: WarehouseProductRequest;
     product?: WarehouseProductDetail;
@@ -92,10 +92,8 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
     useEffect(() => {
         if (cropUrl) return () => URL.revokeObjectURL(cropUrl);
     }, [cropUrl]);
-    const [tierInputs, setTiers] = useState<
-        { min: string; max: string; price: string; unlimited: boolean }[]
-    >(() => product?.tiers.map(t => ({ min: String(t.min), max: t.max == null ? '' : String(t.max), price: String(t.price), unlimited: t.max == null })) ?? []);
-    const tiers = tierInputs.map((tier, index) => index ? tier : { ...tier, min: values.minOrder || '' });
+  const [tierEdits, setTiers] = useState<TierInput[] | null>(null);
+  const tiers = formTiers(product, tierEdits, values.minOrder || '');
     const [addingBrand, setAddingBrand] = useState(false);
     const [brandName, setBrandName] = useState('');
     const [pendingHelper, setPendingHelper] = useState('');
@@ -413,33 +411,10 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                 min = Number(values.minOrder);
             if (![price, min].every(Number.isFinite) || price < 0 || !Number.isInteger(price) || min <= 0)
                 return tr('Giá phải là số nguyên không âm và số lượng tối thiểu phải lớn hơn 0.');
-            const sorted = [...tiers].sort((a, b) => Number(a.min) - Number(b.min));
-            if (tiers.some((tier, index) => tier.unlimited && index !== tiers.length - 1))
-                return tr('Chỉ bậc giá cuối cùng được phép không giới hạn.');
-            for (let i = 0; i < sorted.length; i++) {
-                const tier = sorted[i],
-                    low = Number(tier.min),
-                    high = tier.unlimited ? null : Number(tier.max),
-                    tierPrice = Number(tier.price);
-                if (
-                    !tier.min.trim() ||
-                    !tier.price.trim() ||
-                    (!tier.unlimited && !tier.max.trim()) ||
-                    (tier.unlimited && i !== sorted.length - 1) ||
-                    !Number.isFinite(low) ||
-                    !/^\d{1,9}(?:\.\d{1,3})?$/.test(tier.min) ||
-                    low < min ||
-                    !Number.isFinite(tierPrice) ||
-                    !Number.isInteger(tierPrice) ||
-                    tierPrice < 0 ||
-                    tierPrice > price ||
-                    (high != null && (!Number.isFinite(high) || !/^\d{1,9}(?:\.\d{1,3})?$/.test(tier.max) || high < low)) ||
-                    (i > 0 && (sorted[i - 1].unlimited || Number(sorted[i - 1].max) >= low))
-                )
-                    return tr(
-                        'Kiểm tra bậc giá: số lượng phải hợp lệ, không chồng lấn và đơn giá không vượt giá niêm yết.',
-                    );
-            }
+      if (tiers.slice(0, -1).some(tier => tier.unlimited))
+        return tr('Chỉ bậc giá cuối cùng được phép không giới hạn.');
+      if (!validTiers(tiers, min, price))
+        return tr('Kiểm tra bậc giá: số lượng phải hợp lệ, không chồng lấn và đơn giá không vượt giá niêm yết.');
         }
         return '';
     }
@@ -1325,7 +1300,7 @@ export default function ProductCreateWizard({ request, product, onEdit, onCreate
                                             tiers.some((tier) => tier.unlimited)
                                         }
                                         onClick={() =>
-                                            setTiers((current) => [...current, { min: '', max: '', price: '', unlimited: false }])
+                  setTiers([...tiers, { min: '', max: '', price: '', unlimited: false }])
                                         }
                                         variant="outline"
                                     >
