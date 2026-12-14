@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { getAdminSectionNumber, ROUTES } from '@/router/routes';
 import { useAuthStore } from '@/store/admin/authStore';
-import { useRegistrationStats } from '@/hooks/admin/useRegistrations';
 import { useOpenPaymentReviewCount } from '@/hooks/admin/usePaymentReviews';
 import { logout } from '@/services/admin/authService';
 import AdminHeader from './AdminHeader';
@@ -44,7 +43,6 @@ function AdminWorkspace() {
     const clearSession = useAuthStore((state) => state.clearSession);
     const user = useAuthStore((state) => state.session?.user ?? null);
     const [isCollapsed, setIsCollapsed] = useState(false);
-    const statsQuery = useRegistrationStats();
     const paymentReviewCount = useOpenPaymentReviewCount();
     const queryClient = useQueryClient();
     const loggingOut = useRef(false);
@@ -77,7 +75,6 @@ function AdminWorkspace() {
                 {t('skipToContent')}
             </a>
             <AdminSidebar
-                pendingCount={statsQuery.data?.pending}
                 registrationsPath={ROUTES.ADMIN_REGISTRATIONS}
                 staffPath={ROUTES.ADMIN_STAFF}
                 returnsPath={ROUTES.ADMIN_PACKAGE_RETURNS}

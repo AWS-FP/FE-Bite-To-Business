@@ -1,7 +1,7 @@
+import type { OrderStatusTone } from '@/types/customer/order';
 // Order status (fulfilment) and payment status are separate in the BE: an order stays CONFIRMED
 // after SePay marks the payment SUCCESS, until delivery completes it. Customers see one combined state.
 
-export type OrderStatusTone = 'pending' | 'paid' | 'processing' | 'done' | 'cancelled';
 
 export function orderDisplayStatus(
     status: string,

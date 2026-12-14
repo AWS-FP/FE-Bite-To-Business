@@ -56,7 +56,8 @@
             "amount": "Số tiền",
             "reference": "Mã tham chiếu",
             "empty": "Chưa có bản ghi phù hợp.",
-            "customers": "Số đơn và tiền theo khách",
+            "customers": "Số đơn yêu cầu hoàn tiền theo khách",
+        "requestedOrders": "Số đơn yêu cầu hoàn tiền",
             "customer": "Khách hàng",
             "previous": "Trước",
             "next": "Sau"

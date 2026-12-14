@@ -22,7 +22,7 @@ import CartQuantityControl from '@/components/customer/checkout/CartQuantityCont
 import LogoutConfirmation from '@/components/common/LogoutConfirmation';
 import { logout } from '@/services/admin/authService';
 
-export default function StoreAccountActions() {
+export default function StoreAccountActions({ showCart = true }: { showCart?: boolean }) {
     const { t, i18n } = useTranslation('storefront');
 
     const session = useAuthStore((state) => state.session);
@@ -110,7 +110,7 @@ export default function StoreAccountActions() {
             {isLoggedIn && (
                 <>
                     {/* Staff can browse without using the customer cart. */}
-                    {customer && <button
+                    {customer && showCart && <button
                         type="button"
                         onClick={() =>
                             setOpenDropdown((previous) => (previous === 'cart' ? null : 'cart'))
@@ -177,7 +177,7 @@ export default function StoreAccountActions() {
             )}
 
             {/* Preview of products currently in cart (not completed orders). */}
-            {customer && cartIsOpen && (
+            {customer && showCart && cartIsOpen && (
                 <div
                     id="customer-cart-preview"
                     role="dialog"

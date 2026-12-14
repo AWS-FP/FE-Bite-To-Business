@@ -1,13 +1,18 @@
 export type PackageReturnStatus = 'REQUESTED' | 'ACCEPTED' | 'REJECTED';
 
-/** Yêu cầu trả hàng khách gửi cho một package đã giao. */
+/** RETURN: khách trả package đã giao. OVERDUE: hệ thống tạo khi package quá hạn giao (hoàn đủ tiền). */
+export type PackageReturnKind = 'RETURN' | 'OVERDUE';
+
+/** Yêu cầu trả hàng / hoàn tiền của một package. */
 export interface PackageReturn {
     id: string;
+    kind: PackageReturnKind;
     status: PackageReturnStatus;
     reason: string;
-    recipientBank: string;
-    recipientAccount: string;
-    recipientName: string;
+    /** Kiện quá hạn giao: null cho tới khi khách nhập tài khoản nhận tiền. */
+    recipientBank: string | null;
+    recipientAccount: string | null;
+    recipientName: string | null;
     reviewNote: string | null;
     reviewedAt: string | null;
     createdAt: string;

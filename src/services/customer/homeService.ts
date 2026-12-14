@@ -2,6 +2,21 @@ import { publicHttp } from '@/services/axiosClient';
 import type { ApiResponse } from '@/types/api';
 import type { HomeBanner, HomeCategory, HomeResponse, HomeCombo, HomePromotionProductsPage } from '@/types/customer/home';
 
+export type EditorialPhotoKey =
+    | 'landing-hero' | 'warehouse' | 'seafood' | 'market' | 'landing-delivery'
+    | 'landing-business' | 'vegetables' | 'kitchen' | 'landing-distribution' | 'produce'
+    | 'why-hero' | 'why-hero-market' | 'chef' | 'why-business' | 'why-personal'
+    | 'model-hero' | 'model-hero-market' | 'model-detail' | 'model-warehouse'
+    | 'impact-time' | 'impact-cost' | 'impact-delivery' | 'impact-finance';
+
+export async function getStorefrontMedia(signal?: AbortSignal) {
+    const { data } = await publicHttp.get<ApiResponse<Partial<Record<EditorialPhotoKey, string>>>>(
+        '/api/homepage/storefront-media',
+        { signal },
+    );
+    return data.data;
+}
+
 /** These routes are implemented inside BE features/customer/home, not ecommerce. */
 export async function getHomeProducts(signal?: AbortSignal): Promise<HomeResponse> {
     const { data } = await publicHttp.get<ApiResponse<HomeResponse>>('/api/homepage', { signal });

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { ComponentContext } from '@a2ui/web_core/v0_9';
+import CustomerFavoriteButton from '@/components/customer/CustomerFavoriteButton';
 import { AddButton, Price } from './productParts';
 import { viewProduct, type A2uiProduct } from './productTypes';
 import { TONES, type Tone } from './showcaseTones';
@@ -79,16 +80,22 @@ export function BentoTile({
                     />
                 )}
             </button>
-            <div className="space-y-1.5 border-t-2 border-store-ink bg-white/90 p-3">
+            {product.productId && <CustomerFavoriteButton productId={product.productId} />}
+            <div className="flex flex-col gap-1.5 border-t-2 border-store-ink bg-white/90 p-3">
+                {/* Tên luôn chiếm 2 dòng để nút thêm giỏ của các ô cùng hàng thẳng nhau. */}
                 <button
                     type="button"
                     onClick={() => viewProduct(context, product)}
-                    className={`line-clamp-2 block w-full border-0 bg-transparent p-0 text-left font-bold leading-5 text-store-ink hover:underline ${big ? 'text-base' : 'text-xs'}`}
+                    className={`line-clamp-2 min-h-10 w-full border-0 bg-transparent p-0 text-left font-bold leading-5 text-store-ink hover:underline ${big ? 'text-base' : 'text-xs'}`}
                 >
                     {product.name}
                 </button>
                 <Price product={product} />
-                {showAdd && big && <AddButton context={context} product={product} />}
+                {showAdd && (
+                    <div className="pt-1">
+                        <AddButton context={context} product={product} />
+                    </div>
+                )}
             </div>
         </article>
     );
@@ -121,10 +128,8 @@ export function MarqueeChip({
                 )}
             </span>
             <span className="min-w-0 space-y-1">
-                <span className="line-clamp-2 block text-xs font-bold leading-4">
-                    {product.name}
-                </span>
-                <Price product={product} />
+                <span className="line-clamp-2 text-xs font-bold leading-4">{product.name}</span>
+                <Price product={product} wrap />
             </span>
         </button>
     );

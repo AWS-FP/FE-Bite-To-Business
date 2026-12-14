@@ -8,3 +8,8 @@ export interface SearchHistoryResponse {
 export interface SaveSearchHistoryRequest {
     keyword: string;
 }
+
+export interface SearchHistoryEntry {
+    id: string;
+    keyword: string;
+}

@@ -1,0 +1,591 @@
+import Button from '@/components/common/Button';
+import { useExecutiveConfirmation } from '@/hooks/ecommerce/useExecutiveConfirmation';
+import { ExecutivePricingSkeleton } from '@/components/ecommerce/ExecutiveSkeletons';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Package, X, Plus, Trash2, Save } from 'lucide-react';
+import { executiveUi } from '@/constants/ecommerce/executiveUi';
+import { useExecutiveText } from '@/hooks/ecommerce/useExecutiveText';
+import { ExecutiveBadge, ExecutiveFeedback, ExecutiveSelect } from '@/components/ecommerce/ExecutiveControls';
+import { ExecutiveError } from '@/components/ecommerce/ExecutiveUI';
+import { executiveApi } from '@/services/ecommerce/executiveAdminService';
+import type { AdminProduct, PricingWrite } from '@/types/ecommerce/executiveAdmin';
+import { getExecutiveVat, updateExecutiveVat } from '@/services/ecommerce/executiveReadService';
+import { executiveErrorMessage } from '@/services/ecommerce/executiveError';
+import { invalidatePublicCatalog } from '@/hooks/customer/useCatalogQuery';
+import { splitStorage } from '@/utils/logistics/warehouseProductForm';
+
+export default function ProductDrawer({
+    product,
+    category,
+    brand,
+    onClose,
+}: {
+    product: AdminProduct;
+    category: string;
+    brand: string;
+    onClose: () => void;
+}) {
+    const confirm = useExecutiveConfirmation();
+    const tr = useExecutiveText(),
+        qc = useQueryClient();
+    const pricing = useQuery({
+        queryKey: ['ecom', 'product-pricing', product.id],
+        queryFn: () => executiveApi.productPricing(product.id),
+    });
+    const vat = useQuery({
+        queryKey: ['ecom', 'vat', product.id],
+        queryFn: () => getExecutiveVat(product.id),
+    });
+    const [editing, setEditing] = useState<PricingWrite | null>(null);
+    const [localStatus, setLocalStatus] = useState(product.status);
+    const [vatInput, setVatInput] = useState<string | null>(null);
+    const [feedback, setFeedback] = useState('');
+    const [failed, setFailed] = useState(false);
+    const currentVat = vat.data?.vatRate ?? product.vatRate;
+    // Kho lưu hạn sử dụng ở dòng cuối của nội dung bảo quản; tách ra để hiện thành một ô riêng.
+    const storageVi = splitStorage(product.storageVi, 'vi');
+    const storageEn = splitStorage(product.storageEn, 'en');
+    const storage = { vi: storageVi.storage.trim(), en: storageEn.storage.trim() };
+    const shelfLife = { vi: storageVi.shelfLife.trim(), en: storageEn.shelfLife.trim() };
+    const tiers = editing?.tiers ?? pricing.data?.priceTiers ?? [];
+    const makeDraft = (): PricingWrite => ({
+        listPrice: pricing.data?.listPrice ?? 0,
+        salePrice: pricing.data?.salePrice ?? null,
+        saleDiscountPercent:
+            pricing.data?.salePrice != null ? null : (pricing.data?.saleDiscountPercent ?? null),
+        tiers: pricing.data?.priceTiers.map((t) => ({ ...t })) ?? [],
+    });
+    const pricingSave = useMutation({
+        mutationFn: (payload: PricingWrite) => executiveApi.savePricing(product.id, payload),
+        onSuccess: (saved) => {
+            qc.setQueryData(['ecom', 'product-pricing', product.id], saved);
+            setEditing(null);
+            setFeedback(tr('Đã lưu giá sản phẩm.', 'Product prices saved.'));
+            setFailed(false);
+            void qc.invalidateQueries({ queryKey: ['ecom', 'product-pricing', product.id] });
+            void qc.invalidateQueries({ queryKey: ['ecom', 'products'] });
+        },
+        onError: (error) => {
+            setFailed(true);
+            setFeedback(
+                executiveErrorMessage(
+                    error,
+                    tr(
+                        'Không lưu được giá: kiểm tra MOQ, giá niêm yết và các bậc giá. Các bậc đã được báo giá sử dụng không thể xóa.',
+                        'Unable to save prices: verify MOQ, list price and tiers. Referenced tiers cannot be removed.',
+                    ),
+                ),
+            );
+        },
+    });
+    const vatSave = useMutation({
+        mutationFn: (rate: number) => updateExecutiveVat(product.id, rate),
+        onSuccess: () => {
+            setFeedback(tr('Đã cập nhật VAT.', 'VAT saved.'));
+            setFailed(false);
+            void qc.invalidateQueries({ queryKey: ['ecom', 'vat', product.id] });
+            void qc.invalidateQueries({ queryKey: ['ecom', 'products'] });
+        },
+        onError: () => {
+            setFailed(true);
+            setFeedback(tr('Không thể lưu VAT.', 'VAT update failed.'));
+        },
+    });
+    const statusSave = useMutation({
+        mutationFn: (status: string) => executiveApi.setProductStatus(product.id, status),
+        onSuccess: (_, status) => {
+            setLocalStatus(status as AdminProduct['status']);
+            void invalidatePublicCatalog();
+            setFeedback(tr('Đã cập nhật trạng thái sản phẩm.', 'Publication status updated.'));
+            setFailed(false);
+            void qc.invalidateQueries({ queryKey: ['ecom', 'products'] });
+        },
+        onError: () => {
+            setFailed(true);
+            setFeedback(
+                tr(
+                    'Không đổi được trạng thái. Kiểm tra giá và thông tin sản phẩm.',
+                    'Could not change status. Check required product details and pricing.',
+                ),
+            );
+        },
+    });
+    const changeTier = (
+        index: number,
+        key: 'minQuantity' | 'maxQuantity' | 'unitPrice',
+        value: string,
+    ) =>
+        setEditing((prev) => {
+            const draft = prev ?? makeDraft();
+            return {
+                ...draft,
+                tiers: draft.tiers.map((item, i) =>
+                    i === index
+                        ? {
+                              ...item,
+                              [key]: value === '' && key === 'maxQuantity' ? null : Number(value),
+                          }
+                        : item,
+                ),
+            };
+        });
+    const selectStatus = (status: string) => {
+        if (status !== localStatus && !statusSave.isPending)
+            void confirm(
+                tr(
+                    `Chuyển trạng thái ${product.sku} thành ${status}?`,
+                    `Change ${product.sku} to ${status}?`,
+                ),
+             () => statusSave.mutateAsync(status), { danger: status === 'ARCHIVED' });
+    };
+    return (
+        <div
+            className="fixed inset-0 z-[175] flex justify-end bg-black/50"
+            onMouseDown={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
+        >
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-label={tr('Chi tiết quản trị sản phẩm', 'Product management details')}
+                className="flex h-dvh w-full max-w-[680px] flex-col bg-store-cream shadow-2xl"
+            >
+                <div className="flex items-start justify-between gap-4 border-0 border-b border-solid border-store-line bg-white px-5 py-5 sm:px-6">
+                    <div className="flex min-w-0 items-center gap-4">
+                        {product.imageUrl ? (
+                            <img
+                                alt=""
+                                src={product.imageUrl}
+                                className="size-16 shrink-0 rounded-lg border border-solid border-store-line bg-white object-contain"
+                            />
+                        ) : (
+                            <Package size={32} />
+                        )}
+                        <div className="min-w-0">
+                            <span className="break-all text-xs font-semibold text-store-muted">
+                                {product.sku}
+                            </span>
+                            <h2 className="m-0 mt-1 break-words text-lg font-bold text-store-ink">
+                                {tr(product.nameVi, product.nameEn)}
+                            </h2>
+                            <p className="mt-1 text-xs text-[#6d7f71]">
+                                {brand} · {category} · {product.unitCode}
+                            </p>
+                        </div>
+                    </div>
+                    <Button
+                        type="button"
+                        aria-label={tr('Đóng', 'Close')}
+                        variant="outline" size="icon"
+                        onClick={onClose}
+                    >
+                        <X size={20} />
+                    </Button>
+                </div>
+                <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+                    <ExecutiveFeedback message={feedback} error={failed} />
+                    <section className="rounded-xl border border-solid border-store-line bg-white p-5">
+                        <h3 className="m-0 text-base font-bold text-store-ink">{tr('Thông tin sản phẩm', 'Product information')}</h3>
+                        <dl className="m-0 mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                            {[
+                                [tr('Mã SKU', 'SKU'), product.sku],
+                                [tr('Thương hiệu', 'Brand'), brand],
+                                [tr('Danh mục', 'Category'), category],
+                                [tr('Xuất xứ', 'Origin'), product.origin],
+                                [tr('Quy cách đóng gói', 'Packaging'), tr(product.packageSpecVi || product.packageSpecEn || '', product.packageSpecEn || product.packageSpecVi || '')],
+                                [tr('Đơn vị bán', 'Selling unit'), product.unitCode],
+                                [tr('Hạn sử dụng', 'Shelf life'), tr(shelfLife.vi || shelfLife.en, shelfLife.en || shelfLife.vi)],
+                            ].map(([label, value]) => (
+                                <div key={label} className="min-w-0 border-0 border-b border-solid border-store-line pb-3">
+                                    <dt className="text-xs font-medium text-store-muted">{label}</dt>
+                                    <dd className="m-0 mt-1 break-words text-sm font-semibold text-store-ink">{value || '—'}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <div className="mt-4">
+                            <h4 className="m-0 text-xs font-semibold text-store-muted">{tr('Mô tả sản phẩm', 'Product description')}</h4>
+                            <p className="m-0 mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-[#f8faf7] p-3 text-sm leading-6 text-store-ink">
+                                {tr(product.descriptionVi || product.descriptionEn || '', product.descriptionEn || product.descriptionVi || '') || tr('Chưa có mô tả.', 'No description provided.')}
+                            </p>
+                        </div>
+                        <div className="mt-4">
+                            <h4 className="m-0 text-xs font-semibold text-store-muted">{tr('Bảo quản', 'Storage')}</h4>
+                            <p className="m-0 mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-[#f8faf7] p-3 text-sm leading-6 text-store-ink">
+                                {tr(storage.vi || storage.en, storage.en || storage.vi) || tr('Chưa có hướng dẫn bảo quản.', 'No storage guidance provided.')}
+                            </p>
+                        </div>
+                    </section>
+                    <section className="rounded-xl border border-solid border-store-line bg-white p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="m-0 text-base font-bold text-store-ink">{tr('Trạng thái & thông số bán hàng', 'Status and selling specifications')}</h3>
+                            <ExecutiveBadge status={localStatus} />
+                        </div>
+                        <dl className="m-0 mt-4 grid grid-cols-2 gap-4 text-sm">
+                            {[
+                                [tr('Số lượng đặt tối thiểu (MOQ)', 'Minimum order quantity (MOQ)'), `${product.minOrderQuantity} ${product.unitCode}`],
+                                [tr('Bước số lượng', 'Quantity step'), String(product.quantityStep)],
+                                [tr('Thuế VAT', 'VAT rate'), currentVat == null ? '—' : `${currentVat}%`],
+                                [tr('Ngày cập nhật', 'Updated'), new Date(product.updatedAt).toLocaleDateString(tr('vi-VN', 'en-GB'))],
+                            ].map(([label, value]) => (
+                                <div key={label} className="min-w-0 rounded-lg bg-[#f8faf7] p-3">
+                                    <dt className="text-xs text-store-muted">{label}</dt>
+                                    <dd className="m-0 mt-1 break-words font-semibold text-store-ink">{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <ExecutiveSelect
+                            label={tr('Trạng thái sản phẩm', 'Publication status')}
+                            value={localStatus}
+                            onValueChange={selectStatus}
+                            disabled={statusSave.isPending || product.unitCode === 'COMBO'}
+                            className="mt-4"
+                        >
+                            <option value="DRAFT">DRAFT</option>
+                            <option value="PUBLISHED">PUBLISHED</option>
+                            <option value="ARCHIVED">ARCHIVED</option>
+                        </ExecutiveSelect>
+                        {product.unitCode === 'COMBO' && <p className="mt-2 text-xs text-store-muted">{tr('Quản lý trạng thái tại trang Combo sản phẩm.', 'Manage publication on the Product combos page.')}</p>}
+                    </section>
+                    <section className="rounded-2xl border border-[#dde8dc] bg-white p-5">
+                        <div className="mb-4 flex items-center justify-between gap-3">
+                            <h3 className="font-bold">
+                                {tr('Giá bán & bảng giá sỉ', 'Prices and wholesale tiers')}
+                            </h3>
+                            {!editing && pricing.data && pricing.data.listPrice != null && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setEditing(makeDraft())}
+                                >
+                                    {tr('Chỉnh sửa', 'Edit')}
+                                </Button>
+                            )}
+                        </div>
+                        {pricing.isLoading ? (
+                            <ExecutivePricingSkeleton />
+                        ) : pricing.isError ? (
+                            <ExecutiveError
+                                message={tr(
+                                    'Không tải được giá bán.',
+                                    'Failed to load product pricing.',
+                                )}
+                            />
+                        ) : (
+                            pricing.data && (
+                                <>
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                        <label className="text-xs font-semibold">
+                                            {tr('Giá niêm yết (VND)', 'List price (VND)')}
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                readOnly
+                                                aria-readonly="true"
+                                                title={tr(
+                                                    'Giá niêm yết do bộ phận quản lý danh mục thiết lập. E-commerce không được thay đổi.',
+                                                    'List price is maintained by catalog administrators; E-commerce cannot edit it.',
+                                                )}
+                                                className={`${executiveUi.input} mt-2 !cursor-not-allowed !border-[#d7e0d5] !bg-[#edf2ec] !text-[#697a6e]`}
+                                                value={pricing.data.listPrice ?? ''}
+                                            />
+                                        </label>
+                                        <label className="text-xs font-semibold">
+                                            {tr('Giá sale (VND)', 'Sale price (VND)')}
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                disabled={!editing}
+                                                className={`${executiveUi.input} mt-2`}
+                                                value={
+                                                    editing
+                                                        ? (editing.salePrice ?? '')
+                                                        : (pricing.data.salePrice ?? '')
+                                                }
+                                                onChange={(e) =>
+                                                    setEditing((prev) => ({
+                                                        ...(prev ?? makeDraft()),
+                                                        salePrice:
+                                                            e.target.value === ''
+                                                                ? null
+                                                                : Number(e.target.value),
+                                                        saleDiscountPercent: null,
+                                                    }))
+                                                }
+                                            />
+                                        </label>
+                                    </div>
+                                    {pricing.data.listPrice == null && (
+                                        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                                            {tr(
+                                                'Sản phẩm chưa được thiết lập giá niêm yết. E-commerce không được tạo giá niêm yết; hãy liên hệ bộ phận quản lý danh mục.',
+                                                'This product has no list price. E-commerce cannot set list prices; contact catalog management.',
+                                            )}
+                                        </p>
+                                    )}
+                                    <p className="mt-3 text-xs text-[#6e8272]">
+                                        {tr(
+                                            'Giá niêm yết chỉ để xem, không thể chỉnh sửa bằng tài khoản E-commerce. Giá sale để trống nếu không áp dụng.',
+                                            'List price is read-only for E-commerce. Leave sale price empty when unused.',
+                                        )}
+                                    </p>
+                                    <div className="mt-5 overflow-x-auto">
+                                        <table className="w-full min-w-[400px] text-left text-xs">
+                                            <thead>
+                                                <tr className="border-b text-[#668071]">
+                                                    <th className="pb-3">{tr('Từ SL', 'From')}</th>
+                                                    <th>{tr('Đến SL', 'To')}</th>
+                                                    <th>{tr('Đơn giá', 'Unit price')}</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tiers.map((tier, i) => (
+                                                    <tr
+                                                        key={tier.id ?? i}
+                                                        className="border-b border-[#edf1eb]"
+                                                    >
+                                                        <td className="py-2">
+                                                            <input
+                                                                aria-label={`Tier ${i + 1} min`}
+                                                                disabled={!editing}
+                                                                type="number"
+                                                                step="any"
+                                                                min="0.01"
+                                                                value={tier.minQuantity}
+                                                                onChange={(e) =>
+                                                                    changeTier(
+                                                                        i,
+                                                                        'minQuantity',
+                                                                        e.target.value,
+                                                                    )
+                                                                }
+                                                                className={`${executiveUi.input} !h-9 !w-[105px]`}
+                                                            />
+                                                        </td>
+                                                        <td>
+                                                            <input
+                                                                aria-label={`Tier ${i + 1} max`}
+                                                                disabled={!editing}
+                                                                type="number"
+                                                                step="any"
+                                                                min="0"
+                                                                value={tier.maxQuantity ?? ''}
+                                                                placeholder="∞"
+                                                                onChange={(e) =>
+                                                                    changeTier(
+                                                                        i,
+                                                                        'maxQuantity',
+                                                                        e.target.value,
+                                                                    )
+                                                                }
+                                                                className={`${executiveUi.input} !h-9 !w-[105px]`}
+                                                            />
+                                                        </td>
+                                                        <td>
+                                                            <input
+                                                                aria-label={`Tier ${i + 1} price`}
+                                                                disabled={!editing}
+                                                                type="number"
+                                                                step="1"
+                                                                min="0"
+                                                                value={tier.unitPrice}
+                                                                onChange={(e) =>
+                                                                    changeTier(
+                                                                        i,
+                                                                        'unitPrice',
+                                                                        e.target.value,
+                                                                    )
+                                                                }
+                                                                className={`${executiveUi.input} !h-9 !w-[125px]`}
+                                                            />
+                                                        </td>
+                                                        <td>
+                                                            {editing && (
+                                                                <Button
+                                                                    type="button"
+                                                                    aria-label={tr(
+                                                                        'Xóa bậc giá',
+                                                                        'Remove tier',
+                                                                    )}
+                                                                    onClick={() =>
+                                                                        setEditing((prev) => ({
+                                                                            ...(prev ??
+                                                                                makeDraft()),
+                                                                            tiers: (
+                                                                                prev ?? makeDraft()
+                                                                            ).tiers.filter(
+                                                                                (_, j) => i !== j,
+                                                                            ),
+                                                                        }))
+                                                                    }
+                                                                    variant="dangerOutline" size="icon"
+                                                                >
+                                                                    <Trash2 size={15} />
+                                                                </Button>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {editing && (
+                                        <div className="mt-4 flex flex-wrap gap-2">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() =>
+                                                    setEditing((prev) => ({
+                                                        ...(prev ?? makeDraft()),
+                                                        tiers: [
+                                                            ...(prev ?? makeDraft()).tiers,
+                                                            {
+                                                                minQuantity:
+                                                                    product.minOrderQuantity,
+                                                                maxQuantity: null,
+                                                                unitPrice: 0,
+                                                            },
+                                                        ],
+                                                    }))
+                                                }
+                                            >
+                                                <Plus size={16} />
+                                                {tr('Thêm bậc giá', 'Add tier')}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                disabled={
+                                                    pricingSave.isPending ||
+                                                    !Number.isFinite(editing.listPrice) ||
+                                                    editing.listPrice < 0
+                                                }
+                                                variant="secondary"
+                                                onClick={() => {
+                                                    const ordered = [...editing.tiers].sort(
+                                                        (a, b) => a.minQuantity - b.minQuantity,
+                                                    );
+                                                    const invalid = ordered.some(
+                                                        (tier, i) =>
+                                                            !Number.isFinite(tier.minQuantity) ||
+                                                            !Number.isFinite(tier.unitPrice) ||
+                                                            tier.minQuantity <
+                                                                product.minOrderQuantity ||
+                                                            (tier.minQuantity -
+                                                                product.minOrderQuantity) %
+                                                                product.quantityStep !==
+                                                                0 ||
+                                                            tier.unitPrice < 0 ||
+                                                            !Number.isInteger(tier.unitPrice) ||
+                                                            (tier.maxQuantity !== null &&
+                                                                (tier.maxQuantity <
+                                                                    tier.minQuantity ||
+                                                                    !Number.isFinite(
+                                                                        tier.maxQuantity,
+                                                                    ))) ||
+                                                            (i > 0 &&
+                                                                (ordered[i - 1].maxQuantity ===
+                                                                    null ||
+                                                                    tier.minQuantity <=
+                                                                        (ordered[i - 1]
+                                                                            .maxQuantity ??
+                                                                            Infinity))),
+                                                    );
+                                                    if (
+                                                        invalid ||
+                                                        (editing.salePrice !== null &&
+                                                            editing.salePrice >= editing.listPrice)
+                                                    ) {
+                                                        setFailed(true);
+                                                        setFeedback(
+                                                            tr(
+                                                                'Bảng giá không hợp lệ: bậc giá phải tăng, không chồng lấn, đúng MOQ/bước số lượng; giá sale phải thấp hơn giá niêm yết.',
+                                                                'Invalid tiers: ranges must increase without overlap, match MOQ/step, and sale price must be below list price.',
+                                                            ),
+                                                        );
+                                                        return;
+                                                    }
+                                                    setFailed(false);
+                                                    setFeedback('');
+                                                    pricingSave.mutate({
+                                                        ...editing,
+                                                        listPrice:
+                                                            pricing.data.listPrice ??
+                                                            editing.listPrice,
+                                                        tiers: ordered,
+                                                    });
+                                                }}
+                                            >
+                                                <Save size={16} />
+                                                {pricingSave.isPending
+                                                    ? tr('Đang lưu...', 'Saving...')
+                                                    : tr('Lưu bảng giá', 'Save pricing')}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => setEditing(null)}
+                                            >
+                                                {tr('Hủy', 'Cancel')}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
+                            )
+                        )}
+                    </section>
+                    <form
+                        className="rounded-2xl border border-[#dde8dc] bg-white p-5"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            void confirm(tr('Lưu thuế suất VAT mới?', 'Save new VAT rate?'), () => vatSave.mutateAsync(Number(vatInput ?? vat.data?.vatRate)));
+                        }}
+                    >
+                        <h3 className="mb-4 font-bold">{tr('Thuế VAT', 'VAT rate')}</h3>
+                        {vat.isLoading ? (
+                            <ExecutivePricingSkeleton vat />
+                        ) : (
+                            <div className="flex flex-wrap items-end gap-3">
+                                <label className="flex-1 text-xs font-semibold">
+                                    {tr('Thuế suất (%)', 'VAT rate (%)')}
+                                    <input
+                                        aria-label="VAT"
+                                        className={`${executiveUi.input} mt-2`}
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        max="100"
+                                        value={vatInput ?? vat.data?.vatRate ?? ''}
+                                        onChange={(e) => setVatInput(e.target.value)}
+                                    />
+                                </label>
+                                <Button
+                                    variant="secondary"
+                                    type="submit"
+                                    disabled={
+                                        vatSave.isPending ||
+                                        vat.isError ||
+                                        vatInput === '' ||
+                                        !Number.isFinite(Number(vatInput ?? vat.data?.vatRate)) ||
+                                        Number(vatInput ?? vat.data?.vatRate) < 0 ||
+                                        Number(vatInput ?? vat.data?.vatRate) > 100
+                                    }
+                                >
+                                    {tr('Lưu VAT', 'Save VAT')}
+                                </Button>
+                            </div>
+                        )}
+                    </form>
+                </div>
+                <div className="flex justify-end border-t bg-white p-4">
+                    <Button type="button" variant="outline" onClick={onClose}>
+                        {tr('Đóng', 'Close')}
+                    </Button>
+                </div>
+            </section>
+        </div>
+    );
+}

@@ -3,7 +3,13 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { FileCheck2, Globe2, Info, Leaf, Ruler, Snowflake } from 'lucide-react';
 import { Price, Stock, AddButton } from './productParts';
-import { productOf, viewProduct, type A2uiProduct, type A2uiProductFacts } from './productTypes';
+import {
+    nutritionSource,
+    productOf,
+    viewProduct,
+    type A2uiProduct,
+    type A2uiProductFacts,
+} from './productTypes';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -80,19 +86,20 @@ function sectionBody(product: A2uiProduct, section: Section, en: boolean) {
                     )}
                 </div>
             );
-        case 'nutrition':
-            if (facts.nutritionVerified !== true || !facts.nutrition?.length) return null;
+        case 'nutrition': {
+            const source = nutritionSource(facts);
+            if (!source) return null;
             return (
                 <div>
-                    {facts.nutritionBasis && (
-                        <p className="mb-1 text-store-muted">
-                            {en ? 'Reference values per' : 'Giá trị tham khảo trên'}{' '}
-                            {facts.nutritionBasis}
-                        </p>
-                    )}
+                    <p className="mb-1 text-store-muted">
+                        {source.kind === 'reference'
+                            ? `${en ? 'USDA reference per' : 'Tham khảo USDA trên'} ${source.basis}: ${source.reference.food}`
+                            : source.basis &&
+                              `${en ? 'Reference values per' : 'Giá trị tham khảo trên'} ${source.basis}`}
+                    </p>
                     <table className="w-full">
                         <tbody>
-                            {facts.nutrition.map((row) => (
+                            {source.rows.map((row) => (
                                 <tr key={row.nutrient} className="border-t border-store-line/70">
                                     <td className="py-1">{row.nutrient}</td>
                                     <td className="py-1 text-right font-semibold">{row.amount}</td>
@@ -102,6 +109,7 @@ function sectionBody(product: A2uiProduct, section: Section, en: boolean) {
                     </table>
                 </div>
             );
+        }
         case 'technical':
             if (!facts.technical && facts.netWeightKg == null) return null;
             return (

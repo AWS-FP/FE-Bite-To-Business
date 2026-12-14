@@ -46,7 +46,7 @@ export default function StoreSearch() {
             className="relative min-w-0 max-w-[720px] flex-[1_1_720px]"
         >
             <form
-                className="flex h-[52px] min-w-0 items-center rounded-full border-2 border-solid border-store-ink bg-store-cream shadow-[3px_3px_0_var(--color-store-ink)] focus-within:border-store-green"
+                className="flex h-[52px] min-w-0 items-center overflow-visible rounded-full border-2 border-solid border-store-ink bg-store-cream shadow-[3px_3px_0_var(--color-store-ink)] transition-shadow focus-within:border-store-green focus-within:shadow-[4px_4px_0_var(--color-store-green)]"
                 role="search"
                 aria-label={t(searchMode === 'ai' ? 'search.askAI' : 'search.label')}
                 onSubmit={handleSearch}
@@ -57,9 +57,10 @@ export default function StoreSearch() {
                     onOpen={() => setOpen(false)}
                 />
 
+                <Search size={17} className="ml-3 hidden shrink-0 text-store-muted sm:block" aria-hidden="true" />
                 <input
                     ref={inputRef}
-                    className="store-search-input h-9 min-w-0 flex-1 rounded-full !border-0 bg-transparent px-2.5 text-[12px] text-store-ink !outline-none !shadow-none focus:!border-0 focus:!outline-none focus:!shadow-none placeholder:text-store-muted"
+                    className="store-search-input h-9 min-w-0 flex-1 rounded-full !border-0 bg-transparent px-2.5 text-[13px] text-store-ink !outline-none !shadow-none focus:!border-0 focus:!outline-none focus:!shadow-none placeholder:text-store-muted"
                     type="search"
                     name="q"
                     aria-label={t(searchMode === 'ai' ? 'search.askAI' : 'search.label')}
@@ -98,13 +99,9 @@ export default function StoreSearch() {
                     {searchMode === 'ai' ? (
                         <Sparkles size={16} className="shrink-0" aria-hidden="true" />
                     ) : (
-                        <img
-                            className="block shrink-0"
-                            src="/images/storefront/search.svg"
-                            alt=""
-                        />
+                        <Search size={17} className="shrink-0" aria-hidden="true" />
                     )}
-                    <span>{t(searchMode === 'ai' ? 'search.askAI' : 'search.submit')}</span>
+                    <span className="hidden sm:inline">{t(searchMode === 'ai' ? 'search.askAI' : 'search.submit')}</span>
                 </button>
             </form>
 

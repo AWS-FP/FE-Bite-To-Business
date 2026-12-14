@@ -1,10 +1,10 @@
 /**
- * Thư viện widget (registry) mà AI được phép ghép: 6 component cơ bản lấy từ SDK A2UI v0.9 + widget nghiệp vụ
- * (sản phẩm, trang, cá nhân). MessageProcessor từ chối mọi component không có ở đây.
+ * Thư viện widget (registry) mà AI được phép ghép: 9 component cơ bản lấy từ SDK A2UI v0.9 (có 3 ô nhập)
+ * + widget nghiệp vụ (sản phẩm, trang, cá nhân). MessageProcessor từ chối mọi component không có ở đây.
  * Danh sách phải khớp catalog JSON Schema ở BE (a2ui/catalog/bite-to-business.catalog.json).
  */
-import { Catalog } from '@a2ui/web_core/v0_9';
-import { Button, Card, Column, Divider, Row, Text } from '@a2ui/react/v0_9';
+import { Catalog, createBasicCatalogFunctions } from '@a2ui/web_core/v0_9';
+import { Button, Card, CheckBox, ChoicePicker, Column, Divider, Row, Text, TextField } from '@a2ui/react/v0_9';
 import {
     ClarifyQuestion,
     InventoryBadge,
@@ -36,6 +36,15 @@ import { OrderStatusList } from './orderComponents';
 export const BTB_CATALOG_ID = 'https://bite2business.cloud/a2ui/catalogs/bite-to-business/v1.json';
 
 /** Component AI được phép dùng; message có component khác bị SDK từ chối. */
+/**
+ * Hàm AI được gọi trong JSON ({call, args}): định dạng tiền/số/ngày và kiểm tra ô nhập.
+ * Bỏ openUrl (mở link tùy ý) và formatString; phải khớp phần functions của catalog BE.
+ */
+const BLOCKED_FUNCTIONS = new Set(['openUrl', 'formatString']);
+const btbFunctions = createBasicCatalogFunctions({ locale: 'vi-VN' }).filter(
+    (fn) => !BLOCKED_FUNCTIONS.has(fn.name),
+);
+
 export const btbCatalog = new Catalog(BTB_CATALOG_ID, 'v0.9', [
     Text,
     Row,
@@ -43,6 +52,9 @@ export const btbCatalog = new Catalog(BTB_CATALOG_ID, 'v0.9', [
     Card,
     Divider,
     Button,
+    TextField,
+    ChoicePicker,
+    CheckBox,
     ProductGrid,
     ProductTable,
     ProductCard,
@@ -72,7 +84,7 @@ export const btbCatalog = new Catalog(BTB_CATALOG_ID, 'v0.9', [
     BentoGrid,
     ProductMarquee,
     OrderStatusList,
-]);
+], btbFunctions);
 
 /** Action phía client; phải khớp $defs.BtbAction của catalog BE. */
 export const ALLOWED_ACTIONS = new Set([

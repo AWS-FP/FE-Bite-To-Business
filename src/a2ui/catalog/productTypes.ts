@@ -49,8 +49,39 @@ export type A2uiProductFacts = {
     nutritionBasis?: string | null;
     nutrition?: { nutrient: string; amount: string }[];
     nutritionVerified?: boolean;
+    /** Số liệu tham khảo theo loại thực phẩm (USDA), không phải nhãn của SKU. */
+    nutritionReference?: A2uiNutritionReference | null;
     notes?: string | null;
 };
+
+export type A2uiNutritionReference = {
+    source: string;
+    fdcId: number;
+    food: string;
+    url: string;
+    basis: string;
+    note?: string;
+    nutrients: { nutrient: string; amount: string }[];
+};
+
+/** Bảng dinh dưỡng dùng được: nhãn đã đối chiếu nguồn, nếu không thì số liệu tham khảo USDA. */
+export function nutritionSource(facts: A2uiProduct['facts']) {
+    if (facts?.nutritionVerified === true && facts.nutrition?.length)
+        return {
+            kind: 'label' as const,
+            rows: facts.nutrition,
+            basis: facts.nutritionBasis ?? null,
+        };
+    const reference = facts?.nutritionReference;
+    if (reference?.nutrients.length)
+        return {
+            kind: 'reference' as const,
+            rows: reference.nutrients,
+            basis: reference.basis,
+            reference,
+        };
+    return null;
+}
 
 export type A2uiProductExpiry = {
     status: 'OK' | 'EXPIRED' | 'NO_STOCK' | 'NO_MANUFACTURE_DATE';

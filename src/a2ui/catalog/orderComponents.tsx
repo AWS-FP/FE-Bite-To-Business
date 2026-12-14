@@ -1,3 +1,4 @@
+import { displayReference } from '@/utils/orderReference';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { ChevronRight, PackageCheck, Truck } from 'lucide-react';
 import { formatCurrencyVnd } from '@/constants/customer/homeData';
 import { ROUTES } from '@/router/routes';
+import OrderReference from '@/components/customer/order/OrderReference';
 import { listOf } from './productTypes';
 
 /**
@@ -57,9 +59,10 @@ export const OrderStatusList = createComponentImplementation(OrderStatusListApi,
                 >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                            <p className="m-0 truncate text-sm font-extrabold">
-                                {order.orderNumber ?? (en ? 'Order' : 'Đơn hàng')}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
+                                {en ? 'Order' : 'Đơn hàng'}
+                                {order.orderNumber && <OrderReference number={order.orderNumber} />}
+                            </div>
                             {order.orderedAt && (
                                 <p className="m-0 text-[11px] text-store-muted">
                                     {order.orderedAt}
@@ -102,7 +105,9 @@ export const OrderStatusList = createComponentImplementation(OrderStatusListApi,
                                     )}
                                     <span className="min-w-0">
                                         <span className="font-semibold">
-                                            {pack.name ?? pack.packageNumber}
+                                            {pack.name}
+                                            {pack.name && pack.packageNumber && ' · '}
+                                            {pack.packageNumber && displayReference(pack.packageNumber, 'PKG')}
                                         </span>
                                         {pack.deliveryDate && (
                                             <span className="text-store-muted">

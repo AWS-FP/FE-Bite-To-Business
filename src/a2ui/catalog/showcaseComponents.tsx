@@ -4,7 +4,8 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Price } from './productParts';
+import CustomerFavoriteButton from '@/components/customer/CustomerFavoriteButton';
+import { AddButton, Price } from './productParts';
 import { BentoTile, FloatingShapes, MarqueeChip } from './showcaseParts';
 import { TONES } from './showcaseTones';
 import { productList, viewProduct } from './productTypes';
@@ -88,12 +89,10 @@ export const ProductShowcase = createComponentImplementation(
                         <div className="absolute inset-0 flex items-center justify-center [transform-style:preserve-3d]">
                             {items.map((product, index) => {
                                 const spot = FAN[index];
+                                // Thẻ chứa các nút riêng (xem, yêu thích, thêm giỏ), không lồng nút trong nút.
                                 return (
-                                    <button
+                                    <article
                                         key={product.productId}
-                                        type="button"
-                                        onClick={() => viewProduct(context, product)}
-                                        aria-label={product.name}
                                         className={`btb-fan-card absolute ${index >= 3 ? 'hidden @2xl:flex' : 'flex'} w-[38%] max-w-40 flex-col overflow-hidden rounded-2xl border-2 border-store-ink bg-white p-0 text-left text-store-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]`}
                                         style={
                                             {
@@ -106,7 +105,18 @@ export const ProductShowcase = createComponentImplementation(
                                             } as CSSProperties
                                         }
                                     >
-                                        <span className="block aspect-square w-full bg-[#fafaf6] p-2">
+                                        {product.productId && (
+                                            <CustomerFavoriteButton
+                                                productId={product.productId}
+                                                className="absolute right-1.5 top-1.5 z-10"
+                                            />
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => viewProduct(context, product)}
+                                            aria-label={product.name}
+                                            className="block aspect-square w-full border-0 bg-[#fafaf6] p-2"
+                                        >
                                             {product.imageUrl && (
                                                 <img
                                                     src={product.imageUrl}
@@ -115,14 +125,27 @@ export const ProductShowcase = createComponentImplementation(
                                                     className="size-full object-contain"
                                                 />
                                             )}
-                                        </span>
+                                        </button>
                                         <span className="block space-y-1 p-2.5">
-                                            <span className="line-clamp-2 block text-xs font-bold leading-4">
+                                            <button
+                                                type="button"
+                                                onClick={() => viewProduct(context, product)}
+                                                className="line-clamp-2 w-full border-0 bg-transparent p-0 text-left text-xs font-bold leading-4 text-store-ink hover:underline"
+                                            >
                                                 {product.name}
+                                            </button>
+                                            <span className="flex items-end justify-between gap-1.5">
+                                                <span className="min-w-0">
+                                                    <Price product={product} wrap />
+                                                </span>
+                                                <AddButton
+                                                    context={context}
+                                                    product={product}
+                                                    iconOnly
+                                                />
                                             </span>
-                                            <Price product={product} />
                                         </span>
-                                    </button>
+                                    </article>
                                 );
                             })}
                         </div>

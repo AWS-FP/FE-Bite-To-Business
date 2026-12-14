@@ -24,7 +24,7 @@ import enLogistics from './locales/en/logistics.json';
 
 const viLogistics = {
     ...Object.fromEntries(Object.keys(enLogistics).map((key) => [key, key])),
-    PENDING: 'Chờ xử lý', REVIEWING: 'Đang xem xét', ADDED: 'Đã thêm', REJECTED: 'Đã từ chối',
+    PENDING: 'Đang xử lý', ADDED: 'Đã thêm', REJECTED: 'Đã từ chối',
 };
 
 const storageKey = 'bitetobusiness.language';

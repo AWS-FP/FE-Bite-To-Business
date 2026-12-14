@@ -83,3 +83,9 @@ export interface AuthResponse {
     expiresIn: number;
     user: AuthUser;
 }
+
+export interface AuthError {
+    messageKey: string;
+    code: string;
+    status?: number;
+}

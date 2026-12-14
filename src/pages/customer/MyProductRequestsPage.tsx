@@ -1,5 +1,6 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import ListSkeleton from '@/components/common/ListSkeleton';
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, ExternalLink, PackageSearch, Search, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, ExternalLink, PackageSearch, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StorefrontLayout from '@/layouts/StorefrontLayout';
@@ -9,11 +10,10 @@ import { formatCurrencyVnd } from '@/constants/customer/homeData';
 import { useMyProductRequests } from '@/hooks/customer/useMyProductRequests';
 import type { MyProductRequest, ProductRequestStatus } from '@/types/customer/productRequest';
 
-const STATUS_STYLE: Record<ProductRequestStatus, { vi: string; en: string; className: string; Icon: typeof Clock3 }> = {
-    PENDING: { vi: 'Đã gửi', en: 'Sent', className: 'bg-store-cream text-store-ink border-store-ink/30', Icon: Clock3 },
-    REVIEWING: { vi: 'Đang tìm nguồn', en: 'Sourcing', className: 'bg-store-yellow text-store-ink border-store-ink', Icon: Search },
-    ADDED: { vi: 'Đã có hàng', en: 'Now available', className: 'bg-store-green text-white border-store-green', Icon: CheckCircle2 },
-    REJECTED: { vi: 'Chưa thể đáp ứng', en: 'Not available', className: 'bg-red-50 text-red-700 border-red-200', Icon: XCircle },
+const STATUS_STYLE: Record<ProductRequestStatus, { vi: string; en: string; Icon: typeof Clock3 }> = {
+    PENDING: { vi: 'Đang xử lý', en: 'Processing', Icon: Clock3 },
+    ADDED: { vi: 'Đã có hàng', en: 'Now available', Icon: CheckCircle2 },
+    REJECTED: { vi: 'Chưa thể đáp ứng', en: 'Not available', Icon: XCircle },
 };
 
 function formatDate(value: string, english: boolean) {
@@ -27,9 +27,9 @@ function RequestCard({ item, english }: { item: MyProductRequest; english: boole
         <article className="grid border border-store-line bg-white shadow-[5px_7px_0_rgba(17,58,42,0.18)] md:grid-cols-[1.1fr_1fr]">
             <div className="flex min-w-0 flex-col gap-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${status.className}`}>
+                    <StatusBadge status={item.status}>
                         <status.Icon size={14} /> {english ? status.en : status.vi}
-                    </span>
+                </StatusBadge>
                     <span className="text-xs text-store-muted">{text('Gửi ngày', 'Sent on')} {formatDate(item.createdAt, english)}</span>
                 </div>
                 <h2 className="m-0 break-words font-subheading text-xl font-bold">{item.productName}</h2>
@@ -65,9 +65,7 @@ function RequestCard({ item, english }: { item: MyProductRequest; english: boole
                     </>
                 ) : (
                     <p className="m-0 text-sm text-store-muted">
-                        {item.status === 'REVIEWING'
-                            ? text('Đội ngũ đang tìm nhà cung cấp phù hợp cho sản phẩm này.', 'Our team is looking for a suitable supplier.')
-                            : text('Yêu cầu đã được ghi nhận và đang chờ xử lý.', 'Your request has been received and is waiting to be reviewed.')}
+                        {text('Yêu cầu của bạn đang được xử lý.', 'Your request is being processed.')}
                     </p>
                 )}
             </div>

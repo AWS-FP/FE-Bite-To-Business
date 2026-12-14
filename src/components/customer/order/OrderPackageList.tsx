@@ -1,13 +1,18 @@
+import { displayReference } from '@/utils/orderReference';
+import StatusBadge from '@/components/common/StatusBadge';
 import { RotateCcw } from 'lucide-react';
 import type { usePackageReturn } from '@/hooks/customer/usePackageReturn';
 import type { CustomerOrderPackage } from '@/types/customer/order';
 
-const STATUS: Record<CustomerOrderPackage['deliveryStatus'], { label: string; className: string }> = {
-    WAITING: { label: 'Chờ giao', className: 'bg-store-cream text-store-ink border-store-ink/30' },
-    IN_DELIVERY: { label: 'Đang giao', className: 'bg-store-yellow text-store-ink border-store-ink' },
-    DELIVERED: { label: 'Đã giao', className: 'bg-store-green text-white border-store-green' },
-    CANCELLED: { label: 'Đã hủy', className: 'bg-red-50 text-red-700 border-red-200' },
+const STATUS: Record<CustomerOrderPackage['deliveryStatus'], { label: string }> = {
+    WAITING: { label: 'Chờ giao' },
+    IN_DELIVERY: { label: 'Đang giao' },
+    DELIVERED: { label: 'Đã giao' },
+    CANCELLED: { label: 'Đã hủy' },
+    OVERDUE: { label: 'Quá hạn giao' },
 };
+
+const money = (value: number) => `${Number(value).toLocaleString('vi-VN')}đ`;
 
 const RETURN_LABEL = {
     REQUESTED: 'Đã gửi yêu cầu trả hàng, chờ Admin xử lý',
@@ -22,7 +27,10 @@ type Props = {
     returns: ReturnType<typeof usePackageReturn>;
 };
 
-/** Danh sách kiện của đơn: trạng thái giao từng kiện và nút trả hàng trong 24 giờ sau khi giao. */
+/**
+ * Danh sách kiện của đơn: trạng thái giao từng kiện, nút trả hàng trong 24 giờ sau khi giao, và với kiện quá hạn giao
+ * thì lời xin lỗi kèm form nhập tài khoản nhận tiền hoàn.
+ */
 export default function OrderPackageList({ packages, returns: r }: Props) {
     return (
         <section className="rounded-xl border-2 border-store-ink bg-white p-5">
@@ -35,8 +43,13 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                 return (
                     <div key={pack.packageId} className="border-t py-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="m-0 font-bold">{pack.packageName}</p>
-                            <span className={`rounded-full border px-3 py-0.5 text-xs font-bold ${status.className}`}>{status.label}</span>
+                            <p className="m-0 flex flex-wrap items-center gap-2 font-bold">
+                                {pack.packageName}
+                                <span className="rounded-md bg-surface-green px-2 py-1 font-mono text-xs text-store-green">
+                                    {displayReference(pack.packageNumber, 'PKG')}
+                                </span>
+                            </p>
+                            <StatusBadge status={pack.deliveryStatus}>{status.label}</StatusBadge>
                         </div>
                         <p className="my-1">{pack.deliveryAddress}</p>
                         <p className="m-0 text-xs text-store-muted">
@@ -44,7 +57,27 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                             {pack.recipientName ? ` · ${pack.recipientName}` : ''}
                             {pack.deliveredAt ? ` · Giao lúc ${new Date(pack.deliveredAt).toLocaleString('vi-VN')}` : ''}
                         </p>
-                        {pack.returnStatus && <p className="mb-0 mt-2 text-xs font-semibold text-store-green">{RETURN_LABEL[pack.returnStatus]}</p>}
+                        {pack.returnStatus && pack.returnKind !== 'OVERDUE' && <StatusBadge className="mt-2" status={pack.returnStatus}>{RETURN_LABEL[pack.returnStatus]}</StatusBadge>}
+                        {pack.deliveryStatus === 'OVERDUE' && (
+                            <div className="mt-2 space-y-1 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                                <p className="m-0">
+                                    Bite to Business xin lỗi vì kiện này chưa được giao đúng ngày.
+                                    {pack.refundAmount != null && <> Bạn được hoàn toàn bộ <strong>{money(pack.refundAmount)}</strong> (gồm phí giao hàng).</>}
+                                </p>
+                                {pack.refundedAt ? (
+                                    <p className="m-0 font-semibold text-store-green">Đã hoàn tiền lúc {new Date(pack.refundedAt).toLocaleString('vi-VN')}.</p>
+                                ) : pack.refundAccountNeeded ? (
+                                    <p className="m-0 font-semibold">Vui lòng nhập tài khoản ngân hàng để nhận tiền hoàn.</p>
+                                ) : (
+                                    <p className="m-0">Đã nhận tài khoản của bạn, Admin sẽ chuyển khoản sớm.</p>
+                                )}
+                                {!pack.refundedAt && !formOpen && (
+                                    <button type="button" onClick={() => r.open(pack.packageId, 'refund')} className="mt-1 inline-flex items-center rounded border border-store-ink bg-white px-3 py-1.5 text-xs font-bold hover:bg-store-cream">
+                                        {pack.refundAccountNeeded ? 'Nhập tài khoản nhận hoàn tiền' : 'Đổi tài khoản nhận tiền'}
+                                    </button>
+                                )}
+                            </div>
+                        )}
                         {pack.returnable && !formOpen && (
                             <button type="button" onClick={() => r.open(pack.packageId)} className="mt-2 inline-flex items-center gap-1.5 rounded border border-store-ink px-3 py-1.5 text-xs font-bold hover:bg-store-cream">
                                 <RotateCcw size={14} aria-hidden="true" /> Trả hàng
@@ -58,18 +91,24 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                                     void r.submit();
                                 }}
                             >
-                                <p className="m-0 text-xs text-store-muted">Chỉ trả được trong 24 giờ sau khi giao. Tiền hàng sẽ được hoàn vào tài khoản dưới đây sau khi Admin chấp nhận.</p>
-                                {pack.packageAmount != null && pack.returnFee != null && pack.refundAmount != null ? (
+                                {r.mode === 'refund' ? (
+                                    <p className="m-0 text-xs text-store-muted">Admin sẽ chuyển khoản {pack.refundAmount != null ? money(pack.refundAmount) : 'tiền hoàn'} vào tài khoản dưới đây.</p>
+                                ) : (
+                                    <p className="m-0 text-xs text-store-muted">Chỉ trả được trong 24 giờ sau khi giao. Tiền hàng sẽ được hoàn vào tài khoản dưới đây sau khi Admin chấp nhận.</p>
+                                )}
+                                {r.mode === 'refund' ? null : pack.packageAmount != null && pack.returnFee != null && pack.refundAmount != null ? (
                                     <div className="rounded border border-store-ink/20 bg-white p-3 text-sm">
                                         <p className="my-1">Tiền hàng của kiện: {Number(pack.packageAmount).toLocaleString('vi-VN')}đ</p>
                                         <p className="my-1">Phí trả hàng (2%): {Number(pack.returnFee).toLocaleString('vi-VN')}đ</p>
                                         <p className="my-1 font-bold">Tiền dự kiến hoàn: {Number(pack.refundAmount).toLocaleString('vi-VN')}đ</p>
                                     </div>
                                 ) : <p className="text-red-700">Không thể tính tiền hoàn cho kiện này. Vui lòng liên hệ hỗ trợ.</p>}
-                                <label className="block">
-                                    <span className="font-semibold">Lý do trả hàng <span className="text-red-600">*</span></span>
-                                    <textarea className={inputClass} rows={3} maxLength={1000} value={r.form.reason} onChange={(e) => r.updateField('reason', e.target.value)} />
-                                </label>
+                                {r.mode === 'return' && (
+                                    <label className="block">
+                                        <span className="font-semibold">Lý do trả hàng <span className="text-red-600">*</span></span>
+                                        <textarea className={inputClass} rows={3} maxLength={1000} value={r.form.reason} onChange={(e) => r.updateField('reason', e.target.value)} />
+                                    </label>
+                                )}
                                 <label className="block">
                                     <span className="font-semibold">Ngân hàng <span className="text-red-600">*</span></span>
                                     <input className={inputClass} maxLength={100} value={r.form.bank} onChange={(e) => r.updateField('bank', e.target.value)} />
@@ -87,7 +126,7 @@ export default function OrderPackageList({ packages, returns: r }: Props) {
                                 <div className="flex gap-2">
                                     <button type="button" disabled={r.submitting} onClick={r.close} className="flex-1 rounded border border-store-ink bg-white px-4 py-2 font-semibold">Quay lại</button>
                                     <button type="submit" disabled={!r.formValid || r.submitting || pack.refundAmount == null} className="flex-1 rounded bg-store-green px-4 py-2 font-semibold text-white disabled:opacity-50">
-                                        {r.submitting ? 'Đang gửi...' : 'Gửi yêu cầu trả hàng'}
+                                        {r.submitting ? 'Đang gửi...' : r.mode === 'refund' ? 'Lưu tài khoản' : 'Gửi yêu cầu trả hàng'}
                                     </button>
                                 </div>
                             </form>

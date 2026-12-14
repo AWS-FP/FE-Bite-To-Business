@@ -182,6 +182,7 @@
         "resetBearing": "Đặt lại hướng bắc",
         "originMarker": "Điểm xuất phát",
         "deliveryMarker": "Điểm giao hàng, có thể kéo để điều chỉnh",
+        "mapLoading": "Đang tải bản đồ…",
         "mapNotConfigured": "Chưa cấu hình bản đồ Vietmap.",
         "mapUnavailable": "Không tải được bản đồ Vietmap.",
         "branch": "Trụ sở {{name}}",
@@ -193,8 +194,7 @@
             "estimate": "Không tính được quãng đường. Vui lòng chọn lại địa chỉ.",
             "geocode": "Không tìm được tọa độ cho địa chỉ này. Vui lòng chọn gợi ý hoặc điểm trên bản đồ."
         },
-        "useAddressBackToPackage": "Dùng địa chỉ này cho gói giao hàng",
-        "useAddressHintBackToPackage": "Bạn sẽ quay lại bước Gói giao hàng với địa chỉ này đã được điền sẵn."
+        "useAddressBackToPackage": "Dùng địa chỉ này cho gói giao hàng"
     },
     "home": "Trang chủ Bite to Business",
     "main": "Nội dung trang chủ",

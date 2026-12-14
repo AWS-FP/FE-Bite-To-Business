@@ -1,3 +1,4 @@
+import type { PackageDraft } from '@/types/customer/quote';
 import { MapPinned, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,21 +8,6 @@ import { searchDeliveryAddresses } from '@/services/geocodingService';
 import type { AddressSuggestion } from '@/types/geocoding';
 import { sameDeliveryAddress } from '@/utils/customer/sameDeliveryAddress';
 
-export interface PackageDraft {
-    name: string;
-    recipientName: string;
-    recipientPhone: string;
-    deliveryDate: string;
-    address: string;
-    addressRefId?: string;
-    /** Exact point chosen on the distribution page; used instead of geocoding the address text. */
-    latitude?: number;
-    longitude?: number;
-    /** Filled from the delivery details the customer gave at registration. */
-    fromProfile?: boolean;
-    note: string;
-    city: 'HCM';
-}
 
 interface PackageFormProps {
     quote: Quote;

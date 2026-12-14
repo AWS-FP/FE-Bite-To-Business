@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { StockLimit } from '@/store/customer/cartStore';
+import type { StockLimit } from '@/types/customer/cart';
 
 export function useCartFeedback() {
     const [feedback, setFeedback] = useState<{ limit: StockLimit | null; sequence: number } | null>(null);

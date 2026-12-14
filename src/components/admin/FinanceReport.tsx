@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/common/StatusBadge';
 import Pagination from '@/components/common/Pagination';
 import axios from 'axios';
 import TableSkeleton from '@/components/common/TableSkeleton';
@@ -116,13 +117,19 @@ export default function FinanceReport() {
     }
 
     const summary = report.data?.summary;
-    const chartRows=(report.data?.periods ?? []).map(row=>({...row,timestamp:Date.parse(row.date+'T00:00:00Z')}));
+    const chartRows = report.data?.periods ?? [];
     const chartValues=chartRows.flatMap(row=>basis==='payments'?[row.collected,row.refunded,row.netCollected]:[row.completedAmount]);
     const peak=Math.max(0,...chartValues),low=Math.min(0,...chartValues);
-    const axisStep=peak>=1_000_000?Math.max(3_000_000,Math.ceil(peak/18_000_000)*3_000_000):peak>=100_000?100_000:peak>=10_000?10_000:1_000;
+    const rawStep = Math.max(1, (peak-low)/5);
+    const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+    const axisStep = ([1,2,5,10].find(n => n*magnitude >= rawStep) ?? 10)*magnitude;
     const axisMin=Math.floor(low/axisStep)*axisStep,axisMax=Math.max(axisStep,Math.ceil(peak/axisStep)*axisStep);
     const moneyTicks=Array.from({length:Math.round((axisMax-axisMin)/axisStep)+1},(_,i)=>axisMin+i*axisStep);
-    const formatMoneyTick=(value:number)=>value===0?'0':Math.abs(value)>=1_000_000?new Intl.NumberFormat(i18n.language,{maximumFractionDigits:1}).format(value/1_000_000)+(i18n.language.startsWith('vi')?' tr':'M'):new Intl.NumberFormat(i18n.language,{notation:'compact'}).format(value);
+    const formatMoneyTick = (value: number) => new Intl.NumberFormat(i18n.language, {notation:'compact', maximumFractionDigits: 2}).format(value);
+    const dateLabel = (day: string, full = false) => new Date(day+'T00:00:00Z').toLocaleDateString(i18n.language, {
+        timeZone:'UTC', day: full || filters.group !== 'month' ? '2-digit' : undefined,
+        month:'2-digit', year: full || filters.group === 'month' ? 'numeric' : undefined,
+    });
     const reportError=axios.isAxiosError(report.error)?report.error.response:null;
 
     const cards = [
@@ -311,8 +318,13 @@ export default function FinanceReport() {
                             </select>
                         </label>
                     </header>
-                    <div className="finance-chart">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    {basis === 'payments' && <p className="px-5 pt-3 text-xs text-store-muted">
+                            {i18n.language.startsWith('vi')
+                                ? 'Đơn vị VND · Thực thu = Tiền thu − Tiền đã hoàn. Di chuột lên từng kỳ để xem số tiền.'
+                                : 'VND · Net collected = payments − refunds. Hover over a period for exact amounts.'}
+                        </p>}
+                        <div className="finance-chart">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={Math.min(chartRows.length * 15, 6000)}>
                             <ComposedChart
                                 data={chartRows}
                                 accessibilityLayer
@@ -323,10 +335,10 @@ export default function FinanceReport() {
                                     vertical={false}
                                     stroke="var(--color-store-line)"
                                 />
-                                <XAxis dataKey="timestamp" type="number" scale="time" domain={['dataMin','dataMax']} padding={{left:12,right:12}} minTickGap={48} axisLine={false} tickLine={false} tick={{fontSize:11}} tickFormatter={value=>new Date(Number(value)).toLocaleDateString(i18n.language,{day:'2-digit',month:'2-digit',timeZone:'UTC'})}/>
+                                <XAxis dataKey="date" type="category" interval="preserveStartEnd" minTickGap={24} axisLine={false} tickLine={false} tick={{fontSize:11}} tickFormatter={value=>dateLabel(String(value))}/>
                                 <YAxis width={70} domain={[axisMin,axisMax]} ticks={moneyTicks} axisLine={false} tickLine={false} tick={{fontSize:12}} tickFormatter={value=>formatMoneyTick(Number(value))}/>
                                 <Tooltip
-                                    labelFormatter={value=>new Date(Number(value)).toLocaleDateString(i18n.language,{timeZone:"UTC"})}
+                                    labelFormatter={value=>dateLabel(String(value),true)}
                                     formatter={(value) => money(Number(value))}
                                     contentStyle={{
                                         border: '1px solid var(--color-store-line)',
@@ -335,7 +347,7 @@ export default function FinanceReport() {
                                         color: 'var(--color-store-ink)',
                                     }}
                                 />
-                                <Legend />
+                                <Legend verticalAlign="top" wrapperStyle={{paddingBottom:16}} />
                                 {basis === 'payments' ? (
                                     <>
                                         <Bar
@@ -358,7 +370,7 @@ export default function FinanceReport() {
                                             dataKey="netCollected"
                                             name={label('netCollected')}
                                             stroke="var(--color-warning)"
-                                            dot={false}
+                                            dot={chartRows.length <= 18 ? {r:3} : false}
                                             strokeWidth={2.5}
                                             isAnimationActive={false}
                                         />
@@ -459,12 +471,7 @@ export default function FinanceReport() {
                                         <td>{label(row.kind)}</td>
                                         <td>{row.orderNumber ?? '—'}</td>
                                         <td>
-                                            <span
-                                                className="finance-status"
-                                                data-status={row.status}
-                                            >
-                                                {label(row.status)}
-                                            </span>
+                                            <StatusBadge status={row.status}>{label(row.status)}</StatusBadge>
                                         </td>
                                         <td>{money(row.amount)}</td>
                                         <td>{row.reference ?? '—'}</td>
@@ -486,18 +493,14 @@ export default function FinanceReport() {
                     <h2>{label('customers')}</h2>
                 </header>
                 {customers.isError && <p role="alert">{label('loadError')}</p>}
-                {customers.isPending && <TableSkeleton columns={5} tableClass="system-log-table w-full" />}
+                {customers.isPending && <TableSkeleton columns={2} tableClass="system-log-table w-full" />}
                 {customers.data && (
                     <div className="overflow-x-auto">
                         <table className="system-log-table w-full">
                             <thead>
                                 <tr>
                                     {[
-                                        'customer',
-                                        'orders',
-                                        'collected',
-                                        'refunded',
-                                        'netCollected',
+                                        'customer', 'requestedOrders',
                                     ].map((name) => (
                                         <th key={name}>{label(name)}</th>
                                     ))}
@@ -516,15 +519,12 @@ export default function FinanceReport() {
                                                 {row.name || row.customerId}
                                             </button>
                                         </td>
-                                        <td>{row.orders}</td>
-                                        <td>{money(row.collected)}</td>
-                                        <td>{money(row.refunded)}</td>
-                                        <td>{money(row.netCollected)}</td>
+                                        <td>{row.refundRequestedOrders}</td>
                                     </tr>
                                 ))}
                                 {!customers.data.content.length && (
                                     <tr>
-                                        <td colSpan={5}>{label('empty')}</td>
+                                        <td colSpan={2}>{label('empty')}</td>
                                     </tr>
                                 )}
                             </tbody>

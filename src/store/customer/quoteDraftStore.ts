@@ -1,17 +1,8 @@
+import type { QuoteFormDraft } from '@/types/customer/quote';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { PackageDraft } from '@/components/customer/checkout/PackageForm';
+import type { PackageDraft } from '@/types/customer/quote';
 
-export interface QuoteFormDraft {
-    productCode: string;
-    shippingCode: string;
-    quantities: Record<string, string>;
-    parcel: PackageDraft;
-    /** The customer cleared the default package filled from their profile; do not fill it again. */
-    profileDefaultDismissed?: boolean;
-    /** Profile defaults are applied only once per checkout draft. */
-    profilePrefillApplied?: boolean;
-}
 
 export const emptyParcel: PackageDraft = {
     name: '',

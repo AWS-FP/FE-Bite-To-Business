@@ -5,3 +5,5 @@ export interface CustomerBrand extends CatalogBrand {
     productCount: number | null;
     categoryIds: string[];
 }
+
+export type BrandSortValue = 'name_asc' | 'name_desc';

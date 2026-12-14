@@ -22,8 +22,7 @@
         "coupons": "Coupons",
         "inventory": "Inventory",
         "productRequests": "Product requests",
-        "quotes": "B2B quotes",
-        "cancellationRequests": "Cancellation requests",
+        "quotes": "B2B quotes",
         "trips": "Delivery trips"
     }
 }

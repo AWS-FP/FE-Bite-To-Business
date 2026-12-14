@@ -1,25 +1,9 @@
+import type { CartItem, StockLimit } from '@/types/customer/cart';
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { cartRules, combined, round, snap, stepFrom } from './cartQuantity'
+export { cartRules } from './cartQuantity'
 
-export interface CartItem {
-    id: string
-    name: string
-    spec: string
-    nameVi?: string
-    nameEn?: string
-    specVi?: string | null
-    specEn?: string | null
-    unitPrice: number
-    quantity: number
-    selected?: boolean
-    imageUrl?: string
-    /** MOQ: the smallest quantity that can be ordered. */
-    minOrderQuantity?: number
-    /** Quantities go MOQ, MOQ + step, MOQ + 2·step, ... */
-    quantityStep?: number
-    /** Stock available to sell when last checked; quantities never go above it. */
-    maxQuantity?: number | null
-}
 
 interface CartStoreState {
     items: CartItem[]
@@ -45,9 +29,6 @@ interface CartStoreState {
 }
 
 const guestKey = 'bitetobusiness.guest-cart'
-const round = (value: number) => Number(value.toFixed(3))
-
-export interface StockLimit { stock: number; inCart: number }
 
 /** Validate the whole addition, including units of this SKU already in the cart. */
 export function checkCartStock(item: Pick<CartItem, 'id' | 'minOrderQuantity' | 'quantityStep' | 'maxQuantity'>, quantity: number): StockLimit | null {
@@ -58,35 +39,6 @@ export function checkCartStock(item: Pick<CartItem, 'id' | 'minOrderQuantity' | 
         return { stock: rules.max, inCart }
     }
     return null
-}
-
-export function cartRules(item: Pick<CartItem, 'minOrderQuantity' | 'quantityStep' | 'maxQuantity'>) {
-    const min = Math.max(0.001, Number(item.minOrderQuantity) || 1)
-    const step = Math.max(0.001, Number(item.quantityStep) || 1)
-    const max = item.maxQuantity == null ? null : Math.max(0, Number(item.maxQuantity))
-    /** Largest allowed quantity within stock; null when stock is unknown, below MOQ when it cannot be ordered. */
-    const cap = max == null ? null : max < min ? 0 : round(min + Math.floor(round((max - min) / step)) * step)
-    return { min, step, max, cap }
-}
-
-/** Nearest allowed quantity at or above `quantity` (MOQ, MOQ + step, ...), capped by stock. */
-function snap(quantity: number, rules: ReturnType<typeof cartRules>) {
-    const { min, step, cap } = rules
-    const up = quantity <= min ? min : round(min + Math.ceil(round((quantity - min) / step)) * step)
-    // Not enough stock even for the MOQ: keep the MOQ so the cart can warn instead of hiding the line.
-    if (cap == null || cap < min) return up
-    return Math.min(up, cap)
-}
-
-/** Allowed quantity one step away in `direction`; below MOQ returns 0, above stock stays put. */
-function stepFrom(quantity: number, rules: ReturnType<typeof cartRules>, direction: number) {
-    const { min, step, cap } = rules
-    const position = (quantity - min) / step
-    const index = direction > 0 ? Math.floor(round(position)) + 1 : Math.ceil(round(position)) - 1
-    if (index < 0) return 0
-    const next = round(min + index * step)
-    if (direction > 0 && cap != null && next > cap) return quantity
-    return next
 }
 
 export const useCartStore = create<CartStoreState>()(persist((set) => ({
@@ -102,13 +54,14 @@ export const useCartStore = create<CartStoreState>()(persist((set) => ({
                 return {
                     items: state.items.map((i) =>
                         i.id === newItem.id
-                            ? { ...item, quantity: snap(i.quantity + quantity, rules) }
+                            ? { ...item, selected: newItem.selected ?? true, quantity: snap(i.quantity + quantity, rules) }
                             : i
                     ),
                 }
             }
             return {
-                items: [{ ...newItem, quantity: snap(quantity, rules) }, ...state.items],
+                // Món vừa thêm được chọn sẵn để tổng tạm tính và nút tiếp tục dùng ngay.
+                items: [{ ...newItem, selected: newItem.selected ?? true, quantity: snap(quantity, rules) }, ...state.items],
             }
         })
         return null
@@ -179,7 +132,7 @@ export const useCartStore = create<CartStoreState>()(persist((set) => ({
     },
 }))
 
-/** Each account has its own browser cart. An overlapping guest line carries its exact quantity. */
+/** Each account has its own browser cart. A guest line already in the account cart adds to its quantity. */
 export function switchCartOwner(userId: string | null, mergeGuest = false) {
     const key = userId ? `bitetobusiness.cart.${userId}` : guestKey
     const previous = useCartStore.persist.getOptions().name
@@ -192,7 +145,10 @@ export function switchCartOwner(userId: string | null, mergeGuest = false) {
     void useCartStore.persist.rehydrate()
     if (guest.length) {
         const merged = new Map(useCartStore.getState().items.map(item => [item.id, item]))
-        for (const item of guest) merged.set(item.id, item)
+        for (const item of guest) {
+            const saved = merged.get(item.id)
+            merged.set(item.id, saved ? { ...saved, ...item, quantity: combined(saved, item) } : item)
+        }
         useCartStore.setState({ items: [...merged.values()] })
         useCartStore.persist.getOptions().storage?.removeItem(guestKey)
     }

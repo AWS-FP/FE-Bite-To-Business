@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Header from './Header';
 import Footer from './Footer';
 import AssistantBubble from '@/components/assistant/AssistantBubble';
+import CompanionNudge from '@/components/assistant/companion/CompanionNudge';
 
 type Props = {
     children: ReactNode;
@@ -24,6 +25,7 @@ export default function StorefrontLayout({
             </main>
             <Footer />
             {afterMain}
+            <CompanionNudge />
             <AssistantBubble />
         </div>
     );
