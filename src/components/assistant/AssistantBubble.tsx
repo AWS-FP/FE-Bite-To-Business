@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/router/routes';
 import { Loader2, MoveDiagonal2, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import WidgetTree from '@/a2ui/devtools/WidgetTree';
 import { A2uiSurface } from '@a2ui/react/v0_9';
 import { useAuthStore } from '@/store/admin/authStore';
 import { useAssistantStore, type ChatEntry } from '@/a2ui/runtime/assistantStore';
@@ -286,6 +287,9 @@ function Entry({ entry }: { entry: ChatEntry }) {
             )}
             {surface && (
                 <div className="a2ui-surface min-w-0 max-w-full overflow-x-auto rounded-lg bg-white p-2 text-store-ink shadow-sm [--a2ui-color-on-background:var(--color-store-ink)] [--a2ui-color-on-surface:var(--color-store-ink)] [--a2ui-text-caption-color:var(--color-store-ink)] [--a2ui-text-color-text:var(--color-store-ink)]">
+                    {import.meta.env.DEV && entry.surfaceId && (
+                        <WidgetTree surfaceId={entry.surfaceId} />
+                    )}
                     <A2uiSurface surface={surface} />
                 </div>
             )}

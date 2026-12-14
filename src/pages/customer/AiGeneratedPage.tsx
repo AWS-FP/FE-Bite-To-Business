@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import WidgetTree from '@/a2ui/devtools/WidgetTree';
 import { A2uiSurface } from '@a2ui/react/v0_9';
 import { ArrowLeft } from 'lucide-react';
 import StorefrontLayout from '@/layouts/StorefrontLayout';
@@ -321,6 +322,9 @@ export function GeneratedSurface({
 
             {surface && (
                 <div className="a2ui-page text-store-ink [--a2ui-color-on-background:var(--color-store-ink)] [--a2ui-color-on-surface:var(--color-store-ink)] [--a2ui-text-caption-color:var(--color-store-ink)] [--a2ui-text-color-text:var(--color-store-ink)]">
+                    {import.meta.env.DEV && view.status === 'ready' && view.surfaceId && (
+                        <WidgetTree surfaceId={view.surfaceId} />
+                    )}
                     <A2uiSurface surface={surface} />
                 </div>
             )}
