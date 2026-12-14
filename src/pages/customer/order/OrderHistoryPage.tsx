@@ -134,10 +134,13 @@ function OrderList({ group, empty }: { group: CustomerOrderGroup; empty: string 
                     ))}
             </div>
             {orders && orders.totalPages > 1 && (
-                <div className="mt-6 text-center">
-                    <p className="m-0 text-sm text-store-muted">{orders.totalElements} đơn hàng</p>
-                    <Pagination page={page} totalPages={orders.totalPages} loading={loading} onPageChange={goToPage} />
-                </div>
+                <Pagination
+                    className="mt-6"
+                    page={page}
+                    totalPages={orders.totalPages}
+                    loading={loading}
+                    onPageChange={goToPage}
+                />
             )}
         </>
     );
